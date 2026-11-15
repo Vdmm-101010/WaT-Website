@@ -1,0 +1,17 @@
+# Local and OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local environment files and secrets
+.env
+.env.*
+!.env.example
+
+# Tool/build output
+node_modules/
+dist/
+build/
+.netlify/
+.vscode/
+.idea/
