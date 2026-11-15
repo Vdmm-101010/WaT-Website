@@ -12,6 +12,33 @@ create table if not exists public.dictionaries (
   created_at timestamptz not null default now()
 );
 
+-- Extend dictionaries to 20 study languages and 20 translation languages.
+-- Safe to run on an existing WaT database: existing dictionaries are kept and
+-- receive Ukrainian as their default translation language.
+
+alter table public.dictionaries
+  add column if not exists translation_language text not null default 'Ukrainian';
+alter table public.dictionaries
+  add column if not exists translation_language_code text not null default 'uk';
+
+alter table public.dictionaries drop constraint if exists dictionaries_language_check;
+alter table public.dictionaries drop constraint if exists dictionaries_language_code_check;
+alter table public.dictionaries drop constraint if exists dictionaries_translation_language_check;
+alter table public.dictionaries drop constraint if exists dictionaries_translation_language_code_check;
+
+alter table public.dictionaries add constraint dictionaries_language_check check (
+  language in ('Serbian','Belarusian','English','Ukrainian','Polish','German','French','Spanish','Italian','Portuguese','Czech','Slovak','Croatian','Bosnian','Bulgarian','Greek','Turkish','Japanese','Korean','Chinese')
+);
+alter table public.dictionaries add constraint dictionaries_language_code_check check (
+  language_code in ('sr','be','en','uk','pl','de','fr','es','it','pt','cs','sk','hr','bs','bg','el','tr','ja','ko','zh')
+);
+alter table public.dictionaries add constraint dictionaries_translation_language_check check (
+  translation_language in ('Serbian','Belarusian','English','Ukrainian','Polish','German','French','Spanish','Italian','Portuguese','Czech','Slovak','Croatian','Bosnian','Bulgarian','Greek','Turkish','Japanese','Korean','Chinese')
+);
+alter table public.dictionaries add constraint dictionaries_translation_language_code_check check (
+  translation_language_code in ('sr','be','en','uk','pl','de','fr','es','it','pt','cs','sk','hr','bs','bg','el','tr','ja','ko','zh')
+);
+
 create table if not exists public.words (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
