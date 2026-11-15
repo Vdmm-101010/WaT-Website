@@ -569,7 +569,9 @@ async function askGemini(prompt) {
 
 root.addEventListener('click', async (event) => {
   if (event.target.classList?.contains('modal-backdrop')) { closeModal(); return; }
-  const target = event.target.closest('[data-action]'); if (!target || target.classList.contains('modal-backdrop')) return;
+  const modal = event.target.closest('.modal');
+  const target = event.target.closest('[data-action]');
+  if (!target || (modal && !modal.contains(target)) || target.classList.contains('modal-backdrop')) return;
   const action = target.dataset.action;
   if (action === 'navigate') { state.page=target.dataset.page; state.activeDictionaryId=null; state.search=''; render(); }
   else if (action === 'demo') { demoMode=true; sessionUser=null; loadDemo(); state.page='home'; render(); }

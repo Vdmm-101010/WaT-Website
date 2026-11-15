@@ -396,3 +396,5 @@ body { font-size: 15px; min-width: 320px; }
   .modal-actions { flex-direction: column-reverse; }
   .modal-actions .btn { width: 100%; }
 }
+
+.app-shell.sidebar-collapsed .main-area { width: calc(100% - 88px); }
