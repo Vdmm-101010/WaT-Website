@@ -599,29 +599,95 @@ async function signOut() {
 async function askGemini(prompt) {
   const key = localStorage.getItem(GEMINI_KEY);
   if (!key) { showToast('Спочатку додай Ключ API Gemini у налаштуваннях'); return; }
-  state.aiMessages.push({ role:'user', text:prompt }); state.aiBusy=true; render();
-  const conversation = state.aiMessages.slice(-10).map(m => `${m.role === 'user' ? 'Користувач' : 'Помічник'}: ${m.text}`).join('\n\n');
+
+  state.aiMessages.push({ role:'user', text:prompt });
+  const assistantMessage = { role:'assistant', text:'' };
+  state.aiMessages.push(assistantMessage);
+  state.aiBusy = true;
+  render();
+
+  const conversation = state.aiMessages.slice(0, -1).slice(-10)
+    .map(m => `${m.role === 'user' ? 'Користувач' : 'Помічник'}: ${m.text}`)
+    .join('\n\n');
+
   try {
     const response = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
-      method:'POST', headers:{ 'Content-Type':'application/json', 'x-goog-api-key':key },
+      method:'POST',
+      headers:{ 'Content-Type':'application/json', 'x-goog-api-key':key },
       body:JSON.stringify({
         model:GEMINI_DEFAULT_MODEL,
         system_instruction:'Ти — помічник з вивчення мов у застосунку WaT. Відповідай українською, якщо користувач не попросив іншу мову. Давай точні пояснення, короткі природні приклади та позначай неоднозначності. Якщо не впевнений у мовному нюансі, прямо зазнач це.',
         input:conversation,
+        stream:true,
         generation_config:{ temperature:0.6, max_output_tokens:900 }
       })
     });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error?.message || `HTTP ${response.status}`);
-    const answer = data.steps?.filter(step=>step.type==='model_output').flatMap(step=>(step.content||[]).filter(part=>part.type==='text').map(part=>part.text)).join('\n').trim() || data.output_text || 'Не вдалося отримати текстову відповідь.';
-    state.aiMessages.push({ role:'assistant', text:answer });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      let message = errorText;
+      try { message = JSON.parse(errorText).error?.message || errorText; } catch {}
+      throw new Error(message || `HTTP ${response.status}`);
+    }
+    if (!response.body) throw new Error('Браузер не підтримує потокове читання відповіді.');
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+
+    const handleEvent = (block) => {
+      const data = block.split(/\r?\n/)
+        .filter(line => line.startsWith('data:'))
+        .map(line => line.slice(5).trimStart())
+        .join('\n');
+      if (!data || data === '[DONE]') return;
+
+      let event;
+      try { event = JSON.parse(data); } catch { return; }
+
+      if (event.event_type === 'error' || event.error) {
+        throw new Error(event.error?.message || 'Помилка під час потокової відповіді Gemini.');
+      }
+
+      if (event.event_type === 'step.delta' && event.delta?.type === 'text' && typeof event.delta.text === 'string') {
+        assistantMessage.text += event.delta.text;
+        const messages = document.querySelector('#ai-messages');
+        const bubble = messages?.querySelector('.chat-message.assistant:last-child .message-bubble');
+        if (bubble) bubble.innerHTML = esc(assistantMessage.text).replace(/\n/g, '<br>');
+        if (messages) messages.scrollTop = messages.scrollHeight;
+      }
+    };
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream:true });
+
+      let boundary;
+      while ((boundary = /\r?\n\r?\n/.exec(buffer)) !== null) {
+        const block = buffer.slice(0, boundary.index);
+        buffer = buffer.slice(boundary.index + boundary[0].length);
+        handleEvent(block);
+      }
+    }
+
+    buffer += decoder.decode();
+    if (buffer.trim()) handleEvent(buffer);
+
+    if (!assistantMessage.text.trim()) {
+      assistantMessage.text = 'Gemini завершив запит, але не повернув текстової відповіді.';
+    }
   } catch (error) {
     const reason = error instanceof TypeError && /fetch/i.test(error.message)
       ? 'Не вдалося встановити з’єднання із сервером Gemini. Це може бути мережевий збій або блокування запиту браузером (CORS); у такому разі ключ і квота ще не перевірялися.'
       : `Помилка Gemini: ${error.message}. Перевір API key і доступність моделі.`;
-    state.aiMessages.push({ role:'assistant', text:reason });
+    assistantMessage.text = assistantMessage.text
+      ? `${assistantMessage.text}\n\n${reason}`
+      : reason;
   }
-  state.aiBusy=false; render();
+
+  state.aiBusy = false;
+  render();
 }
 
 root.addEventListener('click', async (event) => {
