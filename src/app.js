@@ -603,7 +603,7 @@ async function askGemini(prompt) {
   const conversation = state.aiMessages.slice(-10).map(m => `${m.role === 'user' ? 'Користувач' : 'Помічник'}: ${m.text}`).join('\n\n');
   try {
     const response = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
-      method:'POST', headers:{ 'Content-Type':'application/json', 'x-goog-api-key':key, 'Api-Revision':'2026-05-20' },
+      method:'POST', headers:{ 'Content-Type':'application/json', 'x-goog-api-key':key },
       body:JSON.stringify({
         model:GEMINI_DEFAULT_MODEL,
         system_instruction:'Ти — помічник з вивчення мов у застосунку WaT. Відповідай українською, якщо користувач не попросив іншу мову. Давай точні пояснення, короткі природні приклади та позначай неоднозначності. Якщо не впевнений у мовному нюансі, прямо зазнач це.',
