@@ -77,7 +77,7 @@ const ICON_PATHS = {
   chart: '<path d="M3 3v18h18"/><path d="M8 17v-3M13 17V5M18 17V9"/>',
   award: '<circle cx="12" cy="8" r="6"/><path d="m8.2 13-1 8 4.8-2.7 4.8 2.7-1-8"/>',
   sparkles: '<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 14 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z"/>',
-  settings: '<path d="M10.2 2.8h3.6l.7 2.1 1.7.8 2-.9 2.5 2.5-.9 2 .8 1.7 2.1.7v3.6l-2.1.7-.8 1.7.9 2-2.5 2.5-2-.9-1.7.8-.7 2.1h-3.6l-.7-2.1-1.7-.8-2 .9-2.5-2.5.9-2-.8-1.7-2.1-.7v-3.6l2.1-.7.8-1.7-.9-2 2.5-2.5 2 .9 1.7-.8z"/><circle cx="12" cy="12" r="3.1"/>',
+  settings: '<circle cx="12" cy="12" r="3.4"/><path d="M12 2.8v2.1m0 14.2v2.1M2.8 12h2.1m14.2 0h2.1M5.5 5.5 7 7m10 10 1.5 1.5m0-13L17 7M7 17l-1.5 1.5"/>',
   panel: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M14 9l-2 3 2 3"/>',
   search: '<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/>',
   bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',
@@ -97,13 +97,17 @@ const ICON_PATHS = {
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'
 };
 function uiIcon(name, size = 20) {
-  return `<svg class="ui-icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name] || ICON_PATHS.sparkles}</svg>`;
+  return `<svg class="ui-icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.05" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name] || ICON_PATHS.sparkles}</svg>`;
 }
 function flagMarkup(lang) {
   const info = langInfo(lang);
-  return info.flag === 'by'
-    ? '<span class="language-flag flag-by" role="img" aria-label="Біло-червоно-білий прапор"><i></i></span>'
-    : `<span class="language-flag flag-emoji" role="img" aria-label="Прапор: ${esc(info.label)}">${info.flag}</span>`;
+  const vectorFlags = {
+    Serbian: '<span class="language-flag language-flag-svg flag-serbia" role="img" aria-label="Прапор Сербії"><svg viewBox="0 0 36 24" xmlns="http://www.w3.org/2000/svg"><rect width="36" height="8" fill="#c6363c"/><rect y="8" width="36" height="8" fill="#0c4076"/><rect y="16" width="36" height="8" fill="#fff"/><path d="M8 6.2 12 7.4v4.2c0 2.2-1.6 3.6-4 4.8-2.4-1.2-4-2.6-4-4.8V7.4z" fill="#fff" stroke="#c6363c" stroke-width=".7"/><path d="M8 8.1v4.4M5.8 10.2h4.4" stroke="#c6363c" stroke-width=".9"/></svg></span>',
+    Belarusian: '<span class="language-flag language-flag-svg flag-belarus" role="img" aria-label="Біло-червоно-білий прапор"><svg viewBox="0 0 36 24" xmlns="http://www.w3.org/2000/svg"><rect width="36" height="8" fill="#fff"/><rect y="8" width="36" height="8" fill="#e32636"/><rect y="16" width="36" height="8" fill="#fff"/></svg></span>',
+    English: '<span class="language-flag language-flag-svg flag-uk" role="img" aria-label="Прапор Великої Британії"><svg viewBox="0 0 36 24" xmlns="http://www.w3.org/2000/svg"><rect width="36" height="24" fill="#012169"/><path d="M0 0 36 24M36 0 0 24" stroke="#fff" stroke-width="5"/><path d="M0 0 36 24M36 0 0 24" stroke="#c8102e" stroke-width="2"/><path d="M18 0v24M0 12h36" stroke="#fff" stroke-width="8"/><path d="M18 0v24M0 12h36" stroke="#c8102e" stroke-width="4"/></svg></span>'
+  };
+  if (vectorFlags[lang]) return vectorFlags[lang];
+  return `<span class="language-flag flag-emoji" role="img" aria-label="Прапор: ${esc(info.label)}">${info.flag}</span>`;
 }
 function languageOptionsMarkup(selectedLanguage) {
   return Object.entries(LANGUAGES).map(([key, info]) => {
