@@ -616,7 +616,10 @@ async function askGemini(prompt) {
     const answer = data.steps?.filter(step=>step.type==='model_output').flatMap(step=>(step.content||[]).filter(part=>part.type==='text').map(part=>part.text)).join('\n').trim() || data.output_text || 'Не вдалося отримати текстову відповідь.';
     state.aiMessages.push({ role:'assistant', text:answer });
   } catch (error) {
-    state.aiMessages.push({ role:'assistant', text:`Не вдалося отримати відповідь від Gemini: ${error.message}. Перевір API key, назву моделі та квоти API.` });
+    const reason = error instanceof TypeError && /fetch/i.test(error.message)
+      ? 'Не вдалося встановити з’єднання із сервером Gemini. Це може бути мережевий збій або блокування запиту браузером (CORS); у такому разі ключ і квота ще не перевірялися.'
+      : `Помилка Gemini: ${error.message}. Перевір API key і доступність моделі.`;
+    state.aiMessages.push({ role:'assistant', text:reason });
   }
   state.aiBusy=false; render();
 }
