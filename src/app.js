@@ -601,7 +601,8 @@ async function askGemini(prompt) {
   if (!key) { showToast('Спочатку додай Ключ API Gemini у налаштуваннях'); return; }
 
   state.aiMessages.push({ role:'user', text:prompt });
-  const assistantMessage = { role:'assistant', text:'' };
+  const assistantMessage = { role:'assistant', text:'Думаю…' };
+  let receivedText = false;
   state.aiMessages.push(assistantMessage);
   state.aiBusy = true;
   render();
@@ -619,7 +620,7 @@ async function askGemini(prompt) {
         system_instruction:'Ти — помічник з вивчення мов у застосунку WaT. Відповідай українською, якщо користувач не попросив іншу мову. Давай точні пояснення, короткі природні приклади та позначай неоднозначності. Якщо не впевнений у мовному нюансі, прямо зазнач це.',
         input:conversation,
         stream:true,
-        generation_config:{ temperature:0.6, max_output_tokens:900 }
+        generation_config:{ thinking_level:'low', max_output_tokens:900 }
       })
     });
 
@@ -650,6 +651,10 @@ async function askGemini(prompt) {
       }
 
       if (event.event_type === 'step.delta' && event.delta?.type === 'text' && typeof event.delta.text === 'string') {
+        if (!receivedText) {
+          assistantMessage.text = '';
+          receivedText = true;
+        }
         assistantMessage.text += event.delta.text;
         const messages = document.querySelector('#ai-messages');
         const bubble = messages?.querySelector('.chat-message.assistant:last-child .message-bubble');
@@ -674,15 +679,16 @@ async function askGemini(prompt) {
     buffer += decoder.decode();
     if (buffer.trim()) handleEvent(buffer);
 
-    if (!assistantMessage.text.trim()) {
+    if (!receivedText || !assistantMessage.text.trim()) {
       assistantMessage.text = 'Gemini завершив запит, але не повернув текстової відповіді.';
     }
   } catch (error) {
     const reason = error instanceof TypeError && /fetch/i.test(error.message)
       ? 'Не вдалося встановити з’єднання із сервером Gemini. Це може бути мережевий збій або блокування запиту браузером (CORS); у такому разі ключ і квота ще не перевірялися.'
       : `Помилка Gemini: ${error.message}. Перевір API key і доступність моделі.`;
-    assistantMessage.text = assistantMessage.text
-      ? `${assistantMessage.text}\n\n${reason}`
+    const partialText = receivedText ? assistantMessage.text : '';
+    assistantMessage.text = partialText
+      ? `${partialText}\n\n${reason}`
       : reason;
   }
 
