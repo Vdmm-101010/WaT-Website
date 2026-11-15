@@ -45,7 +45,7 @@ python -m http.server 5500
 ## Підключення Supabase
 
 1. Відкрий `src/config.js`.
-2. Паміни `YOUR_SUPABASE_PROJECT_URL` та `YOUR_SUPABASE_ANON_KEY` на URL проєкту й **publishable/anon** ключ із налаштувань Supabase.
+2. Заміни `YOUR_SUPABASE_PROJECT_URL` та `YOUR_SUPABASE_ANON_KEY` на URL проєкту й **publishable/anon** ключ із налаштувань Supabase.
 3. У Supabase → SQL Editor виконай `supabase/schema.sql`.
 4. У Authentication → Providers увімкни Google.
 5. У Authentication → URL Configuration додай адресу локального сайту та адресу Netlify до Redirect URLs.
@@ -57,4 +57,16 @@ python -m http.server 5500
 
 На сторінці **Налаштування** можна ввести Gemini API key, а на сторінці **AI** перевірити помічника. За замовчуванням використовується модель `gemini-3.8-flash`, назву можна змінити в `src/config.js`. API key зберігається в `localStorage` цього браузера, а не в GitHub. Для публічного сервісу з кількома користувачами краще перенести виклики Gemini на серверну функцію, щоб ключ не зберігався в браузері.
 
-## Ђ�FFFB�FFFB�((�������๡ѵ����P�FB�FB�B��B�FB�B�F�(����Ɍ������̀�BЀ�B�B�B�F[B�B��FB��F[B�FB�FFB�B�F�(����Ɍ���展̹��̀��P�B�B�B�B�FB�B�B�FX�FFB�B�FX�(����Ɍ���������̀��P�B�B�B�B�F#FFB�B�B�B�F<�M�����͔�FB��B�B�B�B�B�F0�������(���������͔�͍������ű���P�FB�B�B�B�FFX��F[B�B�B�B�FB��FB��I1L�B�B�B�F[FB�B�B�(�����ѱ���ѽ�����P�B�B�FB�B�B�FFB��B�FB�B�F[B�B�FF[F\�B�B��9�ѱ���(������ѥ���ɕ���P�B�B�B�B�F;FB�B�B�F<�B�B�B�B�B�F3B�B�F�FX�FB�B�FB�FB�B�F�FB�B�B�F[Bȸ((���B�FB�B�B�FB�FSB�FF(+B�BԃB�B�FF#B��FFB�B�FF[B�B�B�B�F3B�B��B�B�FFF[F<��B��B�BԃB�B�B�B�FF#B�B�B�B�B�FB�B�FB�F��)�مM�ɥ�зFB�B�B�B�FB�FB�B�B�FF0�FB�B�FB�B�FB�FB�F�B�B�FB�B�F[FB�F�9�����̸�BCB�FB�FB�B�B�FF[F8��B�F[B�B�B�F;FB�B�B�F<�B�B�B�B��FB��$�B�B�FFF[B�B�B��B�B�FB�B�B��B�B�FB�B�F[FB�FB��B܃B�B�B�FB�B�B�B��B�B�B�F[B�B�B�B�B�B��B�B�B�B�B�B��B�A$�B�B�F;FB�B�B�(
+## Структура
+
+- `index.html` — точка входу.
+- `src/app.js` — логіка та інтерфейс.
+- `src/styles.css` — адаптивні стилі.
+- `src/config.js` — налаштування Supabase та модель Gemini.
+- `supabase/schema.sql` — таблиці, індекси та RLS-політики.
+- `netlify.toml` — параметри публікації на Netlify.
+- `.gitignore` — виключення локальних і секретних файлів.
+
+## Стан проєкту
+
+Це перша функціональна версія, а не завершений продукт. JavaScript-файл проходить синтаксичну перевірку Node.js. Авторизацію, підключення бази та AI потрібно окремо перевірити з власними обліковими даними й API-ключами.
