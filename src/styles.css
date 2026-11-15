@@ -757,3 +757,17 @@ body { font-size: 15px; min-width: 320px; }
   .message-bubble { font-size: 13px; }
   .ai-input-row { margin: 0 12px; }
 }
+
+
+/* WaT: widen only the theme switch track; keep the knob unchanged. */
+.toggle-track {
+  width: 56px;
+  flex-basis: 56px;
+}
+
+@media (max-width: 520px) {
+  .toggle-track {
+    width: 52px;
+    flex-basis: 52px;
+  }
+}
