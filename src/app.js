@@ -1,0 +1,586 @@
+import { SUPABASE_URL, SUPABASE_ANON_KEY, GEMINI_DEFAULT_MODEL } from './config.js';
+
+const root = document.querySelector('#app');
+const LANGUAGES = {
+  Serbian:   { label: 'Сербська', native: 'Српски', code: 'sr', locale: 'sr-RS', flag: '🇷🇸', accent: 'rose' },
+  Belarusian:{ label: 'Білоруська', native: 'Беларуская', code: 'be', locale: 'be-BY', flag: 'by', accent: 'green' },
+  English:   { label: 'Англійська', native: 'English', code: 'en', locale: 'en-US', flag: '🇬🇧', accent: 'blue' },
+};
+const PAGE_LABELS = {
+  home: 'Головна', dictionaries: 'Мої словники', review: 'Повторення',
+  progress: 'Мій прогрес', achievements: 'Досягнення', ai: 'AI-помічник', settings: 'Налаштування'
+};
+const DEMO_KEY = 'wat-demo-v1';
+const THEME_KEY = 'wat-theme';
+const GEMINI_KEY = 'wat-gemini-key';
+const IS_CONFIGURED = SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('YOUR_') && SUPABASE_ANON_KEY.length > 20 && !SUPABASE_ANON_KEY.includes('YOUR_');
+
+let supabase = null;
+let sessionUser = null;
+let demoMode = false;
+let state = {
+  page: 'home', theme: localStorage.getItem(THEME_KEY) || 'light',
+  dictionaries: [], words: [], activities: [], activeDictionaryId: null,
+  search: '', aiMessages: [], reviewWordId: null, answerShown: false,
+  aiBusy: false, toast: '',
+};
+
+const DEMO_DICTIONARIES = [
+  { id: 'demo-sr', user_id: 'demo', name: 'Сербська', language: 'Serbian', language_code: 'sr', created_at: new Date().toISOString() },
+  { id: 'demo-be', user_id: 'demo', name: 'Білоруська', language: 'Belarusian', language_code: 'be', created_at: new Date().toISOString() },
+  { id: 'demo-en', user_id: 'demo', name: 'Англійська', language: 'English', language_code: 'en', created_at: new Date().toISOString() },
+];
+const DEMO_WORDS = [
+  ['demo-sr','Здраво','Zdravo','Привіт','Zdravo, kako si?','Неформальне привітання.','Serbian'],
+  ['demo-sr','Хвала','Hvala','Дякую','Хвала на помоћи.','','Serbian'],
+  ['demo-sr','Молим','Molim','Будь ласка / прошу','Молим те, понови.','','Serbian'],
+  ['demo-sr','Добро','Dobro','Добре','Све је добро.','','Serbian'],
+  ['demo-be','Дзякуй','Dziakuj','Дякую','Дзякуй за дапамогу.','','Belarusian'],
+  ['demo-be','Прывітанне','Pryvitannie','Привітання','Прывітанне, як справы?','','Belarusian'],
+  ['demo-be','Калі ласка','Kali łaska','Будь ласка','Калі ласка, дапамажы мне.','','Belarusian'],
+  ['demo-be','Вада','Vada','Вода','Я п’ю ваду.','','Belarusian'],
+  ['demo-en','Hello','/həˈləʊ/','Привіт','Hello, how are you?','','English'],
+  ['demo-en','Thank you','/ˈθæŋk juː/','Дякую','Thank you for your help.','','English'],
+  ['demo-en','Please','/pliːz/','Будь ласка','Please, come in.','','English'],
+  ['demo-en','Book','/bʊk/','Книжка','I am reading a book.','','English'],
+].map((x, i) => ({ id: `demo-word-${i+1}`, dictionary_id: x[0], word: x[1], transliteration: x[2], translation: x[3], example: x[4], note: x[5], language: x[6], review_stage: i % 3, due_at: new Date(Date.now() - 86400000).toISOString(), created_at: new Date(Date.now() - (i + 1) * 3600000).toISOString(), last_reviewed: null }));
+
+function esc(value = '') {
+  return String(value).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
+function uid() { return crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`; }
+function langInfo(lang) { return LANGUAGES[lang] || LANGUAGES.English; }
+function flagMarkup(lang) {
+  const info = langInfo(lang);
+  return info.flag === 'by' ? '<span class="flag flag-by" aria-label="Біло-червоно-білий прапор"><i></i></span>' : `<span class="flag-emoji">${info.flag}</span>`;
+}
+function formatDate(date) {
+  if (!date) return '—';
+  return new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'short' }).format(new Date(date));
+}
+function todayStart() { const d = new Date(); d.setHours(0,0,0,0); return d; }
+function isDue(word) { return !word.due_at || new Date(word.due_at) <= new Date(); }
+function totalLearned() { return state.words.filter(w => Number(w.review_stage || 0) >= 2).length; }
+function reviewedCount() { return state.activities.filter(a => a.action === 'word_reviewed' || a.action === 'word_learned').length; }
+function showToast(message) {
+  state.toast = message;
+  const old = document.querySelector('.toast');
+  if (old) old.remove();
+  const node = document.createElement('div'); node.className = 'toast'; node.textContent = message; document.body.append(node);
+  setTimeout(() => node.remove(), 2600);
+}
+function saveDemo() {
+  localStorage.setItem(DEMO_KEY, JSON.stringify({ dictionaries: state.dictionaries, words: state.words, activities: state.activities }));
+}
+function loadDemo() {
+  const saved = localStorage.getItem(DEMO_KEY);
+  if (saved) {
+    try {
+      const data = JSON.parse(saved);
+      state.dictionaries = data.dictionaries || [...DEMO_DICTIONARIES];
+      state.words = data.words || [...DEMO_WORDS];
+      state.activities = data.activities || [];
+      return;
+    } catch { /* damaged local cache: restore example data */ }
+  }
+  state.dictionaries = [...DEMO_DICTIONARIES];
+  state.words = [...DEMO_WORDS];
+  state.activities = [];
+  saveDemo();
+}
+async function init() {
+  if (IS_CONFIGURED) {
+    try {
+      const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2');
+      supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.user) {
+        sessionUser = session.user;
+        await loadCloudData();
+      }
+      supabase.auth.onAuthStateChange(async (_event, session) => {
+        sessionUser = session?.user || null;
+        if (sessionUser) {
+          demoMode = false;
+          await loadCloudData();
+        } else if (!demoMode) {
+          state.dictionaries = []; state.words = []; state.activities = [];
+        }
+        render();
+      });
+    } catch (error) {
+      console.error(error);
+      showToast('Не вдалося під’єднати Supabase. Перевір інтернет і конфігурацію.');
+    }
+  }
+  render();
+}
+
+async function loadCloudData() {
+  if (!supabase || !sessionUser) return;
+  const userId = sessionUser.id;
+  const [dictRes, wordRes, activityRes] = await Promise.all([
+    supabase.from('dictionaries').select('*').eq('user_id', userId).order('created_at'),
+    supabase.from('words').select('*').eq('user_id', userId).order('created_at', { ascending: false }),
+    supabase.from('activities').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(500),
+  ]);
+  if (dictRes.error || wordRes.error || activityRes.error) {
+    console.error(dictRes.error || wordRes.error || activityRes.error);
+    showToast('Помилка читання даних. Перевір, чи виконаний schema.sql у Supabase.');
+    return;
+  }
+  state.dictionaries = dictRes.data || [];
+  state.words = wordRes.data || [];
+  state.activities = activityRes.data || [];
+  if (!state.dictionaries.length) {
+    const defaults = Object.entries(LANGUAGES).map(([language, info]) => ({ user_id: userId, name: info.label, language, language_code: info.code }));
+    const { data, error } = await supabase.from('dictionaries').insert(defaults).select();
+    if (!error) state.dictionaries = data || [];
+  }
+}
+
+function setTheme(theme) {
+  state.theme = theme;
+  localStorage.setItem(THEME_KEY, theme);
+  document.documentElement.dataset.theme = theme;
+  render();
+}
+
+function loginView() {
+  const configured = IS_CONFIGURED && supabase;
+  return `
+    <main class="auth-screen">
+      <div class="auth-card">
+        <div class="auth-logo"><span class="brand-mark">W</span><span>WaT</span></div>
+        <div class="auth-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="auth-book">A<span>Я</span></div><span class="float-word float-one">Здраво</span><span class="float-word float-two">Hello</span><span class="float-word float-three">Дзякуй</span></div>
+        <div class="auth-copy"><p class="eyebrow">YOUR LANGUAGE SPACE</p><h1>Слова, які залишаються з тобою.</h1><p class="muted">Збирай власні словники, повторюй вивчене та відстежуй свій прогрес в одному місці.</p></div>
+        ${configured ? `<button class="btn btn-primary btn-wide" data-action="sign-in"><span class="google-g">G</span> Продовжити з Google</button>` : `<div class="setup-notice"><strong>Потрібно підключити Supabase</strong><p>Додай URL та public anon key у <code>src/config.js</code>, щоб увімкнути вхід через Google.</p></div>`}
+        <button class="btn btn-secondary btn-wide" data-action="demo">Переглянути демоверсію</button>
+        <p class="auth-foot">Сербська · Беларуская · English</p>
+      </div>
+    </main>`;
+}
+
+function navItem(key, glyph) {
+  return `<button class="nav-item ${state.page === key ? 'active' : ''}" data-action="navigate" data-page="${key}"><span class="nav-glyph">${glyph}</span><span>${PAGE_LABELS[key]}</span>${key === 'review' && dueWords().length ? `<span class="nav-count">${dueWords().length}</span>` : ''}</button>`;
+}
+function shellView() {
+  const displayName = sessionUser?.user_metadata?.full_name || sessionUser?.email?.split('@')[0] || 'Вадиме';
+  const avatar = sessionUser?.user_metadata?.avatar_url;
+  const activeDict = state.dictionaries.find(d => d.id === state.activeDictionaryId);
+  return `
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="sidebar-brand"><span class="brand-mark">W</span><span class="brand-name">WaT</span><span class="brand-tag">SPACE</span><button class="icon-btn sidebar-collapse" title="Згорнути меню" data-action="collapse-sidebar">⇤</button></div>
+        <div class="side-section-label">WORKSPACE</div>
+        <nav class="main-nav">${navItem('home','⌂')}${navItem('dictionaries','▤')}${navItem('review','◷')}${navItem('progress','▥')}${navItem('achievements','✧')}${navItem('ai','✦')}</nav>
+        <div class="sidebar-bottom"><div class="side-section-label">ПЕРСОНАЛІЗАЦІЯ</div>${navItem('settings','⚙')}<button class="theme-toggle" data-action="toggle-theme"><span class="nav-glyph">${state.theme === 'dark' ? '☼' : '☾'}</span><span>${state.theme === 'dark' ? 'Світла тема' : 'Темна тема'}</span><span class="toggle-track"><i></i></span></button><div class="sidebar-user">${avatar ? `<img class="avatar" src="${esc(avatar)}" alt="">` : `<span class="avatar avatar-initial">${esc(displayName.slice(0,1).toUpperCase())}</span>`}<span class="user-meta"><strong>${esc(displayName)}</strong><small>${demoMode ? 'Демо-режим' : 'Особистий простір'}</small></span><button class="icon-btn user-menu" data-action="sign-out" title="${demoMode ? 'Вийти з демо' : 'Вийти'}">↗</button></div></div>
+      </aside>
+      <main class="main-area">
+        <header class="topbar"><div class="breadcrumbs"><span>WaT</span><span class="crumb-divider">/</span><strong>${PAGE_LABELS[state.page]}</strong>${activeDict && state.page === 'dictionaries' ? `<span class="crumb-divider">/</span><span>${esc(activeDict.name)}</span>` : ''}</div><div class="topbar-actions"><label class="global-search"><span>⌕</span><input type="search" id="global-search" placeholder="Пошук слова або перекладу…" value="${esc(state.search)}"><kbd>⌘ K</kbd></label><button class="icon-btn top-icon" title="Сповіщення">♧</button><div class="top-avatar">${avatar ? `<img src="${esc(avatar)}" alt="">` : esc(displayName.slice(0,1).toUpperCase())}</div></div></header>
+        <div class="page-wrap">${renderPage()}</div>
+      </main>
+    </div>
+    <div id="modal-root"></div>
+    ${state.toast ? `<div class="toast">${esc(state.toast)}</div>` : ''}`;
+}
+
+function pageHeader(eyebrow, title, subtitle, action = '') {
+  return `<div class="page-heading"><div><p class="eyebrow">${eyebrow}</p><h1>${title}</h1><p class="muted">${subtitle}</p></div>${action}</div>`;
+}
+function statCard(label, value, note, glyph, variant = '') {
+  return `<article class="stat-card"><div class="stat-top"><span>${label}</span><span class="stat-icon ${variant}">${glyph}</span></div><div class="stat-value">${value}</div><div class="stat-note">${note}</div></article>`;
+}
+function dueWords() { return state.words.filter(isDue).sort((a,b) => new Date(a.due_at || 0) - new Date(b.due_at || 0)); }
+function getStreak() {
+  const activeDays = new Set(state.activities.map(a => new Date(a.created_at).toDateString()));
+  if (!activeDays.size) return 0;
+  let count = 0; const date = todayStart();
+  if (!activeDays.has(date.toDateString())) date.setDate(date.getDate() - 1);
+  while (activeDays.has(date.toDateString())) { count++; date.setDate(date.getDate() - 1); }
+  return count;
+}
+function weekActivity() {
+  const days = ['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
+  return Array.from({ length: 7 }, (_, index) => {
+    const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - (6-index));
+    const value = state.activities.filter(a => new Date(a.created_at).toDateString() === d.toDateString()).length;
+    return { label: days[d.getDay()], value };
+  });
+}
+function renderHome() {
+  const due = dueWords().length;
+  const days = weekActivity();
+  const max = Math.max(1, ...days.map(x => x.value));
+  const recent = [...state.words].sort((a,b) => new Date(b.created_at) - new Date(a.created_at)).slice(0,5);
+  return `${pageHeader('YOUR OVERVIEW', `Привіт${sessionUser?.user_metadata?.given_name ? ', ' + esc(sessionUser.user_metadata.given_name) : ''}!`, 'Продовжуй у своєму темпі. Кожне нове слово — це маленький крок уперед.', `<button class="btn btn-primary" data-action="navigate" data-page="dictionaries">＋ Додати слово</button>`)}
+    <section class="stats-grid">${statCard('Усього слів', state.words.length, 'У твоїх словниках', '▤','violet')}${statCard('Вже вивчено', totalLearned(), 'Закріплені слова', '✓','green')}${statCard('До повторення', due, due ? 'Час освіжити пам’ять' : 'Поки все повторено', '◷','amber')}${statCard('Серія навчання', `${getStreak()} дн.`, 'Дні з активністю поспіль', '✦','blue')}</section>
+    <section class="home-grid"><article class="panel activity-panel"><div class="panel-heading"><div><h2>Активність</h2><p class="muted">Твоя навчальна активність за останні 7 днів</p></div><span class="soft-badge">ОСТАННІЙ ТИЖДЕНЬ</span></div><div class="bar-chart">${days.map(d => `<div class="bar-col"><span class="bar-number">${d.value || ''}</span><div class="bar-track"><i style="height:${Math.max(d.value ? 14 : 4, d.value/max*100)}%"></i></div><span class="bar-label">${d.label}</span></div>`).join('')}</div><div class="chart-legend"><span><i></i> Дії у словнику та повторення</span><strong>${state.activities.length} дій загалом</strong></div></article>
+    <article class="panel focus-panel"><div class="panel-heading"><div><h2>Час повторити</h2><p class="muted">Не дай словам забутися</p></div><span class="focus-icon">◷</span></div><div class="focus-number">${due}</div><p class="muted">${due ? 'слів чекають на повторення' : 'Наразі немає слів для повторення'}</p><button class="btn btn-primary btn-wide" data-action="navigate" data-page="review" ${due ? '' : 'disabled'}>Почати повторення <span>→</span></button><div class="focus-foot"><span class="dot dot-green"></span> Твій темп — твоя перевага</div></article></section>
+    <section class="panel recent-panel"><div class="panel-heading"><div><h2>Нещодавно додані слова</h2><p class="muted">Останні слова у твоїх словниках</p></div><button class="text-button" data-action="navigate" data-page="dictionaries">Усі словники <span>→</span></button></div>${recent.length ? `<div class="recent-list">${recent.map(w => { const dict = state.dictionaries.find(d=>d.id===w.dictionary_id); return `<div class="recent-row"><div class="recent-word">${esc(w.word)}</div><div class="recent-translation">${esc(w.translation || 'Без перекладу')}</div><span class="language-pill">${dict ? esc(langInfo(dict.language).label) : esc(w.language || '')}</span><span class="recent-date">${formatDate(w.created_at)}</span><button class="icon-btn row-speak" data-action="speak" data-word-id="${w.id}" title="Прослухати">◖))</button></div>`; }).join('')}</div>` : emptyState('Тут поки порожньо','Додай перше слово до свого словника.','＋ Додати слово','navigate','dictionaries')}</section>`;
+}
+function renderGlobalSearchResults() {
+  const q = state.search.toLowerCase().trim();
+  const results = state.words.filter(w => [w.word,w.transliteration,w.translation,w.example,w.note].some(v => String(v || '').toLowerCase().includes(q)));
+  if (!results.length) return `<div class="panel"><div class="empty-state"><div class="empty-illustration">⌕</div><h3>Нічого не знайдено</h3><p>Спробуй інше слово або переклад.</p></div></div>`;
+  return `<section class="panel dictionary-panel"><div class="dictionary-toolbar"><span class="muted">Знайдено ${results.length} ${wordWord(results.length)}</span><button class="text-button" data-action="clear-search">Очистити пошук ×</button></div><div class="table-wrap"><table class="word-table"><thead><tr><th>Слово</th><th>Мова</th><th>Транслітерація</th><th>Переклад</th><th>Словник</th></tr></thead><tbody>${results.map(w => { const d=state.dictionaries.find(x=>x.id===w.dictionary_id); return `<tr><td class="word-main"><strong>${esc(w.word)}</strong></td><td>${d?esc(langInfo(d.language).label):'—'}</td><td class="translit-cell">${esc(w.transliteration||'—')}</td><td class="translation-cell">${esc(w.translation||'—')}</td><td><button class="text-button" data-action="open-dictionary" data-id="${w.dictionary_id}">${esc(d?.name||'Відкрити')} →</button></td></tr>`; }).join('')}</tbody></table></div></section>`;
+}
+function renderDictionaryCards() {
+  if (state.search.trim()) return `${pageHeader('SEARCH RESULTS', 'Результати пошуку', `Пошук за запитом «${esc(state.search)}»`, `<button class="btn btn-secondary" data-action="clear-search">Очистити</button>`)}<div id="global-results">${renderGlobalSearchResults()}</div>`;
+  const grouped = Object.entries(LANGUAGES).map(([lang, info]) => {
+    const dictionaries = state.dictionaries.filter(d => d.language === lang);
+    const count = state.words.filter(w => dictionaries.some(d => d.id === w.dictionary_id)).length;
+    return `<article class="language-card"><div class="language-card-top"><div class="language-icon ${info.accent}">${flagMarkup(lang)}</div><span class="card-kebab">•••</span></div><div class="language-card-title"><h3>${info.label}</h3><p>${info.native}</p></div><div class="language-card-bottom"><span>${count} ${wordWord(count)}</span><span>${dictionaries.length} ${dictionaries.length === 1 ? 'словник' : 'словники'}</span></div><button class="btn btn-primary btn-wide" data-action="open-language" data-language="${lang}">Відкрити словник <span>→</span></button></article>`;
+  }).join('');
+  const primaryIds = Object.keys(LANGUAGES).map(lang => state.dictionaries.find(d => d.language === lang)?.id).filter(Boolean);
+  const custom = state.dictionaries.filter(d => !primaryIds.includes(d.id));
+  return `${pageHeader('YOUR COLLECTIONS','Мої словники','Усі твої слова зібрані в одному просторі.',`<button class="btn btn-primary" data-action="new-dictionary">＋ Створити словник</button>`)}
+    <div class="language-cards">${grouped}</div>
+    ${custom.length ? `<section class="panel custom-dicts"><div class="panel-heading"><h2>Додаткові словники</h2></div><div class="custom-dict-list">${custom.map(d=>`<button class="custom-dict-row" data-action="open-dictionary" data-id="${d.id}"><span class="custom-dict-icon">▤</span><span><strong>${esc(d.name)}</strong><small>${state.words.filter(w=>w.dictionary_id===d.id).length} слів · ${langInfo(d.language).label}</small></span><b>→</b></button>`).join('')}</div></section>` : ''}
+    <div class="dictionary-tip"><span class="tip-icon">✦</span><div><strong>Маленька порада</strong><p>Додавай приклади до нових слів — так легше пригадувати їх у контексті.</p></div></div>`;
+}
+function wordWord(n) { if (n % 10 === 1 && n % 100 !== 11) return 'слово'; if ([2,3,4].includes(n%10) && ![12,13,14].includes(n%100)) return 'слова'; return 'слів'; }
+function emptyState(title, body, button, action, page) { return `<div class="empty-state"><div class="empty-illustration">✧</div><h3>${title}</h3><p>${body}</p>${button ? `<button class="btn btn-primary" data-action="${action}" data-page="${page}">${button}</button>` : ''}</div>`; }
+function renderDictionaryDetail(dict) {
+  const info = langInfo(dict.language);
+  const list = state.words.filter(w => w.dictionary_id === dict.id).filter(w => {
+    const q = state.search.toLowerCase().trim();
+    return !q || [w.word,w.transliteration,w.translation,w.example,w.note].some(v => String(v || '').toLowerCase().includes(q));
+  });
+  return `${pageHeader(`${info.label.toUpperCase()} / PERSONAL DICTIONARY`, `${flagMarkup(dict.language)} ${esc(dict.name)}`, `${info.native} · ${state.words.filter(w => w.dictionary_id === dict.id).length} слів`, `<div class="heading-actions"><button class="btn btn-secondary" data-action="open-import">⇧ Імпорт</button><button class="btn btn-primary" data-action="add-word">＋ Додати слово</button></div>`)}
+    <section class="panel dictionary-panel"><div class="dictionary-toolbar"><div class="search-field"><span>⌕</span><input type="search" id="word-search" placeholder="Знайти слово або переклад…" value="${esc(state.search)}"></div><div class="toolbar-right"><select id="word-sort" class="select-control"><option value="new">Спочатку нові</option><option value="old">Спочатку старі</option><option value="az">За алфавітом</option></select><button class="icon-btn export-btn" data-action="export-csv" title="Експортувати CSV">⇩</button></div></div>
+    <div class="table-wrap"><table class="word-table"><thead><tr><th>Слово</th><th>Транслітерація</th><th>Переклад</th><th>Приклад</th><th class="actions-head">Дії</th></tr></thead><tbody id="words-tbody">${renderWordRows(list)}</tbody></table></div>
+    <div class="table-footer"><span>Показано ${list.length} із ${state.words.filter(w=>w.dictionary_id===dict.id).length} слів</span><span>WaT Dictionary <i class="footer-dot"></i></span></div></section>
+    <div class="dictionary-tip"><span class="tip-icon">✦</span><div><strong>Твій словник росте</strong><p>Регулярно повторюй слова, щоб переносити їх у довготривалу пам’ять.</p></div></div>`;
+}
+function renderWordRows(words) {
+  if (!words.length) return `<tr><td colspan="5"><div class="table-empty"><span>✧</span><strong>Слів поки немає</strong><small>Додай слово або імпортуй список із тексту.</small><button class="btn btn-primary btn-small" data-action="add-word">＋ Додати перше слово</button></div></td></tr>`;
+  let sort = document.querySelector('#word-sort')?.value || 'new';
+  const sorted = [...words];
+  if (sort === 'old') sorted.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+  if (sort === 'az') sorted.sort((a,b)=>a.word.localeCompare(b.word));
+  return sorted.map(w => `<tr><td class="word-main"><strong>${esc(w.word)}</strong>${w.note ? `<small class="word-note">${esc(w.note)}</small>` : ''}</td><td class="translit-cell">${esc(w.transliteration || '—')}</td><td class="translation-cell">${esc(w.translation || '—')}</td><td class="example-cell">${esc(w.example || '—')}</td><td><div class="row-actions"><button class="icon-btn" title="Прослухати" data-action="speak" data-word-id="${w.id}">◖))</button><button class="icon-btn" title="Редагувати" data-action="edit-word" data-word-id="${w.id}">✎</button><button class="icon-btn danger-hover" title="Видалити" data-action="delete-word" data-word-id="${w.id}">×</button></div></td></tr>`).join('');
+}
+function renderDictionaries() {
+  if (state.activeDictionaryId) {
+    const dict = state.dictionaries.find(d => d.id === state.activeDictionaryId);
+    if (dict) return `<button class="back-link" data-action="back-dictionaries">← Усі словники</button>${renderDictionaryDetail(dict)}`;
+    state.activeDictionaryId = null;
+  }
+  return renderDictionaryCards();
+}
+function renderReview() {
+  const due = dueWords();
+  const card = due.find(w => w.id === state.reviewWordId) || due[0];
+  state.reviewWordId = card?.id || null;
+  if (!card) return `${pageHeader('SPACED REPETITION','Повторення','Закріплюй слова невеликими підходами.')}${emptyState('Усе повторено!','На цей момент немає слів, які потребують повторення. Можеш додати нові слова або повернутися пізніше.', 'Перейти до словників','navigate','dictionaries')}`;
+  const dict = state.dictionaries.find(d=>d.id===card.dictionary_id);
+  return `${pageHeader('SPACED REPETITION','Час пригадати','Перевір, чи пам’ятаєш значення слова. Не поспішай.')}
+    <section class="review-layout"><div class="review-progress-line"><span>Слів у черзі</span><strong>${due.length}</strong></div><article class="review-card"><div class="review-card-top"><span class="language-pill">${dict ? langInfo(dict.language).label : 'Словник'}</span><span class="review-index">${Math.max(1,due.findIndex(w=>w.id===card.id)+1)} / ${due.length}</span></div><div class="review-word">${esc(card.word)}</div>${card.transliteration ? `<div class="review-translit">${esc(card.transliteration)}</div>` : ''}<button class="sound-button" data-action="speak" data-word-id="${card.id}">◖)) Прослухати</button>
+    ${state.answerShown ? `<div class="review-answer"><div class="answer-divider"></div><span class="answer-label">ПЕРЕКЛАД</span><h2>${esc(card.translation || 'Переклад не доданий')}</h2>${card.example ? `<p class="answer-example">${esc(card.example)}</p>` : ''}${card.note ? `<p class="answer-note">${esc(card.note)}</p>` : ''}</div><div class="review-actions"><button class="btn btn-secondary" data-action="review-again" data-word-id="${card.id}">Ще раз</button><button class="btn btn-primary" data-action="review-known" data-word-id="${card.id}">Знаю слово ✓</button></div>` : `<button class="btn btn-primary btn-wide reveal-btn" data-action="reveal-answer">Показати переклад</button>`}</article><p class="review-hint">Порада: намагайся згадати переклад до того, як відкриєш відповідь.</p></section>`;
+}
+function renderProgress() {
+  const days = weekActivity(); const max = Math.max(1,...days.map(d=>d.value));
+  const langStats = Object.entries(LANGUAGES).map(([lang,info]) => {
+    const ids = state.dictionaries.filter(d=>d.language===lang).map(d=>d.id);
+    const count = state.words.filter(w=>ids.includes(w.dictionary_id)).length;
+    const learned = state.words.filter(w=>ids.includes(w.dictionary_id) && Number(w.review_stage)>=2).length;
+    return `<div class="language-progress-row"><div class="progress-lang-icon">${flagMarkup(lang)}</div><div class="progress-lang-info"><strong>${info.label}</strong><small>${count} ${wordWord(count)} · ${learned} вивчено</small><div class="progress-track"><i style="width:${count ? learned/count*100 : 0}%"></i></div></div><b>${count ? Math.round(learned/count*100) : 0}%</b></div>`;
+  }).join('');
+  return `${pageHeader('YOUR LEARNING ANALYTICS','Мій прогрес','Подивись, як змінюється твій словниковий запас.')}
+    <div class="progress-stats">${statCard('Усього слів',state.words.length,'У всіх словниках','▤','violet')}${statCard('Повторень',reviewedCount(),'Зафіксовані сесії','◷','blue')}${statCard('Вивчено',totalLearned(),'Закріплені слова','✓','green')}</div>
+    <div class="progress-grid"><section class="panel"><div class="panel-heading"><div><h2>Твоя активність</h2><p class="muted">Останні 7 днів</p></div></div><div class="bar-chart large-chart">${days.map(d=>`<div class="bar-col"><span class="bar-number">${d.value || ''}</span><div class="bar-track"><i style="height:${Math.max(d.value?14:4,d.value/max*100)}%"></i></div><span class="bar-label">${d.label}</span></div>`).join('')}</div></section><section class="panel"><div class="panel-heading"><div><h2>За мовами</h2><p class="muted">Розподіл вивчених слів</p></div></div><div class="language-progress-list">${langStats}</div></section></div>`;
+}
+function renderAchievements() {
+  const checks = [
+    ['first','Перший крок','Додай своє перше слово.',state.words.length>=1,'✦'],
+    ['ten','Словниковий запас','Збери 10 слів у словниках.',state.words.length>=10,'▤'],
+    ['fifty','П’ятдесят слів','Додай 50 слів.',state.words.length>=50,'★'],
+    ['repeat','Повернення до знань','Повтори 10 слів.',reviewedCount()>=10,'◷'],
+    ['languages','Поліглотський старт','Створи словники трьох мов.',Object.keys(LANGUAGES).every(l=>state.dictionaries.some(d=>d.language===l)),'◎'],
+    ['streak','Тиждень практики','Навчайся 7 днів поспіль.',getStreak()>=7,'⌁'],
+  ];
+  const earned = checks.filter(c=>c[3]).length;
+  return `${pageHeader('MILESTONES','Досягнення','Невеликі цілі, з яких складається великий результат.')}
+    <section class="achievement-summary panel"><div class="achievement-medal">✧</div><div><p class="eyebrow">ТВОЇ РЕЗУЛЬТАТИ</p><h2>${earned} із ${checks.length} досягнень</h2><p class="muted">Продовжуй навчання, щоб відкрити наступні нагороди.</p><div class="progress-track achievement-track"><i style="width:${earned/checks.length*100}%"></i></div></div><strong>${Math.round(earned/checks.length*100)}%</strong></section>
+    <div class="achievement-grid">${checks.map(c=>`<article class="achievement-card ${c[3]?'unlocked':''}"><div class="achievement-symbol">${c[4]}</div><span class="achievement-status">${c[3]?'ВІДКРИТО':'ЩЕ ЗАКРИТЕ'}</span><h3>${c[1]}</h3><p>${c[2]}</p>${c[3]?'<span class="earned-label">✓ Отримано</span>':'<span class="locked-label">Продовжуй рухатися</span>'}</article>`).join('')}</div>`;
+}
+function renderAI() {
+  const hasKey = Boolean(localStorage.getItem(GEMINI_KEY));
+  return `${pageHeader('YOUR LANGUAGE ASSISTANT','AI-помічник','Пояснення, приклади та невеликі вправи для твоїх мов.',`<span class="soft-badge ai-status">${hasKey?'GEMINI ПІДКЛЮЧЕНО':'ПОТРІБЕН API KEY'}</span>`)}
+    <section class="ai-layout"><div class="panel ai-chat-panel"><div class="ai-chat-head"><div class="ai-avatar">✦</div><div><strong>WaT Language Assistant</strong><small><span class="dot dot-green"></span> ${hasKey?'Готовий допомагати':'Очікує налаштування Gemini'}</small></div><span class="ai-model-tag">Gemini</span></div><div class="ai-messages" id="ai-messages">${state.aiMessages.length ? state.aiMessages.map(m=>`<div class="chat-message ${m.role}"><div class="message-avatar">${m.role==='user'?'В':'✦'}</div><div class="message-bubble">${esc(m.text).replace(/\n/g,'<br>')}</div></div>`).join('') : `<div class="ai-welcome"><div class="ai-welcome-icon">✦</div><h2>Привіт! Чим допомогти?</h2><p>Можу пояснити слово, скласти приклади або підготувати коротку вправу для вивчення.</p><div class="prompt-chips"><button data-action="ai-prompt" data-prompt="Поясни різницю між сербськими словами здраво та добар дан.">Поясни різницю між словами</button><button data-action="ai-prompt" data-prompt="Створи коротку вправу на 5 запитань для вивчення білоруської мови.">Створи вправу</button><button data-action="ai-prompt" data-prompt="Допоможи скласти 5 природних речень англійською зі словом learn.">Склади приклади</button></div></div>`}</div><form id="ai-form" class="ai-input-row"><textarea id="ai-prompt-input" rows="1" placeholder="Напиши своє запитання…" ${hasKey?'':'disabled'}></textarea><button class="btn btn-primary ai-send" type="submit" ${hasKey?'':'disabled'}>↑</button></form><div class="ai-disclaimer">AI може помилятися. Перевіряй важливі мовні нюанси.</div></div>
+    <aside class="panel ai-side-panel"><div class="panel-heading"><h3>Що можна запитати</h3></div><div class="ai-suggestion"><span>01</span><div><strong>Пояснити граматику</strong><p>Розібрати відмінки, часи та конструкції.</p></div></div><div class="ai-suggestion"><span>02</span><div><strong>Знайти приклади</strong><p>Побачити слово у природних реченнях.</p></div></div><div class="ai-suggestion"><span>03</span><div><strong>Створити вправу</strong><p>Перевірити себе коротким тестом.</p></div></div><div class="ai-key-reminder">${hasKey?'<span class="dot dot-green"></span> Gemini API key збережено в цьому браузері.':'<span class="tip-icon">⚙</span> Спочатку додай Gemini API key у налаштуваннях.'}<button class="text-button" data-action="navigate" data-page="settings">Налаштування →</button></div></aside></section>`;
+}
+function renderSettings() {
+  return `${pageHeader('PREFERENCES','Налаштування','Керуй виглядом WaT та підключеннями.')}
+    <div class="settings-layout"><section class="panel settings-panel"><div class="panel-heading"><div><h2>Зовнішній вигляд</h2><p class="muted">Налаштуй інтерфейс під себе.</p></div></div><div class="setting-row"><div><strong>Тема інтерфейсу</strong><small>Світла або темна тема</small></div><div class="theme-options"><button class="theme-option ${state.theme==='light'?'selected':''}" data-action="set-theme" data-theme="light">☼ Світла</button><button class="theme-option ${state.theme==='dark'?'selected':''}" data-action="set-theme" data-theme="dark">☾ Темна</button></div></div><div class="setting-row"><div><strong>Обліковий запис</strong><small>${demoMode?'Ти зараз у деморежимі. Дані зберігаються локально.':esc(sessionUser?.email || 'Google account')}</small></div><span class="connection-status ${demoMode?'offline':''}"><i></i>${demoMode?'Демо':'Підключено'}</span></div></section>
+    <section class="panel settings-panel"><div class="panel-heading"><div><h2>Gemini AI</h2><p class="muted">Підключи AI-помічника для мовних завдань.</p></div><span class="ai-small-icon">✦</span></div><form id="gemini-form"><label class="field-label" for="gemini-key">Gemini API key</label><div class="secret-input"><input id="gemini-key" type="password" autocomplete="off" placeholder="Встав API key з Google AI Studio" value="${esc(localStorage.getItem(GEMINI_KEY)||'')}"><button type="button" class="icon-btn" data-action="toggle-key-visibility">◉</button></div><p class="field-help">Ключ зберігається лише в localStorage цього браузера. Не додавай його до GitHub або публічного коду.</p><div class="setting-actions"><button class="btn btn-primary" type="submit">Зберегти ключ</button><button class="btn btn-secondary" type="button" data-action="clear-gemini-key">Видалити ключ</button></div></form><div class="setting-row model-row"><div><strong>Модель</strong><small>Можна змінити у src/config.js</small></div><code>${esc(GEMINI_DEFAULT_MODEL)}</code></div></section>
+    <section class="panel settings-panel"><div class="panel-heading"><div><h2>Дані та резервна копія</h2><p class="muted">Збережи копію своїх словників.</p></div></div><div class="setting-row"><div><strong>Експортувати всі дані</strong><small>JSON-файл зі словниками та словами.</small></div><button class="btn btn-secondary" data-action="export-json">⇩ Експортувати</button></div><div class="setting-row"><div><strong>Стан синхронізації</strong><small>${demoMode?'Поточні зміни залишаються на цьому пристрої.':'Слова та словники синхронізуються через Supabase.'}</small></div><span class="connection-status ${demoMode?'offline':''}"><i></i>${demoMode?'Локально':'Supabase'}</span></div></section></div>`;
+}
+function renderPage() {
+  switch (state.page) {
+    case 'dictionaries': return renderDictionaries();
+    case 'review': return renderReview();
+    case 'progress': return renderProgress();
+    case 'achievements': return renderAchievements();
+    case 'ai': return renderAI();
+    case 'settings': return renderSettings();
+    default: return renderHome();
+  }
+}
+function render() {
+  document.documentElement.dataset.theme = state.theme;
+  if (!demoMode && !sessionUser) { root.innerHTML = loginView(); return; }
+  root.innerHTML = shellView();
+  if (state.page === 'ai') {
+    const messages = document.querySelector('#ai-messages'); if (messages) messages.scrollTop = messages.scrollHeight;
+  }
+}
+
+function openModal(content) {
+  const holder = document.querySelector('#modal-root');
+  if (!holder) return;
+  holder.innerHTML = `<div class="modal-backdrop" data-action="close-modal"><section class="modal" role="dialog" aria-modal="true" onclick="event.stopPropagation()">${content}</section></div>`;
+}
+function closeModal() { const holder = document.querySelector('#modal-root'); if(holder) holder.innerHTML=''; }
+function wordModal(word = null) {
+  const dict = state.dictionaries.find(d=>d.id===state.activeDictionaryId) || state.dictionaries[0];
+  const edit = Boolean(word);
+  openModal(`<div class="modal-header"><div><p class="eyebrow">${edit?'EDIT WORD':'NEW WORD'}</p><h2>${edit?'Редагувати слово':'Додати слово'}</h2></div><button class="icon-btn" data-action="close-modal">×</button></div><form id="word-form"><input type="hidden" name="id" value="${word?.id||''}"><input type="hidden" name="dictionary_id" value="${word?.dictionary_id||dict?.id||''}"><label class="field-label">Слово <span>*</span><input name="word" required maxlength="120" placeholder="Наприклад, Zdravo" value="${esc(word?.word||'')}"></label><label class="field-label">Транслітерація<input name="transliteration" maxlength="120" placeholder="Наприклад, Zdravo" value="${esc(word?.transliteration||'')}"></label><label class="field-label">Переклад<input name="translation" maxlength="200" placeholder="Український переклад" value="${esc(word?.translation||'')}"></label><label class="field-label">Приклад речення<textarea name="example" rows="2" placeholder="Речення, у якому вживається слово">${esc(word?.example||'')}</textarea></label><label class="field-label">Нотатка<textarea name="note" rows="2" placeholder="Додаткова інформація (необов’язково)">${esc(word?.note||'')}</textarea></label><div class="modal-actions"><button type="button" class="btn btn-secondary" data-action="close-modal">Скасувати</button><button type="submit" class="btn btn-primary">${edit?'Зберегти зміни':'Додати слово'}</button></div></form>`);
+}
+function dictionaryModal() {
+  openModal(`<div class="modal-header"><div><p class="eyebrow">NEW COLLECTION</p><h2>Створити словник</h2></div><button class="icon-btn" data-action="close-modal">×</button></div><form id="dictionary-form"><label class="field-label">Назва словника<input name="name" required maxlength="80" placeholder="Наприклад, Сербська — подорожі"></label><label class="field-label">Мова<select name="language"><option value="Serbian">Сербська</option><option value="Belarusian">Білоруська</option><option value="English">Англійська</option></select></label><div class="modal-actions"><button type="button" class="btn btn-secondary" data-action="close-modal">Скасувати</button><button type="submit" class="btn btn-primary">Створити словник</button></div></form>`);
+}
+function importModal() {
+  openModal(`<div class="modal-header"><div><p class="eyebrow">BULK IMPORT</p><h2>Імпорт слів</h2></div><button class="icon-btn" data-action="close-modal">×</button></div><p class="muted modal-description">Встав рядки у форматі: мова | слово | латиниця | переклад | приклад | нотатка. Один рядок — одне слово.</p><form id="import-form"><label class="field-label">Список слів<textarea name="rows" rows="8" required placeholder="Сербська | Здраво | Zdravo | Привіт | Zdravo, kako si? | Привітання"></textarea></label><div class="modal-actions"><button type="button" class="btn btn-secondary" data-action="close-modal">Скасувати</button><button type="submit" class="btn btn-primary">Імпортувати</button></div></form>`);
+}
+
+async function recordActivity(action, wordId = null) {
+  const entry = { id: uid(), user_id: sessionUser?.id || 'demo', action, word_id: wordId, created_at: new Date().toISOString() };
+  if (demoMode) { state.activities.unshift(entry); saveDemo(); return; }
+  if (supabase && sessionUser) {
+    const { data, error } = await supabase.from('activities').insert({ user_id: sessionUser.id, action, word_id: wordId }).select().single();
+    if (!error && data) state.activities.unshift(data);
+    else console.error(error);
+  }
+}
+async function saveWord(data) {
+  const editing = Boolean(data.id);
+  const now = new Date().toISOString();
+  if (demoMode) {
+    const row = { ...data, id: data.id || uid(), created_at: data.id ? state.words.find(w=>w.id===data.id)?.created_at : now, updated_at: now, review_stage: data.id ? (state.words.find(w=>w.id===data.id)?.review_stage || 0) : 0, due_at: data.id ? (state.words.find(w=>w.id===data.id)?.due_at || now) : now, language: state.dictionaries.find(d=>d.id===data.dictionary_id)?.language };
+    state.words = data.id ? state.words.map(w=>w.id===data.id?row:w) : [row,...state.words];
+    if (!editing) await recordActivity('word_added', row.id);
+    saveDemo();
+  } else {
+    const payload = { user_id: sessionUser.id, dictionary_id: data.dictionary_id, word: data.word, transliteration: data.transliteration, translation: data.translation, example: data.example, note: data.note, updated_at: now };
+    const query = editing ? supabase.from('words').update(payload).eq('id',data.id).select().single() : supabase.from('words').insert({ ...payload, due_at: now }).select().single();
+    const { data: saved, error } = await query;
+    if (error) { console.error(error); showToast('Не вдалося зберегти слово. Перевір підключення.'); return; }
+    state.words = editing ? state.words.map(w=>w.id===data.id?saved:w) : [saved,...state.words];
+    if (!editing) await recordActivity('word_added', saved.id);
+  }
+  state.search = '';
+  closeModal(); render(); showToast(editing ? 'Зміни збережено' : 'Слово додано до словника');
+}
+async function deleteWord(id) {
+  if (!confirm('Видалити це слово зі словника?')) return;
+  if (demoMode) { state.words = state.words.filter(w=>w.id!==id); state.activities = state.activities.filter(a=>a.word_id!==id); saveDemo(); }
+  else {
+    const { error } = await supabase.from('words').delete().eq('id',id);
+    if (error) { showToast('Не вдалося видалити слово'); return; }
+    state.words = state.words.filter(w=>w.id!==id);
+  }
+  render(); showToast('Слово видалено');
+}
+async function saveDictionary(name, language) {
+  const info = langInfo(language);
+  if (demoMode) {
+    state.dictionaries.push({ id: uid(), user_id:'demo', name, language, language_code:info.code, created_at:new Date().toISOString() }); saveDemo();
+  } else {
+    const { data, error } = await supabase.from('dictionaries').insert({ user_id:sessionUser.id, name, language, language_code:info.code }).select().single();
+    if (error) { showToast('Не вдалося створити словник'); return; }
+    state.dictionaries.push(data);
+  }
+  closeModal(); render(); showToast('Словник створено');
+}
+function speakWord(word) {
+  if (!('speechSynthesis' in window)) { showToast('Озвучення не підтримується цим браузером'); return; }
+  const dict = state.dictionaries.find(d=>d.id===word.dictionary_id);
+  const info = langInfo(dict?.language || word.language);
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(word.word);
+  utterance.lang = info.locale; utterance.rate = 0.88;
+  window.speechSynthesis.speak(utterance);
+}
+async function reviewWord(id, known) {
+  const word = state.words.find(w=>w.id===id); if (!word) return;
+  const stage = Number(word.review_stage || 0);
+  const intervalDays = known ? [1,3,7,14,30][Math.min(stage,4)] : 0;
+  const due = new Date();
+  if (known) due.setDate(due.getDate()+intervalDays); else due.setMinutes(due.getMinutes()+10);
+  const updated = { ...word, review_stage: known ? stage+1 : Math.max(0,stage-1), last_reviewed:new Date().toISOString(), due_at:due.toISOString() };
+  if (demoMode) { state.words = state.words.map(w=>w.id===id?updated:w); await recordActivity(known?'word_learned':'word_reviewed',id); saveDemo(); }
+  else {
+    const { data, error } = await supabase.from('words').update({ review_stage:updated.review_stage, last_reviewed:updated.last_reviewed, due_at:updated.due_at, updated_at:new Date().toISOString() }).eq('id',id).select().single();
+    if (error) { showToast('Не вдалося зберегти результат повторення'); return; }
+    state.words = state.words.map(w=>w.id===id?data:w); await recordActivity(known?'word_learned':'word_reviewed',id);
+  }
+  const next = dueWords()[0]; state.reviewWordId = next?.id || null; state.answerShown = false; render();
+  showToast(known ? `Добре! Наступне повторення через ${intervalDays} дн.` : 'Повернемося до цього слова трохи пізніше');
+}
+function downloadFile(filename, content, type) {
+  const blob = new Blob([content], { type }); const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download=filename; a.click(); URL.revokeObjectURL(url);
+}
+function exportCSV() {
+  const dict = state.dictionaries.find(d=>d.id===state.activeDictionaryId); if (!dict) return;
+  const words = state.words.filter(w=>w.dictionary_id===dict.id);
+  const quote = value => `"${String(value ?? '').replace(/"/g,'""')}"`;
+  const rows = [['Слово','Транслітерація','Переклад','Приклад','Нотатка'], ...words.map(w=>[w.word,w.transliteration,w.translation,w.example,w.note])];
+  downloadFile(`WaT-${dict.language_code}-dictionary.csv`, '\ufeff'+rows.map(r=>r.map(quote).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
+  showToast('CSV-файл підготовлено');
+}
+function exportJSON() {
+  const backup = { app:'WaT', exported_at:new Date().toISOString(), dictionaries:state.dictionaries, words:state.words, activities:state.activities };
+  downloadFile('wat-backup.json', JSON.stringify(backup,null,2), 'application/json');
+  showToast('Резервну копію підготовлено');
+}
+function parseImportRow(line) {
+  const fields = line.split('|').map(x=>x.trim());
+  if (fields.length < 4) return null;
+  return { word:fields[1] || fields[0], transliteration:fields[2] || '', translation:fields[3] || '', example:fields[4] || '', note:fields[5] || '' };
+}
+async function importWords(text) {
+  const dict = state.dictionaries.find(d=>d.id===state.activeDictionaryId); if (!dict) return;
+  const rows = text.split(/\r?\n/).map(parseImportRow).filter(Boolean);
+  if (!rows.length) { showToast('Не знайшов рядків для імпорту'); return; }
+  const now = new Date().toISOString();
+  if (demoMode) {
+    const additions = rows.map(r=>({ ...r, id:uid(), dictionary_id:dict.id, language:dict.language, review_stage:0, due_at:now, created_at:now, updated_at:now }));
+    state.words = [...additions,...state.words]; saveDemo();
+    for (const w of additions) await recordActivity('word_added',w.id);
+  } else {
+    const payload = rows.map(r=>({ ...r, dictionary_id:dict.id, user_id:sessionUser.id, due_at:now }));
+    const { data, error } = await supabase.from('words').insert(payload).select();
+    if (error) { showToast('Помилка імпорту. Перевір формат рядків.'); return; }
+    state.words = [...data,...state.words];
+    for (const w of data) await recordActivity('word_added',w.id);
+  }
+  closeModal(); render(); showToast(`Імпортовано слів: ${rows.length}`);
+}
+async function signIn() {
+  if (!supabase) { showToast('Спочатку заповни src/config.js'); return; }
+  const { error } = await supabase.auth.signInWithOAuth({ provider:'google', options:{ redirectTo:window.location.origin } });
+  if (error) showToast(`Помилка входу: ${error.message}`);
+}
+async function signOut() {
+  if (demoMode) { demoMode=false; sessionUser=null; state.activeDictionaryId=null; render(); return; }
+  if (supabase) await supabase.auth.signOut();
+}
+async function askGemini(prompt) {
+  const key = localStorage.getItem(GEMINI_KEY);
+  if (!key) { showToast('Спочатку додай Gemini API key у налаштуваннях'); return; }
+  state.aiMessages.push({ role:'user', text:prompt }); state.aiBusy=true; render();
+  const conversation = state.aiMessages.slice(-10).map(m => `${m.role === 'user' ? 'Користувач' : 'Помічник'}: ${m.text}`).join('\n\n');
+  try {
+    const response = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+      method:'POST', headers:{ 'Content-Type':'application/json', 'x-goog-api-key':key },
+      body:JSON.stringify({
+        model:GEMINI_DEFAULT_MODEL,
+        system_instruction:'Ти — помічник з вивчення мов у застосунку WaT. Відповідай українською, якщо користувач не попросив іншу мову. Давай точні пояснення, короткі природні приклади та позначай неоднозначності. Якщо не впевнений у мовному нюансі, прямо зазнач це.',
+        input:conversation,
+        generation_config:{ temperature:0.6, max_output_tokens:900 }
+      })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error?.message || `HTTP ${response.status}`);
+    const answer = data.steps?.filter(step=>step.type==='model_output').flatMap(step=>(step.content||[]).filter(part=>part.type==='text').map(part=>part.text)).join('\n').trim() || data.output_text || 'Не вдалося отримати текстову відповідь.';
+    state.aiMessages.push({ role:'assistant', text:answer });
+  } catch (error) {
+    state.aiMessages.push({ role:'assistant', text:`Не вдалося отримати відповідь від Gemini: ${error.message}. Перевір API key, назву моделі та квоти API.` });
+  }
+  state.aiBusy=false; render();
+}
+
+root.addEventListener('click', async (event) => {
+  const target = event.target.closest('[data-action]'); if (!target) return;
+  const action = target.dataset.action;
+  if (action === 'navigate') { state.page=target.dataset.page; state.activeDictionaryId=null; state.search=''; render(); }
+  else if (action === 'demo') { demoMode=true; sessionUser=null; loadDemo(); state.page='home'; render(); }
+  else if (action === 'sign-in') await signIn();
+  else if (action === 'sign-out') await signOut();
+  else if (action === 'toggle-theme') setTheme(state.theme==='dark'?'light':'dark');
+  else if (action === 'set-theme') setTheme(target.dataset.theme);
+  else if (action === 'open-language') { const dict=state.dictionaries.find(d=>d.language===target.dataset.language); state.activeDictionaryId=dict?.id||null; state.search=''; state.page='dictionaries'; render(); }
+  else if (action === 'open-dictionary') { state.activeDictionaryId=target.dataset.id; state.search=''; render(); }
+  else if (action === 'back-dictionaries') { state.activeDictionaryId=null; state.search=''; render(); }
+  else if (action === 'clear-search') { state.search=''; const input=document.querySelector('#global-search'); if(input) input.value=''; render(); }
+  else if (action === 'new-dictionary') dictionaryModal();
+  else if (action === 'add-word') wordModal();
+  else if (action === 'edit-word') wordModal(state.words.find(w=>w.id===target.dataset.wordId));
+  else if (action === 'delete-word') await deleteWord(target.dataset.wordId);
+  else if (action === 'close-modal') { if (target.classList.contains('modal-backdrop') || target.closest('.modal') === null || target.classList.contains('icon-btn') || target.classList.contains('btn')) closeModal(); }
+  else if (action === 'open-import') importModal();
+  else if (action === 'speak') { const w=state.words.find(w=>w.id===target.dataset.wordId); if(w) speakWord(w); }
+  else if (action === 'export-csv') exportCSV();
+  else if (action === 'export-json') exportJSON();
+  else if (action === 'reveal-answer') { state.answerShown=true; render(); }
+  else if (action === 'review-known') await reviewWord(target.dataset.wordId,true);
+  else if (action === 'review-again') await reviewWord(target.dataset.wordId,false);
+  else if (action === 'ai-prompt') { const input=document.querySelector('#ai-prompt-input'); if(input){ input.value=target.dataset.prompt; input.focus(); } }
+  else if (action === 'clear-gemini-key') { localStorage.removeItem(GEMINI_KEY); render(); showToast('Gemini API key видалено'); }
+  else if (action === 'toggle-key-visibility') { const input=document.querySelector('#gemini-key'); if(input) input.type=input.type==='password'?'text':'password'; }
+  else if (action === 'collapse-sidebar') document.querySelector('.app-shell')?.classList.toggle('sidebar-collapsed');
+});
+
+root.addEventListener('submit', async (event) => {
+  event.preventDefault(); const form=event.target;
+  if (form.id==='word-form') {
+    const fd=new FormData(form); const data=Object.fromEntries(fd.entries());
+    data.word=data.word.trim(); data.transliteration=data.transliteration.trim(); data.translation=data.translation.trim(); data.example=data.example.trim(); data.note=data.note.trim();
+    await saveWord(data);
+  } else if (form.id==='dictionary-form') {
+    const fd=new FormData(form); await saveDictionary(String(fd.get('name')).trim(), String(fd.get('language')));
+  } else if (form.id==='import-form') {
+    const fd=new FormData(form); await importWords(String(fd.get('rows')));
+  } else if (form.id==='gemini-form') {
+    const key=document.querySelector('#gemini-key')?.value.trim();
+    if(key) localStorage.setItem(GEMINI_KEY,key); else localStorage.removeItem(GEMINI_KEY);
+    render(); showToast(key?'Gemini API key збережено':'Поле ключа порожнє');
+  } else if (form.id==='ai-form') {
+    const input=document.querySelector('#ai-prompt-input'); const prompt=input?.value.trim();
+    if(prompt && !state.aiBusy) await askGemini(prompt);
+  }
+});
+
+root.addEventListener('input', (event) => {
+  if (event.target.id==='word-search') {
+    state.search=event.target.value;
+    const dict=state.dictionaries.find(d=>d.id===state.activeDictionaryId);
+    const list=state.words.filter(w=>w.dictionary_id===dict?.id).filter(w=>!state.search || [w.word,w.transliteration,w.translation,w.example,w.note].some(v=>String(v||'').toLowerCase().includes(state.search.toLowerCase())));
+    const tbody=document.querySelector('#words-tbody'); if(tbody) tbody.innerHTML=renderWordRows(list);
+    const count=document.querySelector('.table-footer span'); if(count) count.textContent=`Показано ${list.length} із ${state.words.filter(w=>w.dictionary_id===dict?.id).length} слів`;
+  }
+  if (event.target.id==='global-search') {
+    state.search=event.target.value;
+    if (state.page!=='dictionaries' || state.activeDictionaryId) { state.page='dictionaries'; state.activeDictionaryId=null; const page=document.querySelector('.page-wrap'); if(page) page.innerHTML=renderDictionaries(); }
+    const results=document.querySelector('#global-results'); if(results) results.innerHTML=renderGlobalSearchResults();
+  }
+});
+root.addEventListener('change', (event) => {
+  if (event.target.id==='word-sort') {
+    const dict=state.dictionaries.find(d=>d.id===state.activeDictionaryId);
+    const list=state.words.filter(w=>w.dictionary_id===dict?.id).filter(w=>!state.search || [w.word,w.transliteration,w.translation,w.example,w.note].some(v=>String(v||'').toLowerCase().includes(state.search.toLowerCase())));
+    const tbody=document.querySelector('#words-tbody'); if(tbody) tbody.innerHTML=renderWordRows(list);
+  }
+});
+
+window.addEventListener('keydown', (event) => {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase()==='k') {
+    event.preventDefault(); const search=document.querySelector('#global-search'); search?.focus();
+  }
+  if (event.key==='Escape') closeModal();
+});
+
+init();
