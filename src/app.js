@@ -50,9 +50,39 @@ function esc(value = '') {
 }
 function uid() { return crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`; }
 function langInfo(lang) { return LANGUAGES[lang] || LANGUAGES.English; }
+
+const ICON_PATHS = {
+  home: '<path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/>',
+  book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 6h16M8 8h8M8 12h7"/>',
+  repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  award: '<circle cx="12" cy="8" r="6"/><path d="m8.2 13-1 8 4.8-2.7 4.8 2.7-1-8"/>',
+  sparkles: '<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 14 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z"/>',
+  settings: '<path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m19.4 15 .1.1 1.1.9-1.2 2.1-1.4-.5a7.8 7.8 0 0 1-1.4.8l-.3 1.5h-2.4l-.3-1.5a7.8 7.8 0 0 1-1.4-.8l-1.4.5-1.2-2.1 1.1-.9a7.4 7.4 0 0 1 0-1.6l-1.1-.9 1.2-2.1 1.4.5a7.8 7.8 0 0 1 1.4-.8l.3-1.5h2.4l.3 1.5a7.8 7.8 0 0 1 1.4.8l1.4-.5 1.2 2.1-1.1.9a7.4 7.4 0 0 1 0 1.6Z"/>',
+  panel: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M14 9l-2 3 2 3"/>',
+  search: '<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/>',
+  bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',
+  logout: '<path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>',
+  volume: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+  edit: '<path d="m15 5 4 4"/><path d="m4 20 4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16z"/>',
+  trash: '<path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/>',
+  upload: '<path d="M12 16V4m-4 4 4-4 4 4"/><path d="M4 16v4h16v-4"/>',
+  download: '<path d="M12 4v12m-4-4 4 4 4-4"/><path d="M4 18v2h16v-2"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  check: '<path d="m5 12 4 4L19 6"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  flame: '<path d="M12 22c4 0 7-3 7-7 0-3-2-5-4-7 0 3-1 4-2 4 0-4-2-7-5-10 0 5-1 7-3 10-2 4 1 10 7 10Z"/><path d="M12 22c-2 0-3-1-3-3 0-1 1-3 2-4 0 2 1 3 2 3 1-1 1-2 1-3 2 2 2 5-2 7Z"/>',
+  languages: '<path d="m5 8 6 6M4 14l7-7 2-3"/><path d="M2 5h12M7 2v3M12 21l5-12 5 12M14 17h6"/>',
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+  moon: '<path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'
+};
+function uiIcon(name, size = 20) {
+  return `<svg class="ui-icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name] || ICON_PATHS.sparkles}</svg>`;
+}
 function flagMarkup(lang) {
   const info = langInfo(lang);
-  return info.flag === 'by' ? '<span class="flag flag-by" aria-label="Біло-червоно-білий прапор"><i></i></span>' : `<span class="flag-emoji">${info.flag}</span>`;
+  return info.flag === 'by' ? '<span class="flag flag-by" role="img" aria-label="Біло-червоно-білий прапор"><i></i></span>' : `<span class="flag-emoji">${info.flag}</span>`;
 }
 function formatDate(date) {
   if (!date) return '—';
@@ -161,8 +191,8 @@ function loginView() {
     </main>`;
 }
 
-function navItem(key, glyph) {
-  return `<button class="nav-item ${state.page === key ? 'active' : ''}" data-action="navigate" data-page="${key}"><span class="nav-glyph">${glyph}</span><span>${PAGE_LABELS[key]}</span>${key === 'review' && dueWords().length ? `<span class="nav-count">${dueWords().length}</span>` : ''}</button>`;
+function navItem(key, icon) {
+  return `<button class="nav-item ${state.page === key ? 'active' : ''}" data-action="navigate" data-page="${key}" title="${PAGE_LABELS[key]}"><span class="nav-glyph">${uiIcon(icon, 21)}</span><span>${PAGE_LABELS[key]}</span>${key === 'review' && dueWords().length ? `<span class="nav-count">${dueWords().length}</span>` : ''}</button>`;
 }
 function shellView() {
   const displayName = sessionUser?.user_metadata?.full_name || sessionUser?.email?.split('@')[0] || 'Вадиме';
@@ -171,13 +201,13 @@ function shellView() {
   return `
     <div class="app-shell">
       <aside class="sidebar">
-        <div class="sidebar-brand"><span class="brand-mark">W</span><span class="brand-name">WaT</span><span class="brand-tag">SPACE</span><button class="icon-btn sidebar-collapse" title="Згорнути меню" data-action="collapse-sidebar">⇤</button></div>
+        <div class="sidebar-brand"><span class="brand-mark">W</span><span class="brand-name">WaT</span><button class="icon-btn sidebar-collapse" title="Згорнути меню" aria-label="Згорнути меню" data-action="collapse-sidebar">${uiIcon('panel', 20)}</button></div>
         <div class="side-section-label">WORKSPACE</div>
-        <nav class="main-nav">${navItem('home','⌂')}${navItem('dictionaries','▤')}${navItem('review','◷')}${navItem('progress','▥')}${navItem('achievements','✧')}${navItem('ai','✦')}</nav>
-        <div class="sidebar-bottom"><div class="side-section-label">ПЕРСОНАЛІЗАЦІЯ</div>${navItem('settings','⚙')}<button class="theme-toggle" data-action="toggle-theme"><span class="nav-glyph">${state.theme === 'dark' ? '☼' : '☾'}</span><span>${state.theme === 'dark' ? 'Світла тема' : 'Темна тема'}</span><span class="toggle-track"><i></i></span></button><div class="sidebar-user">${avatar ? `<img class="avatar" src="${esc(avatar)}" alt="">` : `<span class="avatar avatar-initial">${esc(displayName.slice(0,1).toUpperCase())}</span>`}<span class="user-meta"><strong>${esc(displayName)}</strong><small>${demoMode ? 'Демо-режим' : 'Особистий простір'}</small></span><button class="icon-btn user-menu" data-action="sign-out" title="${demoMode ? 'Вийти з демо' : 'Вийти'}">↗</button></div></div>
+        <nav class="main-nav">${navItem('home','home')}${navItem('dictionaries','book')}${navItem('review','repeat')}${navItem('progress','chart')}${navItem('achievements','award')}${navItem('ai','sparkles')}</nav>
+        <div class="sidebar-bottom"><div class="side-section-label">ПЕРСОНАЛІЗАЦІЯ</div>${navItem('settings','settings')}<button class="theme-toggle" data-action="toggle-theme"><span class="nav-glyph">${state.theme === 'dark' ? uiIcon('sun', 19) : uiIcon('moon', 19)}</span><span>${state.theme === 'dark' ? 'Світла тема' : 'Темна тема'}</span><span class="toggle-track"><i></i></span></button><div class="sidebar-user">${avatar ? `<img class="avatar" src="${esc(avatar)}" alt="">` : `<span class="avatar avatar-initial">${esc(displayName.slice(0,1).toUpperCase())}</span>`}<span class="user-meta"><strong>${esc(displayName)}</strong><small>${demoMode ? 'Демо-режим' : 'Особистий простір'}</small></span><button class="signout-btn" data-action="sign-out" title="${demoMode ? 'Вийти з демо' : 'Вийти'}">${uiIcon('logout', 18)}<span>Вийти</span></button></div></div>
       </aside>
       <main class="main-area">
-        <header class="topbar"><div class="breadcrumbs"><span>WaT</span><span class="crumb-divider">/</span><strong>${PAGE_LABELS[state.page]}</strong>${activeDict && state.page === 'dictionaries' ? `<span class="crumb-divider">/</span><span>${esc(activeDict.name)}</span>` : ''}</div><div class="topbar-actions"><label class="global-search"><span>⌕</span><input type="search" id="global-search" placeholder="Пошук слова або перекладу…" value="${esc(state.search)}"><kbd>⌘ K</kbd></label><button class="icon-btn top-icon" title="Сповіщення">♧</button><div class="top-avatar">${avatar ? `<img src="${esc(avatar)}" alt="">` : esc(displayName.slice(0,1).toUpperCase())}</div></div></header>
+        <header class="topbar"><div class="breadcrumbs"><span>WaT</span><span class="crumb-divider">/</span><strong>${PAGE_LABELS[state.page]}</strong>${activeDict && state.page === 'dictionaries' ? `<span class="crumb-divider">/</span><span>${esc(activeDict.name)}</span>` : ''}</div><div class="topbar-actions"><label class="global-search"><span>${uiIcon('search', 19)}</span><input type="search" id="global-search" placeholder="Пошук слова або перекладу…" value="${esc(state.search)}"><kbd>Ctrl K</kbd></label><button class="icon-btn top-icon" title="Сповіщення" aria-label="Сповіщення" data-action="notifications">${uiIcon('bell', 20)}</button><div class="top-avatar">${avatar ? `<img src="${esc(avatar)}" alt="">` : esc(displayName.slice(0,1).toUpperCase())}</div></div></header>
         <div class="page-wrap">${renderPage()}</div>
       </main>
     </div>
@@ -189,7 +219,8 @@ function pageHeader(eyebrow, title, subtitle, action = '') {
   return `<div class="page-heading"><div><p class="eyebrow">${eyebrow}</p><h1>${title}</h1><p class="muted">${subtitle}</p></div>${action}</div>`;
 }
 function statCard(label, value, note, glyph, variant = '') {
-  return `<article class="stat-card"><div class="stat-top"><span>${label}</span><span class="stat-icon ${variant}">${glyph}</span></div><div class="stat-value">${value}</div><div class="stat-note">${note}</div></article>`;
+  const icons = { '▤':'book', '✓':'check', '◷':'clock', '✦':'flame' };
+  return `<article class="stat-card"><div class="stat-top"><span>${label}</span><span class="stat-icon ${variant}">${uiIcon(icons[glyph] || 'sparkles', 22)}</span></div><div class="stat-value">${value}</div><div class="stat-note">${note}</div></article>`;
 }
 function dueWords() { return state.words.filter(isDue).sort((a,b) => new Date(a.due_at || 0) - new Date(b.due_at || 0)); }
 function getStreak() {
@@ -216,8 +247,8 @@ function renderHome() {
   return `${pageHeader('YOUR OVERVIEW', `Привіт${sessionUser?.user_metadata?.given_name ? ', ' + esc(sessionUser.user_metadata.given_name) : ''}!`, 'Продовжуй у своєму темпі. Кожне нове слово — це маленький крок уперед.', `<button class="btn btn-primary" data-action="navigate" data-page="dictionaries">＋ Додати слово</button>`)}
     <section class="stats-grid">${statCard('Усього слів', state.words.length, 'У твоїх словниках', '▤','violet')}${statCard('Вже вивчено', totalLearned(), 'Закріплені слова', '✓','green')}${statCard('До повторення', due, due ? 'Час освіжити пам’ять' : 'Поки все повторено', '◷','amber')}${statCard('Серія навчання', `${getStreak()} дн.`, 'Дні з активністю поспіль', '✦','blue')}</section>
     <section class="home-grid"><article class="panel activity-panel"><div class="panel-heading"><div><h2>Активність</h2><p class="muted">Твоя навчальна активність за останні 7 днів</p></div><span class="soft-badge">ОСТАННІЙ ТИЖДЕНЬ</span></div><div class="bar-chart">${days.map(d => `<div class="bar-col"><span class="bar-number">${d.value || ''}</span><div class="bar-track"><i style="height:${Math.max(d.value ? 14 : 4, d.value/max*100)}%"></i></div><span class="bar-label">${d.label}</span></div>`).join('')}</div><div class="chart-legend"><span><i></i> Дії у словнику та повторення</span><strong>${state.activities.length} дій загалом</strong></div></article>
-    <article class="panel focus-panel"><div class="panel-heading"><div><h2>Час повторити</h2><p class="muted">Не дай словам забутися</p></div><span class="focus-icon">◷</span></div><div class="focus-number">${due}</div><p class="muted">${due ? 'слів чекають на повторення' : 'Наразі немає слів для повторення'}</p><button class="btn btn-primary btn-wide" data-action="navigate" data-page="review" ${due ? '' : 'disabled'}>Почати повторення <span>→</span></button><div class="focus-foot"><span class="dot dot-green"></span> Твій темп — твоя перевага</div></article></section>
-    <section class="panel recent-panel"><div class="panel-heading"><div><h2>Нещодавно додані слова</h2><p class="muted">Останні слова у твоїх словниках</p></div><button class="text-button" data-action="navigate" data-page="dictionaries">Усі словники <span>→</span></button></div>${recent.length ? `<div class="recent-list">${recent.map(w => { const dict = state.dictionaries.find(d=>d.id===w.dictionary_id); return `<div class="recent-row"><div class="recent-word">${esc(w.word)}</div><div class="recent-translation">${esc(w.translation || 'Без перекладу')}</div><span class="language-pill">${dict ? esc(langInfo(dict.language).label) : esc(w.language || '')}</span><span class="recent-date">${formatDate(w.created_at)}</span><button class="icon-btn row-speak" data-action="speak" data-word-id="${w.id}" title="Прослухати">◖))</button></div>`; }).join('')}</div>` : emptyState('Тут поки порожньо','Додай перше слово до свого словника.','＋ Додати слово','navigate','dictionaries')}</section>`;
+    <article class="panel focus-panel"><div class="panel-heading"><div><h2>Час повторити</h2><p class="muted">Не дай словам забутися</p></div><span class="focus-icon">${uiIcon('clock', 25)}</span></div><div class="focus-number">${due}</div><p class="muted">${due ? 'слів чекають на повторення' : 'Наразі немає слів для повторення'}</p><button class="btn btn-primary btn-wide" data-action="navigate" data-page="review" ${due ? '' : 'disabled'}>Почати повторення <span>→</span></button><div class="focus-foot"><span class="dot dot-green"></span> Твій темп — твоя перевага</div></article></section>
+    <section class="panel recent-panel"><div class="panel-heading"><div><h2>Нещодавно додані слова</h2><p class="muted">Останні слова у твоїх словниках</p></div><button class="text-button" data-action="navigate" data-page="dictionaries">Усі словники <span>→</span></button></div>${recent.length ? `<div class="recent-list">${recent.map(w => { const dict = state.dictionaries.find(d=>d.id===w.dictionary_id); return `<div class="recent-row"><div class="recent-word">${esc(w.word)}</div><div class="recent-translation">${esc(w.translation || 'Без перекладу')}</div><span class="language-pill">${dict ? esc(langInfo(dict.language).label) : esc(w.language || '')}</span><span class="recent-date">${formatDate(w.created_at)}</span><button class="icon-btn row-speak" data-action="speak" data-word-id="${w.id}" title="Прослухати" aria-label="Прослухати">${uiIcon('volume', 20)}</button></div>`; }).join('')}</div>` : emptyState('Тут поки порожньо','Додай перше слово до свого словника.','＋ Додати слово','navigate','dictionaries')}</section>`;
 }
 function renderGlobalSearchResults() {
   const q = state.search.toLowerCase().trim();
@@ -230,13 +261,13 @@ function renderDictionaryCards() {
   const grouped = Object.entries(LANGUAGES).map(([lang, info]) => {
     const dictionaries = state.dictionaries.filter(d => d.language === lang);
     const count = state.words.filter(w => dictionaries.some(d => d.id === w.dictionary_id)).length;
-    return `<article class="language-card"><div class="language-card-top"><div class="language-icon ${info.accent}">${flagMarkup(lang)}</div><span class="card-kebab">•••</span></div><div class="language-card-title"><h3>${info.label}</h3><p>${info.native}</p></div><div class="language-card-bottom"><span>${count} ${wordWord(count)}</span><span>${dictionaries.length} ${dictionaries.length === 1 ? 'словник' : 'словники'}</span></div><button class="btn btn-primary btn-wide" data-action="open-language" data-language="${lang}">Відкрити словник <span>→</span></button></article>`;
+    return `<article class="language-card"><div class="language-card-top"><div class="language-icon ${info.accent}">${flagMarkup(lang)}</div></div><div class="language-card-title"><h3>${info.label}</h3><p>${info.native}</p></div><div class="language-card-bottom"><span>${count} ${wordWord(count)}</span><span>${dictionaries.length} ${dictionaries.length === 1 ? 'словник' : 'словники'}</span></div><button class="btn btn-primary btn-wide" data-action="open-language" data-language="${lang}">Відкрити словник <span>→</span></button></article>`;
   }).join('');
   const primaryIds = Object.keys(LANGUAGES).map(lang => state.dictionaries.find(d => d.language === lang)?.id).filter(Boolean);
   const custom = state.dictionaries.filter(d => !primaryIds.includes(d.id));
   return `${pageHeader('YOUR COLLECTIONS','Мої словники','Усі твої слова зібрані в одному просторі.',`<button class="btn btn-primary" data-action="new-dictionary">＋ Створити словник</button>`)}
     <div class="language-cards">${grouped}</div>
-    ${custom.length ? `<section class="panel custom-dicts"><div class="panel-heading"><h2>Додаткові словники</h2></div><div class="custom-dict-list">${custom.map(d=>`<button class="custom-dict-row" data-action="open-dictionary" data-id="${d.id}"><span class="custom-dict-icon">▤</span><span><strong>${esc(d.name)}</strong><small>${state.words.filter(w=>w.dictionary_id===d.id).length} слів · ${langInfo(d.language).label}</small></span><b>→</b></button>`).join('')}</div></section>` : ''}
+    ${custom.length ? `<section class="panel custom-dicts"><div class="panel-heading"><h2>Додаткові словники</h2></div><div class="custom-dict-list">${custom.map(d=>`<button class="custom-dict-row" data-action="open-dictionary" data-id="${d.id}"><span class="custom-dict-icon">${uiIcon('book', 22)}</span><span><strong>${esc(d.name)}</strong><small>${state.words.filter(w=>w.dictionary_id===d.id).length} слів · ${langInfo(d.language).label}</small></span><b>→</b></button>`).join('')}</div></section>` : ''}
     <div class="dictionary-tip"><span class="tip-icon">✦</span><div><strong>Маленька порада</strong><p>Додавай приклади до нових слів — так легше пригадувати їх у контексті.</p></div></div>`;
 }
 function wordWord(n) { if (n % 10 === 1 && n % 100 !== 11) return 'слово'; if ([2,3,4].includes(n%10) && ![12,13,14].includes(n%100)) return 'слова'; return 'слів'; }
@@ -248,7 +279,7 @@ function renderDictionaryDetail(dict) {
     return !q || [w.word,w.transliteration,w.translation,w.example,w.note].some(v => String(v || '').toLowerCase().includes(q));
   });
   return `${pageHeader(`${info.label.toUpperCase()} / PERSONAL DICTIONARY`, `${flagMarkup(dict.language)} ${esc(dict.name)}`, `${info.native} · ${state.words.filter(w => w.dictionary_id === dict.id).length} слів`, `<div class="heading-actions"><button class="btn btn-secondary" data-action="open-import">⇧ Імпорт</button><button class="btn btn-primary" data-action="add-word">＋ Додати слово</button></div>`)}
-    <section class="panel dictionary-panel"><div class="dictionary-toolbar"><div class="search-field"><span>⌕</span><input type="search" id="word-search" placeholder="Знайти слово або переклад…" value="${esc(state.search)}"></div><div class="toolbar-right"><select id="word-sort" class="select-control"><option value="new">Спочатку нові</option><option value="old">Спочатку старі</option><option value="az">За алфавітом</option></select><button class="icon-btn export-btn" data-action="export-csv" title="Експортувати CSV">⇩</button></div></div>
+    <section class="panel dictionary-panel"><div class="dictionary-toolbar"><div class="search-field"><span>${uiIcon('search', 19)}</span><input type="search" id="word-search" placeholder="Знайти слово або переклад…" value="${esc(state.search)}"></div><div class="toolbar-right"><select id="word-sort" class="select-control"><option value="new">Спочатку нові</option><option value="old">Спочатку старі</option><option value="az">За алфавітом</option></select><button class="icon-btn export-btn" data-action="export-csv" title="Експортувати CSV" aria-label="Експортувати CSV">${uiIcon('download', 19)}</button></div></div>
     <div class="table-wrap"><table class="word-table"><thead><tr><th>Слово</th><th>Транслітерація</th><th>Переклад</th><th>Приклад</th><th class="actions-head">Дії</th></tr></thead><tbody id="words-tbody">${renderWordRows(list)}</tbody></table></div>
     <div class="table-footer"><span>Показано ${list.length} із ${state.words.filter(w=>w.dictionary_id===dict.id).length} слів</span><span>WaT Dictionary <i class="footer-dot"></i></span></div></section>
     <div class="dictionary-tip"><span class="tip-icon">✦</span><div><strong>Твій словник росте</strong><p>Регулярно повторюй слова, щоб переносити їх у довготривалу пам’ять.</p></div></div>`;
@@ -259,7 +290,7 @@ function renderWordRows(words) {
   const sorted = [...words];
   if (sort === 'old') sorted.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
   if (sort === 'az') sorted.sort((a,b)=>a.word.localeCompare(b.word));
-  return sorted.map(w => `<tr><td class="word-main"><strong>${esc(w.word)}</strong>${w.note ? `<small class="word-note">${esc(w.note)}</small>` : ''}</td><td class="translit-cell">${esc(w.transliteration || '—')}</td><td class="translation-cell">${esc(w.translation || '—')}</td><td class="example-cell">${esc(w.example || '—')}</td><td><div class="row-actions"><button class="icon-btn" title="Прослухати" data-action="speak" data-word-id="${w.id}">◖))</button><button class="icon-btn" title="Редагувати" data-action="edit-word" data-word-id="${w.id}">✎</button><button class="icon-btn danger-hover" title="Видалити" data-action="delete-word" data-word-id="${w.id}">×</button></div></td></tr>`).join('');
+  return sorted.map(w => `<tr><td class="word-main"><strong>${esc(w.word)}</strong>${w.note ? `<small class="word-note">${esc(w.note)}</small>` : ''}</td><td class="translit-cell">${esc(w.transliteration || '—')}</td><td class="translation-cell">${esc(w.translation || '—')}</td><td class="example-cell">${esc(w.example || '—')}</td><td><div class="row-actions"><button class="icon-btn row-speak" title="Прослухати" aria-label="Прослухати" data-action="speak" data-word-id="${w.id}">${uiIcon('volume', 20)}</button><button class="icon-btn" title="Редагувати" aria-label="Редагувати" data-action="edit-word" data-word-id="${w.id}">${uiIcon('edit', 19)}</button><button class="icon-btn danger-hover" title="Видалити" aria-label="Видалити" data-action="delete-word" data-word-id="${w.id}">${uiIcon('trash', 19)}</button></div></td></tr>`).join('');
 }
 function renderDictionaries() {
   if (state.activeDictionaryId) {
@@ -276,7 +307,7 @@ function renderReview() {
   if (!card) return `${pageHeader('SPACED REPETITION','Повторення','Закріплюй слова невеликими підходами.')}${emptyState('Усе повторено!','На цей момент немає слів, які потребують повторення. Можеш додати нові слова або повернутися пізніше.', 'Перейти до словників','navigate','dictionaries')}`;
   const dict = state.dictionaries.find(d=>d.id===card.dictionary_id);
   return `${pageHeader('SPACED REPETITION','Час пригадати','Перевір, чи пам’ятаєш значення слова. Не поспішай.')}
-    <section class="review-layout"><div class="review-progress-line"><span>Слів у черзі</span><strong>${due.length}</strong></div><article class="review-card"><div class="review-card-top"><span class="language-pill">${dict ? langInfo(dict.language).label : 'Словник'}</span><span class="review-index">${Math.max(1,due.findIndex(w=>w.id===card.id)+1)} / ${due.length}</span></div><div class="review-word">${esc(card.word)}</div>${card.transliteration ? `<div class="review-translit">${esc(card.transliteration)}</div>` : ''}<button class="sound-button" data-action="speak" data-word-id="${card.id}">◖)) Прослухати</button>
+    <section class="review-layout"><div class="review-progress-line"><span>Слів у черзі</span><strong>${due.length}</strong></div><article class="review-card"><div class="review-card-top"><span class="language-pill">${dict ? langInfo(dict.language).label : 'Словник'}</span><span class="review-index">${Math.max(1,due.findIndex(w=>w.id===card.id)+1)} / ${due.length}</span></div><div class="review-word">${esc(card.word)}</div>${card.transliteration ? `<div class="review-translit">${esc(card.transliteration)}</div>` : ''}<button class="sound-button" data-action="speak" data-word-id="${card.id}">${uiIcon('volume', 21)}<span>Прослухати</span></button>
     ${state.answerShown ? `<div class="review-answer"><div class="answer-divider"></div><span class="answer-label">ПЕРЕКЛАД</span><h2>${esc(card.translation || 'Переклад не доданий')}</h2>${card.example ? `<p class="answer-example">${esc(card.example)}</p>` : ''}${card.note ? `<p class="answer-note">${esc(card.note)}</p>` : ''}</div><div class="review-actions"><button class="btn btn-secondary" data-action="review-again" data-word-id="${card.id}">Ще раз</button><button class="btn btn-primary" data-action="review-known" data-word-id="${card.id}">Знаю слово ✓</button></div>` : `<button class="btn btn-primary btn-wide reveal-btn" data-action="reveal-answer">Показати переклад</button>`}</article><p class="review-hint">Порада: намагайся згадати переклад до того, як відкриєш відповідь.</p></section>`;
 }
 function renderProgress() {
@@ -293,17 +324,17 @@ function renderProgress() {
 }
 function renderAchievements() {
   const checks = [
-    ['first','Перший крок','Додай своє перше слово.',state.words.length>=1,'✦'],
-    ['ten','Словниковий запас','Збери 10 слів у словниках.',state.words.length>=10,'▤'],
-    ['fifty','П’ятдесят слів','Додай 50 слів.',state.words.length>=50,'★'],
-    ['repeat','Повернення до знань','Повтори 10 слів.',reviewedCount()>=10,'◷'],
-    ['languages','Поліглотський старт','Створи словники трьох мов.',Object.keys(LANGUAGES).every(l=>state.dictionaries.some(d=>d.language===l)),'◎'],
-    ['streak','Тиждень практики','Навчайся 7 днів поспіль.',getStreak()>=7,'⌁'],
+    ['first','Перший крок','Додай своє перше слово.',state.words.length>=1,'sparkles'],
+    ['ten','Словниковий запас','Збери 10 слів у словниках.',state.words.length>=10,'book'],
+    ['fifty','П’ятдесят слів','Додай 50 слів.',state.words.length>=50,'award'],
+    ['repeat','Повернення до знань','Повтори 10 слів.',reviewedCount()>=10,'repeat'],
+    ['languages','Поліглотський старт','Створи словники трьох мов.',Object.keys(LANGUAGES).every(l=>state.dictionaries.some(d=>d.language===l)),'languages'],
+    ['streak','Тиждень практики','Навчайся 7 днів поспіль.',getStreak()>=7,'flame'],
   ];
   const earned = checks.filter(c=>c[3]).length;
   return `${pageHeader('MILESTONES','Досягнення','Невеликі цілі, з яких складається великий результат.')}
     <section class="achievement-summary panel"><div class="achievement-medal">✧</div><div><p class="eyebrow">ТВОЇ РЕЗУЛЬТАТИ</p><h2>${earned} із ${checks.length} досягнень</h2><p class="muted">Продовжуй навчання, щоб відкрити наступні нагороди.</p><div class="progress-track achievement-track"><i style="width:${earned/checks.length*100}%"></i></div></div><strong>${Math.round(earned/checks.length*100)}%</strong></section>
-    <div class="achievement-grid">${checks.map(c=>`<article class="achievement-card ${c[3]?'unlocked':''}"><div class="achievement-symbol">${c[4]}</div><span class="achievement-status">${c[3]?'ВІДКРИТО':'ЩЕ ЗАКРИТЕ'}</span><h3>${c[1]}</h3><p>${c[2]}</p>${c[3]?'<span class="earned-label">✓ Отримано</span>':'<span class="locked-label">Продовжуй рухатися</span>'}</article>`).join('')}</div>`;
+    <div class="achievement-grid">${checks.map(c=>`<article class="achievement-card ${c[3]?'unlocked':''}"><div class="achievement-symbol">${uiIcon(c[4], 36)}</div><span class="achievement-status">${c[3]?'ВІДКРИТО':'ЩЕ ЗАКРИТЕ'}</span><h3>${c[1]}</h3><p>${c[2]}</p>${c[3]?'<span class="earned-label">✓ Отримано</span>':'<span class="locked-label">Продовжуй рухатися</span>'}</article>`).join('')}</div>`;
 }
 function renderAI() {
   const hasKey = Boolean(localStorage.getItem(GEMINI_KEY));
@@ -313,7 +344,7 @@ function renderAI() {
 }
 function renderSettings() {
   return `${pageHeader('PREFERENCES','Налаштування','Керуй виглядом WaT та підключеннями.')}
-    <div class="settings-layout"><section class="panel settings-panel"><div class="panel-heading"><div><h2>Зовнішній вигляд</h2><p class="muted">Налаштуй інтерфейс під себе.</p></div></div><div class="setting-row"><div><strong>Тема інтерфейсу</strong><small>Світла або темна тема</small></div><div class="theme-options"><button class="theme-option ${state.theme==='light'?'selected':''}" data-action="set-theme" data-theme="light">☼ Світла</button><button class="theme-option ${state.theme==='dark'?'selected':''}" data-action="set-theme" data-theme="dark">☾ Темна</button></div></div><div class="setting-row"><div><strong>Обліковий запис</strong><small>${demoMode?'Ти зараз у деморежимі. Дані зберігаються локально.':esc(sessionUser?.email || 'Google account')}</small></div><span class="connection-status ${demoMode?'offline':''}"><i></i>${demoMode?'Демо':'Підключено'}</span></div></section>
+    <div class="settings-layout"><section class="panel settings-panel"><div class="panel-heading"><div><h2>Зовнішній вигляд</h2><p class="muted">Налаштуй інтерфейс під себе.</p></div></div><div class="setting-row"><div><strong>Тема інтерфейсу</strong><small>Світла або темна тема</small></div><div class="theme-options"><button class="theme-option ${state.theme==='light'?'selected':''}" data-action="set-theme" data-theme="light">${uiIcon('sun', 17)} Світла</button><button class="theme-option ${state.theme==='dark'?'selected':''}" data-action="set-theme" data-theme="dark">${uiIcon('moon', 17)} Темна</button></div></div><div class="setting-row"><div><strong>Обліковий запис</strong><small>${demoMode?'Ти зараз у деморежимі. Дані зберігаються локально.':esc(sessionUser?.email || 'Google account')}</small></div><span class="connection-status ${demoMode?'offline':''}"><i></i>${demoMode?'Демо':'Підключено'}</span></div></section>
     <section class="panel settings-panel"><div class="panel-heading"><div><h2>Gemini AI</h2><p class="muted">Підключи AI-помічника для мовних завдань.</p></div><span class="ai-small-icon">✦</span></div><form id="gemini-form"><label class="field-label" for="gemini-key">Gemini API key</label><div class="secret-input"><input id="gemini-key" type="password" autocomplete="off" placeholder="Встав API key з Google AI Studio" value="${esc(localStorage.getItem(GEMINI_KEY)||'')}"><button type="button" class="icon-btn" data-action="toggle-key-visibility">◉</button></div><p class="field-help">Ключ зберігається лише в localStorage цього браузера. Не додавай його до GitHub або публічного коду.</p><div class="setting-actions"><button class="btn btn-primary" type="submit">Зберегти ключ</button><button class="btn btn-secondary" type="button" data-action="clear-gemini-key">Видалити ключ</button></div></form><div class="setting-row model-row"><div><strong>Модель</strong><small>Можна змінити у src/config.js</small></div><code>${esc(GEMINI_DEFAULT_MODEL)}</code></div></section>
     <section class="panel settings-panel"><div class="panel-heading"><div><h2>Дані та резервна копія</h2><p class="muted">Збережи копію своїх словників.</p></div></div><div class="setting-row"><div><strong>Експортувати всі дані</strong><small>JSON-файл зі словниками та словами.</small></div><button class="btn btn-secondary" data-action="export-json">⇩ Експортувати</button></div><div class="setting-row"><div><strong>Стан синхронізації</strong><small>${demoMode?'Поточні зміни залишаються на цьому пристрої.':'Слова та словники синхронізуються через Supabase.'}</small></div><span class="connection-status ${demoMode?'offline':''}"><i></i>${demoMode?'Локально':'Supabase'}</span></div></section></div>`;
 }
@@ -328,10 +359,17 @@ function renderPage() {
     default: return renderHome();
   }
 }
+let lastRenderedPage = null;
 function render() {
   document.documentElement.dataset.theme = state.theme;
-  if (!demoMode && !sessionUser) { root.innerHTML = loginView(); return; }
+  if (!demoMode && !sessionUser) { root.innerHTML = loginView(); lastRenderedPage = null; return; }
+  const oldPageWrap = document.querySelector('.page-wrap');
+  const oldScrollTop = oldPageWrap?.scrollTop || 0;
+  const samePage = lastRenderedPage === state.page;
   root.innerHTML = shellView();
+  const newPageWrap = document.querySelector('.page-wrap');
+  if (newPageWrap && samePage) newPageWrap.scrollTop = oldScrollTop;
+  lastRenderedPage = state.page;
   if (state.page === 'ai') {
     const messages = document.querySelector('#ai-messages'); if (messages) messages.scrollTop = messages.scrollHeight;
   }
@@ -340,16 +378,32 @@ function render() {
 function openModal(content) {
   const holder = document.querySelector('#modal-root');
   if (!holder) return;
-  holder.innerHTML = `<div class="modal-backdrop" data-action="close-modal"><section class="modal" role="dialog" aria-modal="true" onclick="event.stopPropagation()">${content}</section></div>`;
+  holder.innerHTML = `<div class="modal-backdrop" data-action="close-modal"><section class="modal" role="dialog" aria-modal="true">${content}</section></div>`;
 }
 function closeModal() { const holder = document.querySelector('#modal-root'); if(holder) holder.innerHTML=''; }
 function wordModal(word = null) {
-  const dict = state.dictionaries.find(d=>d.id===state.activeDictionaryId) || state.dictionaries[0];
+  const currentDictionaryId = word?.dictionary_id || state.activeDictionaryId || state.dictionaries[0]?.id;
   const edit = Boolean(word);
-  openModal(`<div class="modal-header"><div><p class="eyebrow">${edit?'EDIT WORD':'NEW WORD'}</p><h2>${edit?'Редагувати слово':'Додати слово'}</h2></div><button class="icon-btn" data-action="close-modal">×</button></div><form id="word-form"><input type="hidden" name="id" value="${word?.id||''}"><input type="hidden" name="dictionary_id" value="${word?.dictionary_id||dict?.id||''}"><label class="field-label">Слово <span>*</span><input name="word" required maxlength="120" placeholder="Наприклад, Zdravo" value="${esc(word?.word||'')}"></label><label class="field-label">Транслітерація<input name="transliteration" maxlength="120" placeholder="Наприклад, Zdravo" value="${esc(word?.transliteration||'')}"></label><label class="field-label">Переклад<input name="translation" maxlength="200" placeholder="Український переклад" value="${esc(word?.translation||'')}"></label><label class="field-label">Приклад речення<textarea name="example" rows="2" placeholder="Речення, у якому вживається слово">${esc(word?.example||'')}</textarea></label><label class="field-label">Нотатка<textarea name="note" rows="2" placeholder="Додаткова інформація (необов’язково)">${esc(word?.note||'')}</textarea></label><div class="modal-actions"><button type="button" class="btn btn-secondary" data-action="close-modal">Скасувати</button><button type="submit" class="btn btn-primary">${edit?'Зберегти зміни':'Додати слово'}</button></div></form>`);
+  const dictionaryOptions = state.dictionaries.map(d => `<option value="${esc(d.id)}" ${d.id === currentDictionaryId ? 'selected' : ''}>${esc(d.name)} · ${esc(langInfo(d.language).label)}</option>`).join('');
+  openModal(`<div class="modal-header"><div><p class="eyebrow">${edit?'EDIT WORD':'NEW WORD'}</p><h2>${edit?'Редагувати слово':'Додати слово'}</h2><p class="modal-subtitle">Заповни інформацію про слово. Переклад і приклад можна додати пізніше.</p></div><button class="icon-btn" data-action="close-modal" title="Закрити" aria-label="Закрити">×</button></div>
+    <form id="word-form">
+      <input type="hidden" name="id" value="${word?.id||''}">
+      <label class="field-label">Словник<select name="dictionary_id" required>${dictionaryOptions}</select><small class="field-hint">Вибери, до якого мовного словника додати слово.</small></label>
+      <label class="field-label">Слово <span>*</span><input name="word" required maxlength="120" placeholder="Наприклад, Здраво" value="${esc(word?.word||'')}"></label>
+      <label class="field-label">Транслітерація<input name="transliteration" maxlength="120" placeholder="Наприклад, Zdravo" value="${esc(word?.transliteration||'')}"></label>
+      <label class="field-label">Переклад<input name="translation" maxlength="200" placeholder="Український переклад" value="${esc(word?.translation||'')}"></label>
+      <label class="field-label">Приклад речення<textarea name="example" rows="2" placeholder="Речення, у якому вживається слово">${esc(word?.example||'')}</textarea></label>
+      <label class="field-label">Нотатка<textarea name="note" rows="2" placeholder="Додаткова інформація (необов’язково)">${esc(word?.note||'')}</textarea></label>
+      <div class="modal-actions"><button type="button" class="btn btn-secondary" data-action="close-modal">Скасувати</button><button type="submit" class="btn btn-primary">${edit?'Зберегти зміни':'Додати слово'}</button></div>
+    </form>`);
 }
 function dictionaryModal() {
-  openModal(`<div class="modal-header"><div><p class="eyebrow">NEW COLLECTION</p><h2>Створити словник</h2></div><button class="icon-btn" data-action="close-modal">×</button></div><form id="dictionary-form"><label class="field-label">Назва словника<input name="name" required maxlength="80" placeholder="Наприклад, Сербська — подорожі"></label><label class="field-label">Мова<select name="language"><option value="Serbian">Сербська</option><option value="Belarusian">Білоруська</option><option value="English">Англійська</option></select></label><div class="modal-actions"><button type="button" class="btn btn-secondary" data-action="close-modal">Скасувати</button><button type="submit" class="btn btn-primary">Створити словник</button></div></form>`);
+  openModal(`<div class="modal-header"><div><p class="eyebrow">NEW COLLECTION</p><h2>Створити словник</h2><p class="modal-subtitle">Створи окрему колекцію для слів за темою або напрямом.</p></div><button class="icon-btn" data-action="close-modal" title="Закрити" aria-label="Закрити">×</button></div>
+    <form id="dictionary-form">
+      <label class="field-label">Назва словника<input name="name" required maxlength="80" placeholder="Наприклад, Сербська — повсякденне спілкування"><small class="field-hint">Це ім’я буде відображатися на картці словника.</small></label>
+      <label class="field-label">Мова словника<select name="language" required><option value="Serbian">Сербська</option><option value="Belarusian">Білоруська</option><option value="English">Англійська</option></select><small class="field-hint">Мова визначає озвучення слів і групування у статистиці.</small></label>
+      <div class="modal-actions"><button type="button" class="btn btn-secondary" data-action="close-modal">Скасувати</button><button type="submit" class="btn btn-primary">Створити словник</button></div>
+    </form>`);
 }
 function importModal() {
   openModal(`<div class="modal-header"><div><p class="eyebrow">BULK IMPORT</p><h2>Імпорт слів</h2></div><button class="icon-btn" data-action="close-modal">×</button></div><p class="muted modal-description">Встав рядки у форматі: мова | слово | латиниця | переклад | приклад | нотатка. Один рядок — одне слово.</p><form id="import-form"><label class="field-label">Список слів<textarea name="rows" rows="8" required placeholder="Сербська | Здраво | Zdravo | Привіт | Zdravo, kako si? | Привітання"></textarea></label><div class="modal-actions"><button type="button" class="btn btn-secondary" data-action="close-modal">Скасувати</button><button type="submit" class="btn btn-primary">Імпортувати</button></div></form>`);
@@ -475,8 +529,18 @@ async function signIn() {
   if (error) showToast(`Помилка входу: ${error.message}`);
 }
 async function signOut() {
-  if (demoMode) { demoMode=false; sessionUser=null; state.activeDictionaryId=null; render(); return; }
-  if (supabase) await supabase.auth.signOut();
+  if (demoMode) {
+    demoMode = false; sessionUser = null; state.activeDictionaryId = null;
+    state.dictionaries = []; state.words = []; state.activities = [];
+    render();
+    return;
+  }
+  if (supabase) {
+    const { error } = await supabase.auth.signOut();
+    if (error) showToast(`Не вдалося вийти: ${error.message}`);
+  } else {
+    showToast('Авторизація Supabase ще не налаштована.');
+  }
 }
 async function askGemini(prompt) {
   const key = localStorage.getItem(GEMINI_KEY);
@@ -504,7 +568,8 @@ async function askGemini(prompt) {
 }
 
 root.addEventListener('click', async (event) => {
-  const target = event.target.closest('[data-action]'); if (!target) return;
+  if (event.target.classList?.contains('modal-backdrop')) { closeModal(); return; }
+  const target = event.target.closest('[data-action]'); if (!target || target.classList.contains('modal-backdrop')) return;
   const action = target.dataset.action;
   if (action === 'navigate') { state.page=target.dataset.page; state.activeDictionaryId=null; state.search=''; render(); }
   else if (action === 'demo') { demoMode=true; sessionUser=null; loadDemo(); state.page='home'; render(); }
@@ -520,7 +585,8 @@ root.addEventListener('click', async (event) => {
   else if (action === 'add-word') wordModal();
   else if (action === 'edit-word') wordModal(state.words.find(w=>w.id===target.dataset.wordId));
   else if (action === 'delete-word') await deleteWord(target.dataset.wordId);
-  else if (action === 'close-modal') { if (target.classList.contains('modal-backdrop') || target.closest('.modal') === null || target.classList.contains('icon-btn') || target.classList.contains('btn')) closeModal(); }
+  else if (action === 'close-modal') closeModal();
+  else if (action === 'notifications') showToast('Поки немає нових сповіщень.');
   else if (action === 'open-import') importModal();
   else if (action === 'speak') { const w=state.words.find(w=>w.id===target.dataset.wordId); if(w) speakWord(w); }
   else if (action === 'export-csv') exportCSV();
