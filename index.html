@@ -1272,7 +1272,302 @@
       .review-direction-switch button { flex:1; padding:8px 6px; font-size:10px; }
       .quiz-card { padding:20px 14px; }
     }
-  </style>
+  
+    /* WaT Aero — phone-first navigation refinement */
+    @media (max-width: 620px) {
+      html, body {
+        width: 100%;
+        min-width: 320px;
+        height: 100%;
+        min-height: 100%;
+        overflow: hidden;
+      }
+
+      body {
+        height: 100dvh;
+        min-height: 100dvh;
+      }
+
+      .aero-window {
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100dvh !important;
+        min-height: 0;
+        border: 0;
+        border-radius: 0;
+      }
+
+      .app-shell {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+      }
+
+      .main-column {
+        order: 1;
+        flex: 1 1 auto;
+        width: 100%;
+        min-width: 0;
+        min-height: 0;
+      }
+
+      .top-header {
+        flex: 0 0 auto;
+        min-height: 58px;
+        height: auto;
+        gap: 7px;
+        padding: 8px 10px;
+      }
+
+      .search-pill {
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
+        max-width: none;
+        height: 38px;
+        gap: 7px;
+        padding: 0 10px;
+      }
+
+      .search-pill input {
+        min-width: 0;
+        font-size: 12px;
+      }
+
+      .header-actions {
+        flex: 0 0 auto;
+        gap: 5px;
+      }
+
+      .header-icon-btn {
+        width: 34px;
+        height: 34px;
+      }
+
+      .profile-pill-btn {
+        height: 34px;
+        padding: 0 8px 0 4px;
+        gap: 5px;
+        font-size: 11px;
+      }
+
+      .profile-pill-btn span {
+        display: block;
+        max-width: 64px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .avatar-circle {
+        width: 24px;
+        height: 24px;
+      }
+
+      .content-scroll {
+        width: 100%;
+        min-width: 0;
+        min-height: 0;
+        padding: 16px 12px calc(24px + env(safe-area-inset-bottom));
+        overscroll-behavior-y: contain;
+      }
+
+      .grid-2, .grid-3, .grid-4 {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+      }
+
+      .glass-card,
+      .review-stage-card,
+      .review-input-card,
+      .review-listen-card {
+        min-width: 0;
+        max-width: 100%;
+      }
+
+      .glass-card {
+        padding: 15px;
+      }
+
+      .sidebar {
+        order: 2;
+        display: flex;
+        flex: 0 0 calc(74px + env(safe-area-inset-bottom));
+        flex-direction: row;
+        align-items: stretch;
+        gap: 5px;
+        width: 100%;
+        min-width: 0;
+        min-height: 0;
+        height: calc(74px + env(safe-area-inset-bottom));
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--win-inner-border);
+        border-right: 0;
+        background: var(--win-sidebar);
+        -webkit-backdrop-filter: blur(24px) saturate(155%);
+        backdrop-filter: blur(24px) saturate(155%);
+      }
+
+      .brand-row,
+      .menu-label {
+        display: none !important;
+      }
+
+      .nav-list {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: row;
+        align-items: stretch;
+        justify-content: flex-start;
+        gap: 4px;
+        width: 0;
+        min-width: 0;
+        height: 100%;
+        padding: 0 0 2px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x proximity;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+
+      .nav-list::-webkit-scrollbar {
+        display: none;
+      }
+
+      .nav-item {
+        display: flex;
+        flex: 0 0 68px;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        width: 68px;
+        min-width: 68px;
+        min-height: 0;
+        height: 100%;
+        padding: 6px 3px;
+        border-radius: 11px;
+        text-align: center;
+        scroll-snap-align: start;
+      }
+
+      .nav-item span {
+        display: block !important;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        font-size: 9px;
+        line-height: 1.05;
+        white-space: normal;
+      }
+
+      .nav-item svg {
+        display: block;
+        flex: 0 0 19px;
+        width: 19px;
+        height: 19px;
+      }
+
+      .sidebar-bottom {
+        display: flex;
+        flex: 0 0 42px;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 100%;
+        margin: 0;
+        padding: 0 0 0 5px;
+        border: 0;
+        border-left: 1px solid var(--win-inner-border);
+      }
+
+      .round-toggle-btn {
+        width: 36px;
+        height: 36px;
+      }
+
+      .modal-backdrop {
+        align-items: center;
+        padding: 12px;
+      }
+
+      .modal-box {
+        width: 100%;
+        max-width: 100%;
+        max-height: calc(100dvh - 24px);
+        padding: 18px 14px;
+        border-radius: 16px;
+      }
+
+      .notif-popover {
+        right: -2px;
+        width: min(310px, calc(100vw - 24px));
+        max-width: calc(100vw - 24px);
+      }
+
+      .toast-box {
+        right: 12px;
+        bottom: calc(86px + env(safe-area-inset-bottom));
+        left: 12px;
+        width: auto;
+        max-width: 420px;
+        margin: 0 auto;
+        text-align: center;
+      }
+
+      .aero-input,
+      .aero-select,
+      .aero-textarea,
+      input,
+      select,
+      textarea {
+        font-size: 16px;
+      }
+
+      button,
+      .nav-item,
+      .header-icon-btn,
+      .profile-pill-btn {
+        touch-action: manipulation;
+      }
+    }
+
+    @media (max-width: 390px) {
+      .top-header {
+        gap: 5px;
+        padding-right: 8px;
+        padding-left: 8px;
+      }
+
+      .search-pill {
+        padding-right: 8px;
+        padding-left: 8px;
+      }
+
+      .profile-pill-btn span {
+        max-width: 50px;
+      }
+
+      .content-scroll {
+        padding-right: 9px;
+        padding-left: 9px;
+      }
+
+      .glass-card {
+        padding: 13px;
+      }
+
+      .nav-item {
+        flex-basis: 64px;
+        width: 64px;
+        min-width: 64px;
+      }
+    }
+
+</style>
 </head>
 <body>
   <!-- Soft Aurora Wallpaper Layer -->
