@@ -1802,6 +1802,7 @@
             user: { id: user.id, email: user.email },
             syncStatus: 'Синхронізовано'
           };
+          selectedDictId = Array.isArray(state.dictionaries) ? (state.dictionaries[0]?.id || null) : null;
           saveStateLocally();
         } else {
           // A new account starts empty. Do not reuse guest data or another user's local dictionaries.
@@ -3867,7 +3868,7 @@
       resetToGuestState();
       closeModal('authModal');
       if (currentTab === 'settings') renderCurrentTab(false);
-      showToast('Ви вийшли з акаунту. Локальні дані залишилися в цьому браузері.');
+      showToast('Ви вийшли з акаунту. Його дані збережені в хмарі та очищені з цього браузера.');
     }
 
     function updateUserHeaderUI() {
