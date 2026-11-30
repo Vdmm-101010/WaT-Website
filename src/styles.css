@@ -789,3 +789,8 @@ body { font-size: 15px; min-width: 320px; }
 .ai-import-table-wrap table{width:100%;border-collapse:collapse;font-size:11px}
 .ai-import-table-wrap th,.ai-import-table-wrap td{padding:9px 10px;text-align:left;border-bottom:1px solid rgba(125,145,180,.13);vertical-align:top}
 .ai-import-table-wrap td small{display:block;color:var(--text-muted,#77839a);margin-top:3px}
+
+.message-content{flex:1;min-width:0;max-width:720px}
+.message-bubble{max-width:100%}
+.chat-message.user .message-content{display:flex;flex-direction:column;align-items:flex-end}
+.ai-import-table-wrap .word-table{min-width:620px}
