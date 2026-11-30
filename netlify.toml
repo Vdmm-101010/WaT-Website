@@ -1,5 +1,4 @@
 [build]
-  environment = { NODE_VERSION = "22" }
   command = "node scripts/build.mjs"
   publish = "dist"
 
