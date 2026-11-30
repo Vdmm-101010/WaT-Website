@@ -1623,12 +1623,12 @@
         syncStatus: 'Локально',
         notifications: [
           { id: 1, text: 'Ласкаво просимо до WaT! Створи власний словник або почни повторення.', read: false, time: 'Щойно' },
-          { id: 2, text: 'AI-помічник готовий допомогти з прикладами та новими словами.', read: false, time: 'Сьогодні' }
+          { id: 2, text: 'WaT готовий допомогти з вивченням мов. Створи словник або почни повторення.', read: false, time: 'Сьогодні' }
         ],
         chatHistory: [
           {
             role: 'ai',
-            text: 'Привіт! Я твій персональний AI-репетитор WaT. Можу пояснити граматику, скласти діалог зі словами з твоїх словників або перевірити твій переклад. Що будемо вивчати?'
+            text: 'Цей розділ залишено в інтерфейсі Aero v3, але онлайн-відповіді AI у безкоштовній статичній версії не підключені. Основні функції WaT працюють окремо.'
           }
         ],
         aiGeneratedWords: [],
@@ -3386,7 +3386,7 @@
             <!-- Dynamic Quick Prompt Chips -->
             <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
               ${quickPrompts.map(qp => `
-                <button class="btn-glass-secondary" style="padding:5px 10px;font-size:11px;border-radius:999px;" onclick="sendAIMessage('${escapeAttr(qp)}')">
+                <button class="btn-glass-secondary" style="padding:5px 10px;font-size:11px;border-radius:999px;" disabled>
                   ${escapeHtml(qp)}
                 </button>
               `).join('')}
@@ -3445,7 +3445,7 @@
     }
 
     function clearAIChat() {
-      state.chatHistory = [{ role: 'ai', text: 'Історію чату очищено. Чим можу допомогти зараз?' }];
+      state.chatHistory = [{ role: 'ai', text: 'Історію очищено. Онлайн-відповіді AI у цій версії не підключені.' }];
       saveState();
       renderCurrentTab(false);
     }
@@ -3669,20 +3669,8 @@
       `;
     }
 
-    async function testGeminiConnection() {
-      if (!state.user?.id) {
-        showToast('Спочатку увійди до WaT.');
-        openModal('authModal');
-        return;
-      }
-      showToast('Перевіряю з’єднання з Gemini…');
-      try {
-        await callGeminiAPI('Відповідай одним словом: Працює');
-        showToast('Gemini підключено й відповідає');
-      } catch (err) {
-        console.warn('Gemini connection test failed:', err);
-        showToast(`Gemini не відповідає: ${String(err.message || 'невідома помилка')}`);
-      }
+    function testGeminiConnection() {
+      showToast('AI API не підключений у цій безкоштовній статичній версії WaT.');
     }
 
     function updateAIReminder(mins) {
