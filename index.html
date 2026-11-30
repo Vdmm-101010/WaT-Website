@@ -1,18 +1,3894 @@
-<!doctype html>
-<html lang="uk">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f5f6fb" />
-    <meta name="description" content="WaT — персональний простір для вивчення мов та ведення словників." />
-    <title>WaT — Language Workspace</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./src/styles.css" />
-  </head>
-  <body>
-    <div id="app"><div class="boot-screen"><div class="brand-mark">W</div><p>WaT завантажується…</p></div></div>
-    <script type="module" src="./src/app.js"></script>
-  </body>
+<!DOCTYPE html>
+<html lang="uk" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WaT — Windows 7 Aero · Preview v2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --ui-scale: 1;
+      --accent: #6C5CE7;
+      --accent-hover: #7D6FF0;
+      --accent-dark: #5443D6;
+      --accent-glow: rgba(108, 92, 231, 0.42);
+
+      /* Dark Mode (Nocturnal Windows 7 Aero Glass) */
+      --bg-wallpaper:
+        radial-gradient(ellipse 90% 65% at 15% 15%, rgba(28, 98, 175, 0.55) 0%, transparent 60%),
+        radial-gradient(ellipse 80% 70% at 85% 20%, rgba(72, 52, 165, 0.48) 0%, transparent 62%),
+        radial-gradient(ellipse 85% 60% at 50% 90%, rgba(14, 116, 144, 0.42) 0%, transparent 65%),
+        linear-gradient(160deg, #060d1c 0%, #0b1933 48%, #071124 100%);
+      --win-bg: rgba(13, 21, 38, 0.80);
+      --win-sidebar: rgba(9, 15, 29, 0.72);
+      --win-header: rgba(15, 24, 44, 0.65);
+      --win-border: rgba(165, 205, 255, 0.28);
+      --win-inner-border: rgba(255, 255, 255, 0.08);
+      --card-bg: rgba(22, 33, 58, 0.66);
+      --card-bg-hover: rgba(28, 42, 72, 0.78);
+      --card-border: rgba(148, 185, 255, 0.16);
+      --input-bg: rgba(10, 17, 32, 0.72);
+      --text-primary: #F4F7FF;
+      --text-secondary: #A6B6D4;
+      --text-muted: #7083A8;
+      --pill-bg: rgba(255, 255, 255, 0.07);
+      --pill-hover: rgba(255, 255, 255, 0.13);
+      --table-row-hover: rgba(108, 92, 231, 0.12);
+      --shadow-win: 0 28px 70px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      --taskbar-bg: linear-gradient(180deg, rgba(16, 28, 52, 0.86) 0%, rgba(8, 14, 28, 0.94) 100%);
+      --badge-green-bg: rgba(16, 185, 129, 0.18);
+      --badge-green-text: #34D399;
+      --badge-gray-bg: rgba(148, 163, 184, 0.14);
+      --badge-gray-text: #94A3B8;
+    }
+
+    html[data-theme="light"] {
+      /* Light Mode (Daylight Cyan/Teal Windows 7 Aurora Glass) */
+      --bg-wallpaper:
+        radial-gradient(ellipse 85% 60% at 15% 15%, rgba(56, 189, 248, 0.65) 0%, transparent 60%),
+        radial-gradient(ellipse 80% 65% at 85% 20%, rgba(45, 212, 191, 0.55) 0%, transparent 62%),
+        radial-gradient(ellipse 90% 65% at 50% 92%, rgba(99, 102, 241, 0.35) 0%, transparent 65%),
+        linear-gradient(155deg, #bae6fd 0%, #7dd3fc 45%, #a5f3fc 100%);
+      --win-bg: rgba(244, 249, 255, 0.82);
+      --win-sidebar: rgba(232, 242, 254, 0.78);
+      --win-header: rgba(248, 251, 255, 0.74);
+      --win-border: rgba(255, 255, 255, 0.88);
+      --win-inner-border: rgba(30, 64, 124, 0.10);
+      --card-bg: rgba(255, 255, 255, 0.76);
+      --card-bg-hover: rgba(255, 255, 255, 0.92);
+      --card-border: rgba(148, 185, 235, 0.42);
+      --input-bg: rgba(255, 255, 255, 0.88);
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --pill-bg: rgba(15, 23, 42, 0.06);
+      --pill-hover: rgba(15, 23, 42, 0.11);
+      --table-row-hover: rgba(108, 92, 231, 0.08);
+      --shadow-win: 0 24px 60px rgba(15, 45, 95, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --taskbar-bg: linear-gradient(180deg, rgba(224, 242, 254, 0.86) 0%, rgba(186, 230, 253, 0.94) 100%);
+      --badge-green-bg: rgba(16, 185, 129, 0.16);
+      --badge-green-text: #059669;
+      --badge-gray-bg: rgba(100, 116, 139, 0.14);
+      --badge-gray-text: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg-wallpaper);
+      color: var(--text-primary);
+      user-select: none;
+      position: relative;
+      transition: background 0.35s ease, color 0.25s ease;
+    }
+
+    /* Soft Aurora Waves (No diagonal lightning streak) */
+    .aurora-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .aurora-wave {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(75px);
+      opacity: 0.45;
+      animation: auroraFloat 18s ease-in-out infinite alternate;
+    }
+    .aurora-wave.w1 {
+      width: 55vw;
+      height: 45vh;
+      top: -10%;
+      left: 8%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.45), transparent 70%);
+    }
+    .aurora-wave.w2 {
+      width: 50vw;
+      height: 50vh;
+      bottom: 5%;
+      right: 5%;
+      background: radial-gradient(circle, rgba(108, 92, 231, 0.42), transparent 70%);
+      animation-delay: -6s;
+    }
+    @keyframes auroraFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(3%, 4%) scale(1.07); }
+    }
+
+    /* Desktop Icons */
+    .desktop-icons {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .desktop-shortcut {
+      width: 78px;
+      padding: 8px 6px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+      text-align: center;
+    }
+    .desktop-shortcut:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.32);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+    }
+    .desktop-shortcut span {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #fff;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+      line-height: 1.2;
+    }
+
+    /* Main Windows 7 Aero Window */
+    .aero-window {
+      position: fixed;
+      z-index: 10;
+      background: var(--win-bg);
+      backdrop-filter: blur(26px) saturate(165%);
+      -webkit-backdrop-filter: blur(26px) saturate(165%);
+      border: 1px solid var(--win-border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-win);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .aero-window.minimized {
+      opacity: 0;
+      transform: scale(0.88) translateY(40px);
+      pointer-events: none;
+    }
+    .aero-window.maximized {
+      border-radius: 0;
+      border-left: none;
+      border-right: none;
+      border-top: none;
+    }
+
+    /* Top Aero Titlebar */
+    .aero-titlebar {
+      height: calc(34px * var(--ui-scale));
+      min-height: 32px;
+      padding: 0 calc(12px * var(--ui-scale));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.02) 100%);
+      border-bottom: 1px solid var(--win-inner-border);
+      cursor: grab;
+      flex-shrink: 0;
+    }
+    .aero-titlebar:active {
+      cursor: grabbing;
+    }
+    .titlebar-left {
+      display: flex;
+      align-items: center;
+      gap: calc(8px * var(--ui-scale));
+      font-size: calc(12px * var(--ui-scale));
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .win-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .win-btn {
+      width: calc(32px * var(--ui-scale));
+      height: calc(22px * var(--ui-scale));
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 100%);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .win-btn:hover {
+      background: linear-gradient(180deg, rgba(125, 211, 252, 0.45) 0%, rgba(56, 189, 248, 0.25) 100%);
+      border-color: rgba(186, 230, 253, 0.65);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+    }
+    .win-btn.close:hover {
+      background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+      border-color: #fca5a5;
+      color: #fff;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.55);
+    }
+
+    /* Window Resize Handles */
+    .resize-handle-r {
+      position: absolute;
+      top: 34px;
+      right: 0;
+      width: 6px;
+      bottom: 12px;
+      cursor: ew-resize;
+      z-index: 30;
+    }
+    .resize-handle-b {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 0;
+      height: 6px;
+      cursor: ns-resize;
+      z-index: 30;
+    }
+    .resize-handle-br {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 14px;
+      height: 14px;
+      cursor: nwse-resize;
+      z-index: 31;
+    }
+
+    /* App Body Split: Sidebar + Main Area */
+    .app-shell {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* Left Sidebar (240px scaled) */
+    .sidebar {
+      width: calc(240px * var(--ui-scale));
+      min-width: calc(210px * var(--ui-scale));
+      background: var(--win-sidebar);
+      border-right: 1px solid var(--win-inner-border);
+      display: flex;
+      flex-direction: column;
+      padding: calc(18px * var(--ui-scale)) calc(14px * var(--ui-scale));
+      flex-shrink: 0;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: calc(12px * var(--ui-scale));
+      padding: calc(4px * var(--ui-scale)) calc(6px * var(--ui-scale)) calc(20px * var(--ui-scale));
+    }
+    .brand-logo-box {
+      width: calc(38px * var(--ui-scale));
+      height: calc(38px * var(--ui-scale));
+      border-radius: calc(11px * var(--ui-scale));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: calc(18px * var(--ui-scale));
+      box-shadow: 0 6px 18px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: all 0.25s ease;
+      flex-shrink: 0;
+    }
+    .brand-logo-box.default-logo {
+      background: linear-gradient(145deg, #7C6FF2 0%, #5847D8 100%);
+      color: #FFFFFF;
+    }
+    .brand-logo-box.pride-logo {
+      background: linear-gradient(
+        180deg,
+        #E40303 0%, #E40303 16.66%,
+        #FF8C00 16.66%, #FF8C00 33.33%,
+        #FFED00 33.33%, #FFED00 50%,
+        #008026 50%, #008026 66.66%,
+        #24408E 66.66%, #24408E 83.33%,
+        #732982 83.33%, #732982 100%
+      );
+      color: #FFFFFF;
+    }
+    html[data-theme="dark"] .brand-logo-box.pride-logo {
+      color: #0B0F1A;
+    }
+    .brand-title {
+      font-size: calc(20px * var(--ui-scale));
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .menu-label {
+      font-size: calc(10.5px * var(--ui-scale));
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 0 calc(10px * var(--ui-scale)) calc(10px * var(--ui-scale));
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: calc(4px * var(--ui-scale));
+      flex: 1;
+      overflow-y: auto;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: calc(12px * var(--ui-scale));
+      padding: calc(10px * var(--ui-scale)) calc(12px * var(--ui-scale));
+      border-radius: calc(11px * var(--ui-scale));
+      font-size: calc(13.5px * var(--ui-scale));
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.16s ease;
+    }
+    .nav-item svg {
+      width: calc(18px * var(--ui-scale));
+      height: calc(18px * var(--ui-scale));
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+    .nav-item:hover {
+      background: var(--pill-bg);
+      color: var(--text-primary);
+    }
+    .nav-item.active {
+      background: linear-gradient(135deg, rgba(108, 92, 231, 0.28) 0%, rgba(108, 92, 231, 0.14) 100%);
+      border-color: rgba(108, 92, 231, 0.45);
+      color: var(--text-primary);
+      font-weight: 600;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    .nav-item.active svg {
+      color: #9F93FF;
+      opacity: 1;
+    }
+
+    /* Sidebar Bottom: Two Equal Round Icon-Only Buttons */
+    .sidebar-bottom {
+      padding-top: calc(14px * var(--ui-scale));
+      border-top: 1px solid var(--win-inner-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: calc(14px * var(--ui-scale));
+    }
+    .round-toggle-btn {
+      width: calc(42px * var(--ui-scale));
+      height: calc(42px * var(--ui-scale));
+      border-radius: 50%;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: all 0.2s ease;
+    }
+    .round-toggle-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      box-shadow: 0 6px 16px var(--accent-glow);
+    }
+    .pride-mini-icon {
+      width: calc(20px * var(--ui-scale));
+      height: calc(20px * var(--ui-scale));
+      border-radius: calc(5px * var(--ui-scale));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: calc(11px * var(--ui-scale));
+      background: linear-gradient(
+        180deg,
+        #E40303 0%, #E40303 16.66%,
+        #FF8C00 16.66%, #FF8C00 33.33%,
+        #FFED00 33.33%, #FFED00 50%,
+        #008026 50%, #008026 66.66%,
+        #24408E 66.66%, #24408E 83.33%,
+        #732982 83.33%, #732982 100%
+      );
+      color: #FFFFFF;
+    }
+    html[data-theme="dark"] .pride-mini-icon {
+      color: #0B0F1A;
+    }
+
+    /* Main Content Column */
+    .main-column {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    /* Top Inner Header */
+    .top-header {
+      height: calc(64px * var(--ui-scale));
+      padding: 0 calc(26px * var(--ui-scale));
+      background: var(--win-header);
+      border-bottom: 1px solid var(--win-inner-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(16px * var(--ui-scale));
+      flex-shrink: 0;
+      position: relative;
+      z-index: 20;
+    }
+    .search-pill {
+      flex: 1;
+      max-width: calc(440px * var(--ui-scale));
+      height: calc(38px * var(--ui-scale));
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      padding: 0 calc(15px * var(--ui-scale));
+      display: flex;
+      align-items: center;
+      gap: calc(10px * var(--ui-scale));
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .search-pill:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.22);
+    }
+    .search-pill input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-size: calc(13px * var(--ui-scale));
+    }
+    .search-pill input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: calc(10px * var(--ui-scale));
+      position: relative;
+    }
+    .header-icon-btn {
+      width: calc(38px * var(--ui-scale));
+      height: calc(38px * var(--ui-scale));
+      border-radius: 50%;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.18s ease;
+    }
+    .header-icon-btn:hover {
+      border-color: var(--accent);
+      background: var(--card-bg-hover);
+    }
+    .notif-dot {
+      position: absolute;
+      top: 7px;
+      right: 8px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #6C5CE7;
+      box-shadow: 0 0 8px #6C5CE7;
+    }
+    .profile-pill-btn {
+      height: calc(38px * var(--ui-scale));
+      padding: 0 calc(14px * var(--ui-scale)) 0 calc(6px * var(--ui-scale));
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: calc(9px * var(--ui-scale));
+      cursor: pointer;
+      font-size: calc(12.5px * var(--ui-scale));
+      font-weight: 600;
+      transition: all 0.18s ease;
+    }
+    .profile-pill-btn:hover {
+      border-color: var(--accent);
+    }
+    .avatar-circle {
+      width: calc(26px * var(--ui-scale));
+      height: calc(26px * var(--ui-scale));
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6C5CE7, #38BDF8);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: calc(11.5px * var(--ui-scale));
+      font-weight: 700;
+    }
+
+    /* Compact Notification Popover */
+    .notif-popover {
+      position: absolute;
+      top: calc(46px * var(--ui-scale));
+      right: 0;
+      width: calc(310px * var(--ui-scale));
+      background: var(--win-bg);
+      backdrop-filter: blur(24px);
+      border: 1px solid var(--win-border);
+      border-radius: 14px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+      padding: calc(14px * var(--ui-scale));
+      z-index: 100;
+      display: none;
+    }
+    .notif-popover.open {
+      display: block;
+      animation: popIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Scrollable Viewport */
+    .content-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: calc(24px * var(--ui-scale)) calc(28px * var(--ui-scale)) calc(34px * var(--ui-scale));
+      user-select: text;
+    }
+    .content-scroll::-webkit-scrollbar {
+      width: 7px;
+    }
+    .content-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.28);
+      border-radius: 999px;
+    }
+
+    /* Staggered "чик-чик-чик-чик" Tab Entrance Animation */
+    @keyframes chikEntrance {
+      0% {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .animate-tab .stagger-item {
+      opacity: 0;
+      animation: chikEntrance 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .animate-tab .stagger-item:nth-child(1) { animation-delay: 0.03s; }
+    .animate-tab .stagger-item:nth-child(2) { animation-delay: 0.08s; }
+    .animate-tab .stagger-item:nth-child(3) { animation-delay: 0.13s; }
+    .animate-tab .stagger-item:nth-child(4) { animation-delay: 0.18s; }
+    .animate-tab .stagger-item:nth-child(5) { animation-delay: 0.23s; }
+    .animate-tab .stagger-item:nth-child(6) { animation-delay: 0.28s; }
+    .animate-tab .stagger-item:nth-child(7) { animation-delay: 0.33s; }
+
+    /* Aero Glass Cards & Glossy Purple Gel Buttons */
+    .glass-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: calc(16px * var(--ui-scale));
+      padding: calc(20px * var(--ui-scale));
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .glass-card:hover {
+      border-color: rgba(108, 92, 231, 0.36);
+    }
+
+    .btn-gel-purple {
+      background: linear-gradient(180deg, #8375F5 0%, #6C5CE7 52%, #5A49D8 100%);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: calc(11px * var(--ui-scale));
+      padding: calc(10px * var(--ui-scale)) calc(18px * var(--ui-scale));
+      font-size: calc(13px * var(--ui-scale));
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: calc(8px * var(--ui-scale));
+      box-shadow: 0 6px 18px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: all 0.18s ease;
+      user-select: none;
+    }
+    .btn-gel-purple:hover {
+      background: linear-gradient(180deg, #9184F8 0%, #7869EE 52%, #6352E0 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 22px rgba(108, 92, 231, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+    .btn-gel-purple:active {
+      transform: translateY(0);
+    }
+
+    .btn-glass-secondary {
+      background: var(--pill-bg);
+      color: var(--text-primary);
+      border: 1px solid var(--card-border);
+      border-radius: calc(11px * var(--ui-scale));
+      padding: calc(9px * var(--ui-scale)) calc(15px * var(--ui-scale));
+      font-size: calc(12.5px * var(--ui-scale));
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: calc(7px * var(--ui-scale));
+      transition: all 0.16s ease;
+      user-select: none;
+    }
+    .btn-glass-secondary:hover {
+      background: var(--pill-hover);
+      border-color: rgba(108, 92, 231, 0.45);
+    }
+
+    /* Weekly Bar Chart (Wide Glossy Purple Bars with Centered Numbers) */
+    .weekly-chart-wrap {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: calc(14px * var(--ui-scale));
+      height: calc(175px * var(--ui-scale));
+      align-items: end;
+      padding-top: calc(16px * var(--ui-scale));
+    }
+    .day-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      gap: calc(8px * var(--ui-scale));
+    }
+    .bar-track {
+      width: 100%;
+      flex: 1;
+      background: rgba(148, 163, 184, 0.08);
+      border-radius: calc(12px * var(--ui-scale));
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .bar-fill {
+      width: 100%;
+      border-radius: calc(11px * var(--ui-scale));
+      background: linear-gradient(180deg, #8A7CF7 0%, #6C5CE7 55%, #5140CF 100%);
+      box-shadow: 0 4px 16px rgba(108, 92, 231, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      min-height: calc(28px * var(--ui-scale));
+    }
+    .bar-fill.zero-bar {
+      background: transparent;
+      box-shadow: none;
+    }
+    .bar-val {
+      font-size: calc(12.5px * var(--ui-scale));
+      font-weight: 700;
+      color: #FFFFFF;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+    .bar-fill.zero-bar .bar-val {
+      color: var(--text-muted);
+      text-shadow: none;
+    }
+    .day-lbl {
+      font-size: calc(12px * var(--ui-scale));
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .day-lbl.today {
+      color: #9F93FF;
+      font-weight: 700;
+    }
+
+    /* Typography & Layout Utilities */
+    .page-title {
+      font-size: calc(23px * var(--ui-scale));
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+    .page-subtitle {
+      font-size: calc(13.5px * var(--ui-scale));
+      color: var(--text-secondary);
+      margin-top: calc(4px * var(--ui-scale));
+    }
+    .section-title {
+      font-size: calc(15.5px * var(--ui-scale));
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: calc(18px * var(--ui-scale));
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: calc(18px * var(--ui-scale));
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: calc(16px * var(--ui-scale));
+    }
+
+    /* Progress Bar */
+    .prog-track {
+      width: 100%;
+      height: calc(8px * var(--ui-scale));
+      background: rgba(148, 163, 184, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #6C5CE7, #9B8DF9);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Form Controls */
+    .aero-input, .aero-select, .aero-textarea {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: calc(11px * var(--ui-scale));
+      padding: calc(10px * var(--ui-scale)) calc(13px * var(--ui-scale));
+      color: var(--text-primary);
+      font-size: calc(13px * var(--ui-scale));
+      outline: none;
+      transition: border-color 0.18s, box-shadow 0.18s;
+    }
+    .aero-input:focus, .aero-select:focus, .aero-textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.22);
+    }
+    .field-label {
+      display: block;
+      font-size: calc(12px * var(--ui-scale));
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: calc(6px * var(--ui-scale));
+    }
+
+    /* Flip Card for Review */
+    .flip-scene {
+      perspective: 1100px;
+      width: 100%;
+      max-width: calc(560px * var(--ui-scale));
+      height: calc(270px * var(--ui-scale));
+      margin: 0 auto;
+      cursor: pointer;
+    }
+    .flip-card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .flip-card.flipped {
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      background: var(--card-bg);
+      border: 1px solid var(--win-border);
+      border-radius: calc(20px * var(--ui-scale));
+      padding: calc(24px * var(--ui-scale));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    .flip-face.back {
+      transform: rotateY(180deg);
+      background: linear-gradient(160deg, rgba(108, 92, 231, 0.22), var(--card-bg));
+    }
+
+    /* Modal Backdrop */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 22, 0.65);
+      backdrop-filter: blur(8px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.18s ease;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: calc(500px * var(--ui-scale));
+      background: var(--win-bg);
+      backdrop-filter: blur(28px);
+      border: 1px solid var(--win-border);
+      border-radius: calc(18px * var(--ui-scale));
+      padding: calc(24px * var(--ui-scale));
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Windows 7 Aero Bottom Taskbar */
+    .aero-taskbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 42px;
+      background: var(--taskbar-bg);
+      backdrop-filter: blur(20px) saturate(160%);
+      border-top: 1px solid rgba(255, 255, 255, 0.32);
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.35);
+      z-index: 150;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+    }
+    .taskbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .win7-orb {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 28%, #7dd3fc 0%, #0284c7 45%, #0c4a6e 85%, #38bdf8 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.65), inset 0 2px 4px rgba(255, 255, 255, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .win7-orb:hover {
+      transform: scale(1.06);
+      box-shadow: 0 0 20px rgba(125, 211, 252, 0.9);
+    }
+    .taskbar-app-tab {
+      height: 32px;
+      padding: 0 14px;
+      border-radius: 7px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.08) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: all 0.15s ease;
+    }
+    .taskbar-app-tab.active-win {
+      background: linear-gradient(180deg, rgba(108, 92, 231, 0.45) 0%, rgba(108, 92, 231, 0.22) 100%);
+      border-color: rgba(167, 155, 255, 0.65);
+    }
+    .taskbar-tray {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      padding-right: 6px;
+    }
+
+    /* Toast Message Box */
+    .toast-box {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 300;
+      background: var(--win-bg);
+      backdrop-filter: blur(22px);
+      border: 1px solid var(--accent);
+      color: var(--text-primary);
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      display: none;
+    }
+    .toast-box.show {
+      display: block;
+      animation: popIn 0.2s ease;
+    }
+
+    /* Table Styles */
+    .words-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .words-table th {
+      text-align: left;
+      font-size: calc(11.5px * var(--ui-scale));
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      padding: calc(10px * var(--ui-scale)) calc(12px * var(--ui-scale));
+      border-bottom: 1px solid var(--win-inner-border);
+    }
+    .words-table td {
+      padding: calc(12px * var(--ui-scale));
+      font-size: calc(13px * var(--ui-scale));
+      border-bottom: 1px solid var(--win-inner-border);
+      vertical-align: middle;
+    }
+    .words-table tr:hover td {
+      background: var(--table-row-hover);
+    }
+
+    @media (max-width: 900px) {
+      .grid-2, .grid-3, .grid-4 {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        width: 72px;
+        min-width: 72px;
+        padding: 14px 8px;
+      }
+      .brand-title, .menu-label, .nav-item span {
+        display: none;
+      }
+      .nav-item {
+        justify-content: center;
+      }
+      .sidebar-bottom {
+        flex-direction: column;
+      }
+    }
+
+
+    /* =========================================================================
+       WaT Aero — full-screen responsive refinement
+       ========================================================================= */
+    .aero-window {
+      inset: 0 !important;
+      left: 0 !important;
+      top: 0 !important;
+      width: 100% !important;
+      height: auto !important;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      transform: none;
+      opacity: 1;
+    }
+    .aero-window.minimized { opacity: 1; transform: none; pointer-events: auto; }
+    .aero-titlebar, .desktop-icons, .resize-handle-r, .resize-handle-b, .resize-handle-br { display: none !important; }
+    .aero-window.maximized { border: 0; border-radius: 0; }
+    .app-shell { height: 100%; min-height: 0; }
+    .sidebar { min-height: 0; }
+    .nav-list { min-height: 0; }
+    .sidebar-bottom { margin-top: auto; flex-shrink: 0; }
+    .main-column { min-height: 0; }
+    .content-scroll { min-height: 0; overscroll-behavior: contain; }
+    .aero-taskbar { display: none !important; }
+
+    .flip-scene {
+      width: 100%;
+      max-width: none;
+      height: clamp(360px, 50vh, 560px);
+    }
+    .review-workspace { width: 100%; max-width: none; }
+    .review-counter { display:flex; align-items:center; justify-content:space-between; gap:14px; margin:0 0 12px; color:var(--text-secondary); font-size:13px; }
+    .review-progress-track { height:7px; flex:1; max-width:420px; overflow:hidden; border-radius:999px; background:rgba(148,163,184,.18); }
+    .review-progress-fill { height:100%; border-radius:inherit; background:linear-gradient(90deg,#6C5CE7,#38BDF8); transition:width .25s ease; }
+    .review-stage-card { width:100%; border-radius:20px; }
+    .review-rating-grid { width:100%; max-width:none; margin:16px 0 0; }
+    .review-rating-grid button { min-height:54px; font-size:14px; }
+    .quiz-card { width:100%; max-width:none; margin:0; min-height:clamp(430px,52vh,600px); display:flex; flex-direction:column; justify-content:center; }
+    .quiz-options { gap:14px; margin-top:26px; }
+    .quiz-option { min-height:clamp(68px,10vh,100px); padding:16px 20px; font-size:16px; border-radius:15px; }
+    .quiz-next-row { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-top:20px; }
+    .review-mode-switch { flex-shrink:0; }
+    .review-page-top { align-items:flex-end !important; }
+    .review-language-filters { padding-bottom:4px; }
+    .flip-face { padding: clamp(20px, 3vw, 42px); }
+    .flash-term {
+      max-width: 100%;
+      font-size: clamp(30px, 3.5vw, 48px);
+      line-height: 1.2;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      overflow-wrap: anywhere;
+      margin-bottom: 10px;
+    }
+    .flash-translit { color: #A99FFF; font-size: clamp(14px, 1.5vw, 18px); font-weight: 650; margin-bottom: 18px; }
+    .flash-label { color: #A99FFF; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 10px; }
+    .flash-meaning { font-size: clamp(25px, 2.8vw, 38px); line-height: 1.2; font-weight: 800; margin-bottom: 15px; overflow-wrap: anywhere; }
+    .flash-example { font-size: clamp(14px, 1.3vw, 17px); line-height: 1.5; color: var(--text-primary); margin-bottom: 5px; }
+    .flash-example-translation { font-size: clamp(13px, 1.2vw, 15px); line-height: 1.45; color: var(--text-secondary); }
+    .review-rating-grid { width: min(100%, 760px); margin: 22px auto 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .review-rating-grid button { min-height: 46px; font-size: 13px; }
+    .quiz-card { max-width: 760px; margin: 0 auto; text-align: center; padding: clamp(20px, 3vw, 34px); }
+    .quiz-term-row { display: flex; justify-content: center; align-items: center; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
+    .quiz-term { font-size: clamp(25px, 3vw, 38px); line-height: 1.2; font-weight: 800; overflow-wrap: anywhere; }
+    .quiz-translit { color: #A99FFF; font-size: 15px; margin-bottom: 20px; }
+    .quiz-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+    .quiz-option { min-height: 54px; justify-content: flex-start; text-align: left; white-space: normal; line-height: 1.35; }
+    .quiz-option:disabled { cursor: default; opacity: 1; }
+    .quiz-result { margin-top: 16px; font-weight: 700; font-size: 14px; }
+    .quiz-result.correct { color: #34D399; }
+    .quiz-result.incorrect { color: #F87171; }
+    .voice-note { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+    .voice-status-list { display: flex; flex-direction: column; gap: 7px; max-height: 280px; overflow-y: auto; }
+    .voice-status-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 10px; background: var(--pill-bg); border: 1px solid var(--card-border); border-radius: 10px; font-size: 12px; }
+    .voice-status-row > span:first-child { display: flex; align-items: center; gap: 8px; font-weight: 650; }
+    .voice-status { text-align: right; font-size: 11px; color: var(--text-muted); }
+    .voice-status.available { color: var(--badge-green-text); }
+    .voice-status.missing { color: #F59E0B; }
+    #aiGenBtn:disabled { opacity: .65; cursor: wait; }
+
+    @media (max-width: 900px) {
+      .sidebar { width: 76px; min-width: 76px; padding: 14px 8px; }
+      .brand-title, .menu-label, .nav-item span { display: none; }
+      .brand-row { justify-content: center; padding-left: 0; padding-right: 0; }
+      .nav-item { justify-content: center; padding: 12px 8px; }
+      .sidebar-bottom { flex-direction: column; }
+      .content-scroll { padding: 20px 18px 28px; }
+      .top-header { padding: 0 18px; }
+    }
+    @media (max-width: 620px) {
+      .sidebar { width: 64px; min-width: 64px; padding: 10px 6px; }
+      .brand-logo-box { width: 34px; height: 34px; font-size: 16px; }
+      .nav-list { gap: 5px; }
+      .nav-item { min-height: 43px; border-radius: 10px; }
+      .nav-item svg { width: 19px; height: 19px; }
+      .round-toggle-btn { width: 38px; height: 38px; }
+      .top-header { height: 58px; padding: 0 10px; gap: 8px; }
+      .search-pill { min-width: 0; height: 36px; padding: 0 10px; }
+      .search-pill input { font-size: 12px; }
+      .header-actions { gap: 6px; }
+      .header-icon-btn { width: 34px; height: 34px; }
+      .profile-pill-btn { height: 34px; padding: 0 8px 0 4px; gap: 5px; font-size: 11px; }
+      .profile-pill-btn span { max-width: 74px; overflow: hidden; text-overflow: ellipsis; }
+      .avatar-circle { width: 24px; height: 24px; }
+      .content-scroll { padding: 16px 12px 24px; }
+      .page-title { font-size: 21px; }
+      .glass-card { padding: 16px; }
+      .aero-taskbar { padding: 0 8px; }
+      .taskbar-app-tab { padding: 0 8px; }
+      .taskbar-app-tab span { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .taskbar-tray { gap: 7px; font-size: 11px; }
+      .review-rating-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+      .review-rating-grid button { min-height: 44px; }
+      .flip-scene { height: clamp(280px, 43vh, 360px); }
+      .flip-face { padding: 20px 14px; }
+      .quiz-options { grid-template-columns: 1fr; gap: 9px; }
+      .quiz-option { min-height: 48px; }
+      .voice-status-row { align-items: flex-start; flex-direction: column; gap: 4px; }
+      .voice-status { text-align: left; }
+    }
+
+    /* v2 layout: remove taskbar, give the tutor and review modes more room */
+    .ai-workspace { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(290px,.82fr); gap:18px; align-items:start; }
+    .ai-chat-panel { height:clamp(590px,68vh,820px); min-height:590px; }
+    .ai-generator-panel { min-height:0; }
+    .ai-generator-panel > div:first-child { width:100%; }
+    .ai-generator-panel .aero-input, .ai-generator-panel .aero-select { min-height:42px; }
+    .ai-generator-panel #aiGenBtn { width:100%; min-height:44px; }
+    .ai-generator-panel [style*="max-height:245px"] { max-height:clamp(180px,32vh,320px) !important; }
+    .review-workspace { animation: chikEntrance .34s cubic-bezier(.22,1,.36,1) both; }
+    @media (max-width: 1050px) {
+      .ai-workspace { grid-template-columns:minmax(0,1.45fr) minmax(260px,.9fr); }
+      .flip-scene { height:clamp(340px,48vh,500px); }
+    }
+    @media (max-width: 900px) {
+      .ai-workspace { grid-template-columns:1fr; }
+      .ai-chat-panel { height:620px; min-height:560px; }
+      .ai-generator-panel { max-width:none; }
+      .flip-scene { height:clamp(330px,48vh,480px); }
+      .quiz-card { min-height:440px; }
+    }
+    @media (max-width: 620px) {
+      .ai-chat-panel { height:560px; min-height:520px; }
+      .review-counter { align-items:flex-start; flex-direction:column; }
+      .review-progress-track { width:100%; max-width:none; flex:auto; }
+      .flip-scene { height:clamp(300px,48vh,420px); }
+      .review-rating-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .quiz-options { grid-template-columns:1fr; gap:10px; }
+      .quiz-option { min-height:58px; font-size:14px; }
+      .quiz-card { min-height:0; padding:18px; }
+    }
+
+    @media (max-width: 390px) {
+      .sidebar { width: 58px; min-width: 58px; }
+      .content-scroll { padding-left: 9px; padding-right: 9px; }
+      .profile-pill-btn span { display: none; }
+      .taskbar-app-tab span { max-width: 95px; }
+    }
+
+
+    /* WaT Aero v3 — four focused repetition modes */
+    .review-page-top { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:18px; }
+    .review-mode-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:0 0 18px; }
+    .review-mode-tile { min-height:72px; display:flex; align-items:center; gap:12px; text-align:left; padding:12px 15px; color:var(--text-primary); background:var(--card-bg); border:1px solid var(--card-border); border-radius:15px; cursor:pointer; transition:background .18s,border-color .18s,transform .18s,box-shadow .18s; }
+    .review-mode-tile:hover { transform:translateY(-1px); background:var(--card-bg-hover); border-color:rgba(108,92,231,.45); }
+    .review-mode-tile.active { background:linear-gradient(135deg,rgba(108,92,231,.27),rgba(56,189,248,.12)); border-color:rgba(108,92,231,.62); box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 7px 18px rgba(35,25,100,.12); }
+    .review-mode-icon { width:38px; height:38px; flex:0 0 38px; display:grid; place-items:center; border-radius:12px; background:var(--pill-bg); color:#A99FFF; font-size:20px; font-weight:800; }
+    .review-mode-tile.active .review-mode-icon { color:#fff; background:linear-gradient(145deg,#8375F5,#5A49D8); box-shadow:0 5px 13px var(--accent-glow); }
+    .review-mode-copy { display:flex; flex-direction:column; gap:3px; min-width:0; }
+    .review-mode-copy strong { font-size:13px; font-weight:750; }
+    .review-mode-copy small { color:var(--text-muted); font-size:11px; line-height:1.25; }
+    .review-filter-row { display:flex; flex-direction:column; gap:12px; margin-bottom:18px; }
+    .review-scope-switch { display:flex; align-self:flex-start; gap:4px; padding:4px; border:1px solid var(--card-border); border-radius:12px; background:var(--card-bg); }
+    .review-scope-switch button, .review-language-filters button { min-height:35px; display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:7px 12px; border:1px solid transparent; border-radius:9px; background:transparent; color:var(--text-secondary); font-size:12px; font-weight:650; cursor:pointer; }
+    .review-scope-switch button.active { color:#fff; background:linear-gradient(180deg,#8375F5,#5A49D8); box-shadow:0 4px 12px var(--accent-glow); }
+    .review-scope-switch b { padding:1px 6px; border-radius:999px; background:rgba(255,255,255,.18); font-size:11px; }
+    .review-language-filters { display:flex; gap:7px; flex-wrap:wrap; }
+    .review-language-filters button { border-color:var(--card-border); background:var(--pill-bg); }
+    .review-language-filters button.selected { color:var(--text-primary); border-color:rgba(108,92,231,.55); background:rgba(108,92,231,.18); }
+    .review-exercise-area { width:100%; min-width:0; }
+    .review-stage-card, .review-input-card, .review-listen-card { width:100%; min-height:clamp(430px,55vh,700px); padding:clamp(22px,3vw,42px); border:1px solid var(--card-border); border-radius:20px; background:var(--card-bg); box-shadow:0 14px 34px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.12); }
+    .review-instruction { text-align:center; color:var(--text-secondary); font-size:13px; margin-bottom:17px; }
+    .review-word-meta { display:flex; align-items:center; justify-content:center; gap:9px; margin-bottom:18px; font-size:12px; color:var(--text-secondary); font-weight:650; }
+    .review-card-actions { display:flex; align-items:center; justify-content:center; gap:9px; flex-wrap:wrap; margin-top:12px; }
+    .review-example-audio { margin-top:14px; }
+    .review-prompt-label { color:#A99FFF; font-size:11px; font-weight:850; letter-spacing:.12em; text-align:center; margin-bottom:12px; }
+    .quiz-card { max-width:none; min-height:clamp(430px,55vh,700px); }
+    .quiz-option { display:flex; align-items:center; gap:12px; }
+    .quiz-option-index { width:28px; height:28px; flex:0 0 28px; display:grid; place-items:center; border-radius:8px; background:var(--pill-bg); color:#A99FFF; font-weight:800; }
+    .review-small-hint { margin-top:17px; color:var(--text-muted); font-size:12px; text-align:center; line-height:1.5; }
+    .review-input-card, .review-listen-card { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; }
+    .review-direction-switch { display:flex; gap:5px; padding:4px; border-radius:12px; border:1px solid var(--card-border); background:var(--pill-bg); margin:2px auto 8px; }
+    .review-direction-switch button { border:0; border-radius:8px; padding:9px 14px; color:var(--text-secondary); background:transparent; font-size:12px; font-weight:700; cursor:pointer; }
+    .review-direction-switch button.active { color:#fff; background:linear-gradient(180deg,#8375F5,#5A49D8); box-shadow:0 4px 12px var(--accent-glow); }
+    .review-large-prompt { display:flex; align-items:center; justify-content:center; gap:14px; max-width:100%; margin:8px 0 4px; text-align:center; font-size:clamp(29px,4vw,54px); font-weight:850; line-height:1.18; overflow-wrap:anywhere; }
+    .review-large-prompt svg { width:36px; height:auto; }
+    .review-uk-badge { display:inline-grid; place-items:center; width:34px; height:26px; border-radius:6px; background:linear-gradient(#fff 0 50%,#2563eb 50% 100%); color:#1e3a8a; font-size:9px; font-weight:900; }
+    .review-answer-entry { width:min(100%,620px); display:flex; align-items:stretch; gap:10px; margin:12px auto 0; }
+    .review-answer-input { min-height:54px; font-size:16px; }
+    .review-answer-entry .btn-gel-purple { min-width:140px; }
+    .review-answer-feedback { width:min(100%,620px); display:flex; flex-direction:column; align-items:center; gap:10px; padding:16px; margin:12px auto 0; border-radius:14px; border:1px solid var(--card-border); text-align:center; }
+    .review-answer-feedback.correct { border-color:rgba(52,211,153,.45); background:rgba(16,185,129,.11); }
+    .review-answer-feedback.incorrect { border-color:rgba(248,113,113,.45); background:rgba(239,68,68,.10); }
+    .review-answer-feedback strong { font-size:15px; }
+    .review-answer-feedback.correct strong { color:#34D399; }
+    .review-answer-feedback.incorrect strong { color:#F87171; }
+    .review-answer-feedback span { font-size:15px; color:var(--text-primary); }
+    .review-after-example { display:flex; flex-direction:column; gap:5px; margin-top:5px; text-align:center; color:var(--text-secondary); font-size:13px; line-height:1.5; }
+    .review-after-example small { color:var(--text-muted); }
+    .review-listen-orb { width:108px; height:108px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; border-radius:50%; border:1px solid rgba(255,255,255,.28); background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.38),transparent 42%),linear-gradient(145deg,rgba(131,117,245,.88),rgba(56,189,248,.70)); color:#fff; box-shadow:0 12px 30px rgba(108,92,231,.28),inset 0 1px 0 rgba(255,255,255,.35); }
+    .review-listen-orb span { font-size:35px; line-height:1; }
+    .review-listen-orb small { font-size:10px; font-weight:750; }
+    .review-listen-orb.unavailable { filter:saturate(.35); opacity:.7; }
+    .review-listen-title { color:var(--text-primary); font-size:clamp(18px,2vw,24px); font-weight:800; text-align:center; }
+    .review-listen-controls { display:flex; justify-content:center; align-items:center; gap:9px; flex-wrap:wrap; margin:4px 0; }
+    .review-listen-controls button:disabled { opacity:.45; cursor:not-allowed; transform:none; }
+    .review-voice-warning { max-width:620px; padding:12px 15px; border-radius:12px; border:1px solid rgba(245,158,11,.32); background:rgba(245,158,11,.08); color:var(--text-secondary); text-align:center; font-size:12px; line-height:1.5; }
+    .review-empty-card { min-height:340px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:11px; padding:30px; text-align:center; }
+    .review-empty-card p { max-width:620px; color:var(--text-secondary); font-size:13px; line-height:1.6; }
+    .review-empty-icon { width:55px; height:55px; display:grid; place-items:center; border-radius:17px; background:var(--pill-bg); color:#A99FFF; font-size:28px; font-weight:800; }
+    .review-complete-actions { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:9px; margin-top:6px; }
+    @media (max-width: 900px) {
+      .review-mode-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .review-stage-card, .review-input-card, .review-listen-card { min-height:470px; }
+    }
+    @media (max-width: 620px) {
+      .review-page-top { align-items:flex-start; }
+      .review-mode-grid { gap:8px; }
+      .review-mode-tile { min-height:63px; padding:9px; gap:8px; }
+      .review-mode-icon { width:32px; height:32px; flex-basis:32px; font-size:17px; }
+      .review-mode-copy strong { font-size:11.5px; }
+      .review-mode-copy small { font-size:9.5px; }
+      .review-scope-switch { width:100%; }
+      .review-scope-switch button { flex:1; padding:7px 8px; font-size:11px; }
+      .review-language-filters button { min-height:32px; padding:6px 9px; font-size:11px; }
+      .review-stage-card, .review-input-card, .review-listen-card { min-height:390px; padding:19px 13px; }
+      .review-rating-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .review-answer-entry { flex-direction:column; }
+      .review-answer-entry .btn-gel-purple { min-height:48px; }
+      .review-large-prompt { font-size:clamp(25px,8vw,38px); }
+      .review-direction-switch { width:100%; }
+      .review-direction-switch button { flex:1; padding:8px 6px; font-size:10px; }
+      .quiz-card { padding:20px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Soft Aurora Wallpaper Layer -->
+  <div class="aurora-layer">
+    <div class="aurora-wave w1"></div>
+    <div class="aurora-wave w2"></div>
+  </div>
+
+  <!-- Resizable & Draggable Windows 7 Aero Glass Window -->
+  <div class="aero-window" id="aeroWindow">
+    <!-- App Split Layout -->
+    <div class="app-shell">
+      <!-- Left Sidebar -->
+      <aside class="sidebar">
+        <div class="brand-row">
+          <div class="brand-logo-box default-logo" id="sidebarBrandLogo">W</div>
+          <div class="brand-title">WaT</div>
+        </div>
+
+        <div class="menu-label">ГОЛОВНЕ МЕНЮ</div>
+
+        <nav class="nav-list" id="sidebarNav">
+          <div class="nav-item active" data-tab="home" onclick="switchTab('home')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+            <span>Головна</span>
+          </div>
+          <div class="nav-item" data-tab="dictionaries" onclick="switchTab('dictionaries')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span>Мої словники</span>
+          </div>
+          <div class="nav-item" data-tab="review" onclick="switchTab('review')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            <span>Повторення</span>
+          </div>
+          <div class="nav-item" data-tab="progress" onclick="switchTab('progress')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span>Мій прогрес</span>
+          </div>
+          <div class="nav-item" data-tab="achievements" onclick="switchTab('achievements')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+            <span>Досягнення</span>
+          </div>
+          <div class="nav-item" data-tab="ai" onclick="switchTab('ai')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+            <span>AI</span>
+          </div>
+          <div class="nav-item" data-tab="settings" onclick="switchTab('settings')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Налаштування</span>
+          </div>
+        </nav>
+
+        <!-- Bottom Bar: Two Equal Round Icon-Only Buttons -->
+        <div class="sidebar-bottom">
+          <button class="round-toggle-btn" id="themeToggleBtn" title="Перемкнути тему (Світла / Темна Aero)" onclick="toggleTheme()">
+            <svg id="themeIconSvg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Right Main Content Area -->
+      <div class="main-column">
+        <!-- Top Search & Account Bar -->
+        <header class="top-header">
+          <div class="search-pill">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted);flex-shrink:0;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="globalSearchInput" placeholder="Пошук мови або слова..." oninput="handleGlobalSearch(this.value)" />
+          </div>
+
+          <div class="header-actions">
+            <button class="header-icon-btn" title="Сповіщення" onclick="toggleNotifPopover(event)">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span class="notif-dot" id="notifDot"></span>
+            </button>
+
+            <!-- Compact Notification Popover -->
+            <div class="notif-popover" id="notifPopover" onclick="event.stopPropagation()">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                <span style="font-size:13px;font-weight:700;">Сповіщення</span>
+                <button style="background:none;border:none;color:var(--accent);font-size:11.5px;font-weight:600;cursor:pointer;" onclick="markNotificationsRead()">Прочитано</button>
+              </div>
+              <div id="notifList" style="display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:var(--text-secondary);"></div>
+            </div>
+
+            <button class="profile-pill-btn" onclick="openModal('authModal')">
+              <div class="avatar-circle" id="headerAvatar">Г</div>
+              <span id="headerUserName">Гість</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Dynamic Tab Content -->
+        <main class="content-scroll" id="mainViewport"></main>
+      </div>
+    </div>
+
+  </div>
+<!-- Modal: Create New Dictionary -->
+  <div class="modal-backdrop" id="createDictModal" onclick="closeModalOnBackdrop(event, 'createDictModal')">
+    <div class="modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <h3 class="section-title" style="font-size:18px;">Створити новий словник</h3>
+        <button class="btn-glass-secondary" style="padding:5px 10px;" onclick="closeModal('createDictModal')">✕</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div>
+          <label class="field-label" for="newDictName">Назва словника *</label>
+          <input type="text" id="newDictName" class="aero-input" placeholder="Наприклад: Японська для подорожей" />
+        </div>
+        <div class="grid-2">
+          <div>
+            <label class="field-label" for="newDictLang">Мова, яку вивчаєш</label>
+            <select id="newDictLang" class="aero-select"></select>
+          </div>
+          <div>
+            <label class="field-label" for="newDictTransLang">Мова перекладу</label>
+            <select id="newDictTransLang" class="aero-select">
+              <option value="uk" selected>Українська</option>
+              <option value="en">Англійська</option>
+              <option value="pl">Польська</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="field-label" for="newDictLevel">Рівень складності</label>
+          <select id="newDictLevel" class="aero-select">
+            <option value="A1">A1 — Початковий</option>
+            <option value="A2">A2 — Елементарний</option>
+            <option value="B1" selected>B1 — Середній</option>
+            <option value="B2">B2 — Вище середнього</option>
+            <option value="C1">C1 — Просунутий</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="newDictDesc">Опис / тема словника</label>
+          <textarea id="newDictDesc" class="aero-textarea" rows="2" placeholder="Короткий опис теми, граматики або мети словника..."></textarea>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:6px;">
+          <button class="btn-glass-secondary" onclick="closeModal('createDictModal')">Скасувати</button>
+          <button class="btn-gel-purple" onclick="createDictionary()">Створити</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Word -->
+  <div class="modal-backdrop" id="wordModal" onclick="closeModalOnBackdrop(event, 'wordModal')">
+    <div class="modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <h3 class="section-title" style="font-size:18px;" id="wordModalTitle">Додати нове слово</h3>
+        <button class="btn-glass-secondary" style="padding:5px 10px;" onclick="closeModal('wordModal')">✕</button>
+      </div>
+      <input type="hidden" id="editWordId" />
+      <div style="display:flex;flex-direction:column;gap:13px;">
+        <div>
+          <label class="field-label">Слово або фраза *</label>
+          <input type="text" id="wordTermInput" class="aero-input" placeholder="Наприклад: ありがとうございます" />
+        </div>
+        <div>
+          <label class="field-label">Транскрипція (читання)</label>
+          <input type="text" id="wordTranslitInput" class="aero-input" placeholder="Наприклад: Arigatō gozaimasu" />
+        </div>
+        <div>
+          <label class="field-label">Переклад українською *</label>
+          <input type="text" id="wordMeaningInput" class="aero-input" placeholder="Наприклад: Дуже дякую" />
+        </div>
+        <div>
+          <label class="field-label">Приклад речення (іноземною)</label>
+          <input type="text" id="wordExampleInput" class="aero-input" placeholder="Наприклад: 手伝ってくれてありがとうございます。" />
+        </div>
+        <div>
+          <label class="field-label">Переклад прикладу</label>
+          <input type="text" id="wordExampleTransInput" class="aero-input" placeholder="Наприклад: Дуже дякую за допомогу." />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:6px;">
+          <button class="btn-glass-secondary" onclick="closeModal('wordModal')">Скасувати</button>
+          <button class="btn-gel-purple" onclick="saveWordForm()">Зберегти слово</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Bulk Import Words -->
+  <div class="modal-backdrop" id="importModal" onclick="closeModalOnBackdrop(event, 'importModal')">
+    <div class="modal-box" style="max-width:560px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <h3 class="section-title" style="font-size:18px;">Масовий імпорт слів</h3>
+        <button class="btn-glass-secondary" style="padding:5px 10px;" onclick="closeModal('importModal')">✕</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:12px;line-height:1.45;">
+        Вставте список слів (по одному в рядку). Підтримуються розділювачі <strong>—</strong>, <strong>-</strong>, <strong>|</strong> або табуляція:<br/>
+        <code>Слово | Транскрипція | Переклад | Приклад</code> або просто <code>Слово - Переклад</code>.
+      </p>
+      <textarea id="bulkImportText" class="aero-textarea" rows="8" placeholder="こんにちは | Konnichiwa | Добрий день | こんにちは、元気ですか？&#10;水 | Mizu | Вода | 水をください。"></textarea>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;">
+        <button class="btn-glass-secondary" onclick="closeModal('importModal')">Скасувати</button>
+        <button class="btn-gel-purple" onclick="processBulkImport()">Імпортувати слова</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Supabase Auth & Account -->
+  <div class="modal-backdrop" id="authModal" onclick="closeModalOnBackdrop(event, 'authModal')">
+    <div class="modal-box" style="max-width:440px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <h3 class="section-title" style="font-size:18px;">Обліковий запис WaT & Supabase</h3>
+        <button class="btn-glass-secondary" style="padding:5px 10px;" onclick="closeModal('authModal')">✕</button>
+      </div>
+      <div id="authModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-box" id="toastBox"></div>
+
+  <script>
+    /* =========================================================================
+       CONFIGURABLE TTS PROVIDER & SUPABASE CREDENTIALS
+       ========================================================================= */
+    const TTS_CONFIG = {
+      provider: 'webspeech', // 'webspeech' | 'custom'
+      rate: 0.94,
+      pitch: 1.0
+    };
+
+    const SUPABASE_URL = 'https://slranxzyjmihrbnijbad.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_6Mw3rM-pdhaS-B8LJsUhUQ_kxN6VMv3';
+    let supabaseClient = null;
+    try {
+      if (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY) {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+    } catch (e) {
+      console.warn('Supabase init warning:', e);
+    }
+
+    /* =========================================================================
+       10 SUPPORTED LANGUAGES WITH CRISP INLINE SVG FLAGS
+       ========================================================================= */
+    const LANGUAGES = {
+      ja: { code: 'ja', name: 'Японська', native: '日本語', tts: 'ja-JP' },
+      sr: { code: 'sr', name: 'Сербська', native: 'Српски', tts: 'sr-RS' },
+      be: { code: 'be', name: 'Білоруська', native: 'Беларуская', tts: 'be-BY' },
+      en: { code: 'en', name: 'Англійська', native: 'English', tts: 'en-US' },
+      de: { code: 'de', name: 'Німецька', native: 'Deutsch', tts: 'de-DE' },
+      es: { code: 'es', name: 'Іспанська', native: 'Español', tts: 'es-ES' },
+      fr: { code: 'fr', name: 'Французька', native: 'Français', tts: 'fr-FR' },
+      pl: { code: 'pl', name: 'Польська', native: 'Polski', tts: 'pl-PL' },
+      it: { code: 'it', name: 'Італійська', native: 'Italiano', tts: 'it-IT' },
+      tr: { code: 'tr', name: 'Турецька', native: 'Türkçe', tts: 'tr-TR' }
+    };
+
+    function getFlagSVG(code, size = 26) {
+      const h = Math.round(size * 0.72);
+      const wrapStart = `<svg width="${size}" height="${h}" viewBox="0 0 36 26" style="border-radius:5px;box-shadow:0 1px 4px rgba(0,0,0,0.28);flex-shrink:0;display:inline-block;vertical-align:middle;">`;
+      const wrapEnd = `</svg>`;
+      switch (code) {
+        case 'ja':
+          return `${wrapStart}<rect width="36" height="26" fill="#FFFFFF"/><circle cx="18" cy="13" r="7.2" fill="#BC002D"/>${wrapEnd}`;
+        case 'sr':
+          return `${wrapStart}
+            <rect width="36" height="8.67" y="0" fill="#C6363C"/>
+            <rect width="36" height="8.67" y="8.67" fill="#0C4076"/>
+            <rect width="36" height="8.66" y="17.34" fill="#FFFFFF"/>
+            <g transform="translate(8.5, 4.5)">
+              <path d="M1.5 3.5 L6.5 3.5 L6.5 10.5 Q4 14 1.5 10.5 Z" fill="#C6363C" stroke="#FFFFFF" stroke-width="0.9"/>
+              <path d="M4 3.5 V12.2 M1.5 7.5 H6.5" stroke="#FFFFFF" stroke-width="0.9"/>
+              <path d="M1.8 3.2 L2.7 1.4 L4 2.4 L5.3 1.4 L6.2 3.2 Z" fill="#FACC15"/>
+            </g>
+          ${wrapEnd}`;
+        case 'be':
+          return `${wrapStart}
+            <rect width="36" height="8.67" y="0" fill="#FFFFFF"/>
+            <rect width="36" height="8.67" y="8.67" fill="#D22730"/>
+            <rect width="36" height="8.66" y="17.34" fill="#FFFFFF"/>
+          ${wrapEnd}`;
+        case 'en':
+          return `${wrapStart}
+            <rect width="36" height="26" fill="#012169"/>
+            <path d="M0 0 L36 26 M36 0 L0 26" stroke="#FFFFFF" stroke-width="4.5"/>
+            <path d="M0 0 L36 26 M36 0 L0 26" stroke="#C8102E" stroke-width="2.2"/>
+            <path d="M18 0 V26 M0 13 H36" stroke="#FFFFFF" stroke-width="7"/>
+            <path d="M18 0 V26 M0 13 H36" stroke="#C8102E" stroke-width="4.2"/>
+          ${wrapEnd}`;
+        case 'de':
+          return `${wrapStart}
+            <rect width="36" height="8.67" y="0" fill="#111827"/>
+            <rect width="36" height="8.67" y="8.67" fill="#DD0000"/>
+            <rect width="36" height="8.66" y="17.34" fill="#FFCE00"/>
+          ${wrapEnd}`;
+        case 'es':
+          return `${wrapStart}
+            <rect width="36" height="6.5" y="0" fill="#AA151B"/>
+            <rect width="36" height="13" y="6.5" fill="#F1BF00"/>
+            <rect width="36" height="6.5" y="19.5" fill="#AA151B"/>
+            <rect x="8.5" y="9.5" width="4.5" height="6.5" rx="1.5" fill="#AA151B" stroke="#854D0E" stroke-width="0.6"/>
+          ${wrapEnd}`;
+        case 'fr':
+          return `${wrapStart}
+            <rect width="12" height="26" x="0" fill="#002395"/>
+            <rect width="12" height="26" x="12" fill="#FFFFFF"/>
+            <rect width="12" height="26" x="24" fill="#ED2939"/>
+          ${wrapEnd}`;
+        case 'pl':
+          return `${wrapStart}
+            <rect width="36" height="13" y="0" fill="#FFFFFF"/>
+            <rect width="36" height="13" y="13" fill="#DC143C"/>
+          ${wrapEnd}`;
+        case 'it':
+          return `${wrapStart}
+            <rect width="12" height="26" x="0" fill="#009246"/>
+            <rect width="12" height="26" x="12" fill="#FFFFFF"/>
+            <rect width="12" height="26" x="24" fill="#CE2B37"/>
+          ${wrapEnd}`;
+        case 'tr':
+          return `${wrapStart}
+            <rect width="36" height="26" fill="#E30A17"/>
+            <circle cx="14.5" cy="13" r="6.2" fill="#FFFFFF"/>
+            <circle cx="16.2" cy="13" r="4.9" fill="#E30A17"/>
+            <polygon points="22,13 25.5,14.1 23.4,11.1 23.4,14.9 25.5,11.9" fill="#FFFFFF"/>
+          ${wrapEnd}`;
+        default:
+          return `${wrapStart}<rect width="36" height="26" fill="#6C5CE7"/>${wrapEnd}`;
+      }
+    }
+
+    /* =========================================================================
+       DEFAULT DEMO STATE & STORAGE MANAGEMENT
+       ========================================================================= */
+    const STORAGE_KEY = 'wat_aero_state_v1';
+
+    function getDefaultState() {
+      return {
+        theme: 'dark',
+        dailyGoal: 15,
+        showPhonetics: true,
+        streakDays: 0,
+        weekDaysActive: [false, false, false, false, false, false, false],
+        weeklyCounts: [0, 0, 0, 0, 0, 0, 0],
+        weekKey: '',
+        lastActivityDate: '',
+        totalReviews: 0,
+        geminiApiKey: '',
+        geminiModel: 'gemini-3.8-flash',
+        aiReminderEnabled: false,
+        aiReminderInterval: 30,
+        user: null,
+        syncStatus: 'Локально',
+        notifications: [
+          { id: 1, text: 'Ласкаво просимо до WaT! Створи власний словник або почни повторення.', read: false, time: 'Щойно' },
+          { id: 2, text: 'AI-помічник готовий допомогти з прикладами та новими словами.', read: false, time: 'Сьогодні' }
+        ],
+        chatHistory: [
+          {
+            role: 'ai',
+            text: 'Привіт! Я твій персональний AI-репетитор WaT. Можу пояснити граматику, скласти діалог зі словами з твоїх словників або перевірити твій переклад. Що будемо вивчати?'
+          }
+        ],
+        aiGeneratedWords: [],
+        aiWordsGeneratedCount: 0,
+        dictionaries: [
+          {
+            id: 'dict-ja-1',
+            name: 'Японська: Основи та спілкування',
+            lang: 'ja',
+            transLang: 'uk',
+            level: 'A1',
+            description: 'Базова лексика, ввічливі фрази та повсякденні слова для старту.',
+            words: [
+              { id: 'w1', term: 'こんにちは', translit: 'Konnichiwa', meaning: 'Добрий день / Привіт', example: 'こんにちは、お元気ですか？', exampleTrans: 'Добрий день, як ваші справи?', mastered: true, reviews: 3 },
+              { id: 'w2', term: 'ありがとうございます', translit: 'Arigatō gozaimasu', meaning: 'Дуже дякую', example: 'いつもありがとうございます。', exampleTrans: 'Завжди вам дуже вдячний.', mastered: true, reviews: 4 },
+              { id: 'w3', term: '水', translit: 'Mizu', meaning: 'Вода', example: '冷たい水をください。', exampleTrans: 'Дайте, будь ласка, холодної води.', mastered: false, reviews: 1 },
+              { id: 'w4', term: '友達', translit: 'Tomodachi', meaning: 'Друг', example: '彼は私の大切な友達です。', exampleTrans: 'Він мій близький друг.', mastered: false, reviews: 0 }
+            ]
+          },
+          {
+            id: 'dict-sr-1',
+            name: 'Сербська для життя та подорожей',
+            lang: 'sr',
+            transLang: 'uk',
+            level: 'A2',
+            description: 'Корисні вирази для Белграда, кафе та знайомств.',
+            words: [
+              { id: 'w5', term: 'Здраво', translit: 'Zdravo', meaning: 'Привіт', example: 'Здраво, како си данас?', exampleTrans: 'Привіт, як ти сьогодні?', mastered: true, reviews: 3 },
+              { id: 'w6', term: 'Хвала пуно', translit: 'Hvala puno', meaning: 'Дуже дякую', example: 'Хвала пуно на помоћи!', exampleTrans: 'Дуже дякую за допомогу!', mastered: false, reviews: 1 },
+              { id: 'w7', term: 'Кафа', translit: 'Kafa', meaning: 'Кава', example: 'Желим једну домаћу кафу.', exampleTrans: 'Я хочу одну домашню каву.', mastered: false, reviews: 0 }
+            ]
+          },
+          {
+            id: 'dict-be-1',
+            name: 'Беларуская мова: Мілагучныя словы',
+            lang: 'be',
+            transLang: 'uk',
+            level: 'B1',
+            description: 'Красиві та влучні білоруські слова та вислови.',
+            words: [
+              { id: 'w8', term: 'Дзякуй', translit: 'Dziakuj', meaning: 'Дякую', example: 'Вялікі дзякуй за запрашэнне!', exampleTrans: 'Велике дякую за запрошення!', mastered: true, reviews: 3 },
+              { id: 'w9', term: 'Каханне', translit: 'Kachannie', meaning: 'Кохання', example: 'Каханне акрыляе чалавека.', exampleTrans: 'Кохання окрилює людину.', mastered: false, reviews: 1 },
+              { id: 'w10', term: 'Марыць', translit: 'Maryć', meaning: 'Мріяти', example: 'Трэба заўсёды марыць пра лепшае.', exampleTrans: 'Треба завжди мріяти про краще.', mastered: false, reviews: 0 }
+            ]
+          }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let currentTab = 'home';
+    let selectedDictId = null;
+    let globalSearchQuery = '';
+    let reviewState = {
+      langFilter: 'all',
+      mode: 'card', // 'card' | 'quiz' | 'type' | 'listen'
+      index: 0,
+      flipped: false,
+      quizAnswered: null,
+      quizWordId: null,
+      quizOptions: null,
+      showAll: false,
+      sessionKey: null,
+      sessionIds: null,
+      typeDirection: 'to-meaning',
+      typeAnswered: null,
+      listenAnswered: null
+    };
+    let aiReminderTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        delete parsed.prideLogo; // legacy setting removed from the interface
+        const loaded = { ...getDefaultState(), ...parsed };
+        // Remove any legacy Gemini key previously stored in this browser.
+        if (loaded.geminiApiKey) {
+          loaded.geminiApiKey = '';
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(loaded)); } catch (e) {}
+        }
+        // Migrate unsupported/retired model names to the current recommended default.
+        if (!loaded.geminiModel || loaded.geminiModel === 'gemini-2.5-pro') loaded.geminiModel = 'gemini-3.8-flash';
+        return loaded;
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      saveStateLocally();
+      scheduleCloudSync();
+    }
+
+    /* =========================================================================
+       SUPABASE USER STATE SYNC — one isolated JSONB row per signed-in user
+       ========================================================================= */
+    let cloudSyncReady = false;
+    let cloudSyncTimer = null;
+    let cloudSyncInProgress = false;
+    let cloudSyncNeedsAnotherPass = false;
+
+    function setSyncStatus(value) {
+      state.syncStatus = value;
+      saveStateLocally();
+      const badge = document.getElementById('syncStatusBadge');
+      if (badge) badge.textContent = value;
+    }
+
+    function buildCloudPayload() {
+      const payload = { ...state };
+      // Keep private/device-specific information out of cloud storage.
+      // Only dictionaries, learning progress and non-secret app preferences sync.
+      ['geminiApiKey', 'user', 'syncStatus', 'chatHistory', 'notifications',
+       'aiReminderEnabled', 'aiReminderInterval'].forEach(key => delete payload[key]);
+      return payload;
+    }
+
+    function saveStateLocally() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Local save error:', e);
+      }
+    }
+
+    function scheduleCloudSync() {
+      if (!cloudSyncReady || !state.user?.id || !supabaseClient) return;
+      if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(() => { void syncStateToSupabase(); }, 900);
+    }
+
+    async function syncStateToSupabase() {
+      if (!cloudSyncReady || !state.user?.id || !supabaseClient) return false;
+      if (cloudSyncInProgress) {
+        cloudSyncNeedsAnotherPass = true;
+        return false;
+      }
+      cloudSyncInProgress = true;
+      let syncSucceeded = false;
+      try {
+        setSyncStatus('Синхронізація…');
+        const { error } = await supabaseClient
+          .from('wat_user_data')
+          .upsert({
+            user_id: state.user.id,
+            payload: buildCloudPayload(),
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'user_id' });
+        if (error) throw error;
+        setSyncStatus('Синхронізовано');
+        syncSucceeded = true;
+      } catch (error) {
+        console.warn('Supabase sync failed:', error);
+        setSyncStatus('Помилка синхронізації');
+        showToast('Не вдалося зберегти дані у хмарі. Перевір таблицю wat_user_data в Supabase.');
+      } finally {
+        cloudSyncInProgress = false;
+        if (cloudSyncNeedsAnotherPass) {
+          cloudSyncNeedsAnotherPass = false;
+          scheduleCloudSync();
+        }
+      }
+      return syncSucceeded;
+    }
+
+    async function loadCloudStateForUser(user) {
+      if (!supabaseClient || !user?.id) return false;
+      cloudSyncReady = false;
+      if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+      const localState = { ...state };
+      const localOnly = {
+        geminiApiKey: localState.geminiApiKey || '',
+        chatHistory: localState.chatHistory || getDefaultState().chatHistory,
+        notifications: localState.notifications || getDefaultState().notifications,
+        aiReminderEnabled: Boolean(localState.aiReminderEnabled),
+        aiReminderInterval: localState.aiReminderInterval || 30
+      };
+      // Keep a recoverable local snapshot before accepting the cloud copy.
+      if (Array.isArray(localState.dictionaries) && localState.dictionaries.length) {
+        try { localStorage.setItem(`${STORAGE_KEY}_precloud`, JSON.stringify(localState)); } catch (e) {}
+      }
+      state.user = { id: user.id, email: user.email };
+      state.syncStatus = 'Завантаження хмари…';
+      updateUserHeaderUI();
+      try {
+        const { data, error } = await supabaseClient
+          .from('wat_user_data')
+          .select('payload')
+          .eq('user_id', user.id)
+          .maybeSingle();
+        if (error) throw error;
+        if (data?.payload && typeof data.payload === 'object') {
+          state = {
+            ...getDefaultState(),
+            ...data.payload,
+            ...localOnly,
+            user: { id: user.id, email: user.email },
+            syncStatus: 'Синхронізовано'
+          };
+          saveStateLocally();
+        } else {
+          state.user = { id: user.id, email: user.email };
+          state.syncStatus = 'Збереження першої копії…';
+        }
+        cloudSyncReady = true;
+        if (!data?.payload) {
+          const firstSaveSucceeded = await syncStateToSupabase();
+          if (!firstSaveSucceeded) {
+            cloudSyncReady = false;
+            updateUserHeaderUI();
+            renderCurrentTab(false);
+            return false;
+          }
+        } else {
+          setSyncStatus('Синхронізовано');
+        }
+        updateUserHeaderUI();
+        renderCurrentTab(false);
+        return true;
+      } catch (error) {
+        console.warn('Supabase cloud load failed:', error);
+        cloudSyncReady = false;
+        state.user = { id: user.id, email: user.email };
+        state.syncStatus = 'Хмару не налаштовано';
+        saveStateLocally();
+        updateUserHeaderUI();
+        showToast('Акаунт працює, але хмара ще не налаштована. Виконай SQL-файл wat_state_sync.sql у Supabase.');
+        if (currentTab === 'settings') renderCurrentTab(false);
+        return false;
+      }
+    }
+
+    async function initializeSupabaseSession() {
+      if (!supabaseClient) return;
+      try {
+        const { data, error } = await supabaseClient.auth.getSession();
+        if (error) throw error;
+        if (data?.session?.user) {
+          await loadCloudStateForUser(data.session.user);
+        } else {
+          state.user = null;
+          state.syncStatus = 'Локально';
+          cloudSyncReady = false;
+          updateUserHeaderUI();
+        }
+        supabaseClient.auth.onAuthStateChange((event, session) => {
+          // Run outside the auth callback to avoid blocking Supabase's internal lock.
+          setTimeout(() => {
+            if (event === 'SIGNED_OUT') {
+              cloudSyncReady = false;
+              state.user = null;
+              state.syncStatus = 'Локально';
+              saveStateLocally();
+              updateUserHeaderUI();
+              if (currentTab === 'settings') renderCurrentTab(false);
+            } else if (event === 'SIGNED_IN' && session?.user &&
+                       (!cloudSyncReady || state.user?.id !== session.user.id)) {
+              void loadCloudStateForUser(session.user);
+            }
+          }, 0);
+        });
+      } catch (error) {
+        console.warn('Supabase session initialization failed:', error);
+        cloudSyncReady = false;
+        state.user = null;
+        state.syncStatus = 'Локально';
+        updateUserHeaderUI();
+      }
+    }
+
+    /* =========================================================================
+       FULLSCREEN APP LAYOUT — responsive sizing, no floating desktop window
+       ========================================================================= */
+    function updateResponsiveScale() {
+      const widthScale = window.innerWidth / 1440;
+      const heightScale = window.innerHeight / 900;
+      const scale = Math.max(0.92, Math.min(1.16, Math.min(widthScale, heightScale)));
+      document.documentElement.style.setProperty('--ui-scale', scale.toFixed(3));
+    }
+    window.addEventListener('resize', updateResponsiveScale);
+
+    /* =========================================================================
+       THEME & NOTIFICATIONS
+       ========================================================================= */
+    function applyThemeAndLogo() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      const themeSvg = document.getElementById('themeIconSvg');
+      if (!themeSvg) return;
+      if (state.theme === 'dark') {
+        themeSvg.innerHTML = `<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>`;
+      } else {
+        themeSvg.innerHTML = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>`;
+      }
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyThemeAndLogo();
+      if (currentTab === 'settings') renderCurrentTab(false);
+    }
+
+    function updateTrayClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mo = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = now.getFullYear();
+      const timeNode = document.getElementById('trayTime');
+      const dateNode = document.getElementById('trayDate');
+      if (timeNode) timeNode.textContent = `${hh}:${mm}`;
+      if (dateNode) dateNode.textContent = `${dd}.${mo}.${yyyy}`;
+    }
+
+    function toggleNotifPopover(e) {
+      e.stopPropagation();
+      const pop = document.getElementById('notifPopover');
+      pop.classList.toggle('open');
+      renderNotifications();
+    }
+
+    function renderNotifications() {
+      const list = document.getElementById('notifList');
+      const unread = state.notifications.some(n => !n.read);
+      document.getElementById('notifDot').style.display = unread ? 'block' : 'none';
+      if (!state.notifications.length) {
+        list.innerHTML = `<div style="text-align:center;padding:12px;color:var(--text-muted);">Немає нових сповіщень</div>`;
+        return;
+      }
+      list.innerHTML = state.notifications.map(n => `
+        <div style="padding:8px 10px;border-radius:10px;background:var(--pill-bg);border-left:3px solid ${n.read ? 'transparent' : 'var(--accent)'};">
+          <div style="color:var(--text-primary);font-weight:500;">${escapeHtml(n.text)}</div>
+          <div style="font-size:10.5px;color:var(--text-muted);margin-top:3px;">${escapeHtml(n.time)}</div>
+        </div>
+      `).join('');
+    }
+
+    function markNotificationsRead() {
+      state.notifications.forEach(n => n.read = true);
+      saveState();
+      renderNotifications();
+    }
+
+    window.addEventListener('click', () => {
+      document.getElementById('notifPopover').classList.remove('open');
+    });
+
+    /* =========================================================================
+       PRONUNCIATION (TTS) — choose a voice that matches the word's language
+       ========================================================================= */
+    let availableSpeechVoices = [];
+
+    function refreshSpeechVoices() {
+      if (!('speechSynthesis' in window)) {
+        availableSpeechVoices = [];
+        return availableSpeechVoices;
+      }
+      availableSpeechVoices = window.speechSynthesis.getVoices() || [];
+      return availableSpeechVoices;
+    }
+
+    function getVoiceForLanguage(langCode) {
+      const langObj = LANGUAGES[langCode];
+      if (!langObj) return null;
+      const wanted = langObj.tts.toLowerCase();
+      const base = wanted.split('-')[0];
+      const matches = refreshSpeechVoices().filter(voice => {
+        const candidate = String(voice.lang || '').toLowerCase();
+        return candidate === wanted || candidate.startsWith(base + '-');
+      });
+      matches.sort((a, b) => {
+        const aExact = String(a.lang || '').toLowerCase() === wanted ? 1 : 0;
+        const bExact = String(b.lang || '').toLowerCase() === wanted ? 1 : 0;
+        if (aExact !== bExact) return bExact - aExact;
+        if (a.localService !== b.localService) return a.localService ? -1 : 1;
+        return Number(Boolean(b.default)) - Number(Boolean(a.default));
+      });
+      return matches[0] || null;
+    }
+
+    function getSpeechVoiceStatusHTML() {
+      if (!('speechSynthesis' in window)) {
+        return '<p class="voice-note">Цей браузер не підтримує синтез мовлення.</p>';
+      }
+      const voices = refreshSpeechVoices();
+      if (!voices.length) {
+        return '<p class="voice-note">Браузер ще не повернув список голосів. Перезавантаж сторінку після запуску мовних голосів у системі.</p>';
+      }
+      return `<div class="voice-status-list">${Object.values(LANGUAGES).map(lang => {
+        const voice = getVoiceForLanguage(lang.code);
+        return `<div class="voice-status-row"><span>${getFlagSVG(lang.code, 18)} ${escapeHtml(lang.name)}</span><span class="voice-status ${voice ? 'available' : 'missing'}">${voice ? escapeHtml(voice.name) : 'Голос не знайдено'}</span></div>`;
+      }).join('')}</div><button class="btn-glass-secondary" style="align-self:flex-start;margin-top:8px;" onclick="refreshSpeechVoices();renderCurrentTab(false);showToast('Список системних голосів оновлено');">Оновити список голосів</button>`;
+    }
+
+    function speakWord(text, langCode) {
+      if (!text) return;
+      if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+        showToast('Синтез мовлення недоступний у цьому браузері');
+        return;
+      }
+      const langObj = LANGUAGES[langCode];
+      if (!langObj) {
+        showToast('Для цієї мови ще не налаштовано озвучення');
+        return;
+      }
+      const voices = refreshSpeechVoices();
+      if (!voices.length) {
+        showToast('Список голосів ще завантажується. Спробуй ще раз за мить');
+        return;
+      }
+      const voice = getVoiceForLanguage(langCode);
+      if (!voice) {
+        showToast(`Не знайдено голос для мови «${langObj.name}». Потрібно встановити відповідний голос у системі`);
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.voice = voice;
+        utter.lang = voice.lang;
+        utter.rate = TTS_CONFIG.rate;
+        utter.pitch = TTS_CONFIG.pitch;
+        utter.onerror = event => {
+          console.warn('Speech synthesis error:', event.error);
+          showToast('Не вдалося відтворити вимову. Перевір доступність голосу');
+        };
+        window.speechSynthesis.speak(utter);
+        showToast(`Озвучення ${langObj.name}: ${voice.name}`);
+      } catch (e) {
+        console.warn('Speech synthesis failed:', e);
+        showToast('Помилка відтворення звуку');
+      }
+    }
+
+    /* =========================================================================
+       DATA HELPERS & STATS
+       ========================================================================= */
+    function getAllWords() {
+      const list = [];
+      state.dictionaries.forEach(d => {
+        (d.words || []).forEach(w => {
+          list.push({ ...w, dictId: d.id, dictName: d.name, lang: d.lang });
+        });
+      });
+      return list;
+    }
+
+    function getTodayIndex() {
+      const day = new Date().getDay(); // 0=Sun..6=Sat
+      return day === 0 ? 6 : day - 1; // 0=Mon..6=Sun
+    }
+
+    function getLocalDateKey(date = new Date()) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getCurrentWeekKey(date = new Date()) {
+      const monday = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      const day = monday.getDay();
+      monday.setDate(monday.getDate() - (day === 0 ? 6 : day - 1));
+      return getLocalDateKey(monday);
+    }
+
+    function ensureCurrentWeekState() {
+      const currentWeek = getCurrentWeekKey();
+      let changed = false;
+      if (!state.weekKey) {
+        // Preserve old demo statistics once; future week changes reset the seven-day chart.
+        state.weekKey = currentWeek;
+        changed = true;
+      } else if (state.weekKey !== currentWeek) {
+        state.weekKey = currentWeek;
+        state.weeklyCounts = [0, 0, 0, 0, 0, 0, 0];
+        state.weekDaysActive = [false, false, false, false, false, false, false];
+        changed = true;
+      }
+      if (state.lastActivityDate) {
+        const today = getLocalDateKey();
+        const gap = Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${state.lastActivityDate}T00:00:00Z`)) / 86400000);
+        if (gap > 1 && state.streakDays !== 0) {
+          state.streakDays = 0;
+          changed = true;
+        }
+      }
+      if (changed) saveState();
+    }
+
+    function recordReviewActivity(count = 1) {
+      ensureCurrentWeekState();
+      const today = getLocalDateKey();
+      const idx = getTodayIndex();
+      const previous = state.lastActivityDate || '';
+      if (previous !== today) {
+        if (previous) {
+          const previousUtc = Date.parse(`${previous}T00:00:00Z`);
+          const todayUtc = Date.parse(`${today}T00:00:00Z`);
+          const daysBetween = Math.round((todayUtc - previousUtc) / 86400000);
+          state.streakDays = daysBetween === 1 ? (state.streakDays || 0) + 1 : 1;
+        } else {
+          state.streakDays = 1;
+        }
+        state.lastActivityDate = today;
+      }
+      state.weeklyCounts[idx] = (state.weeklyCounts[idx] || 0) + count;
+      state.totalReviews = (state.totalReviews || 0) + count;
+      state.weekDaysActive[idx] = true;
+      saveState();
+    }
+
+    function getAchievementsList() {
+      const allWords = getAllWords();
+      const mastered = allWords.filter(w => w.mastered).length;
+      const langsCount = new Set(state.dictionaries.map(d => d.lang)).size;
+      return [
+        {
+          id: 'ach1',
+          title: 'Перший крок',
+          desc: 'Додайте щонайменше 5 слів до своїх словників',
+          unlocked: allWords.length >= 5,
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`
+        },
+        {
+          id: 'ach2',
+          title: 'Поліглот-початківець',
+          desc: 'Створіть словники для 3 або більше різних мов',
+          unlocked: langsCount >= 3,
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`
+        },
+        {
+          id: 'ach3',
+          title: 'Перше тренування',
+          desc: 'Пройдіть перше повторення слів у тренажері',
+          unlocked: state.totalReviews >= 1,
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>`
+        },
+        {
+          id: 'ach4',
+          title: 'Майстер памʼяті',
+          desc: 'Повністю вивчіть 10 слів (статус «Вивчено»)',
+          unlocked: mastered >= 10,
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`
+        },
+        {
+          id: 'ach5',
+          title: 'AI-дослідник',
+          desc: 'Згенеруйте нові слова за допомогою AI-помічника',
+          unlocked: (state.aiWordsGeneratedCount || 0) > 0 || state.aiGeneratedWords.length > 0,
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/></svg>`
+        },
+        {
+          id: 'ach6',
+          title: 'Незламна серія',
+          desc: 'Підтримуйте навчальну серію 3 дні поспіль',
+          unlocked: state.streakDays >= 3,
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>`
+        }
+      ];
+    }
+
+    /* =========================================================================
+       TAB NAVIGATION (STAGGERED ANIMATION ONLY ON TAB SWITCH)
+       ========================================================================= */
+    function switchTab(tab) {
+      if (tab !== 'review') {
+        reviewState.sessionKey = null;
+        reviewState.sessionIds = null;
+      }
+      currentTab = tab;
+      if (tab !== 'dictionaries') selectedDictId = null;
+      document.querySelectorAll('.nav-item').forEach(el => {
+        el.classList.toggle('active', el.dataset.tab === tab);
+      });
+      renderCurrentTab(true);
+    }
+
+    function renderCurrentTab(animate = false) {
+      const vp = document.getElementById('mainViewport');
+      if (animate) {
+        vp.classList.remove('animate-tab');
+        void vp.offsetWidth;
+        vp.classList.add('animate-tab');
+      } else {
+        vp.classList.remove('animate-tab');
+      }
+
+      if (globalSearchQuery.trim()) {
+        vp.innerHTML = renderSearchResultsHTML();
+        return;
+      }
+
+      switch (currentTab) {
+        case 'home': vp.innerHTML = renderHomeHTML(); break;
+        case 'dictionaries':
+          vp.innerHTML = selectedDictId ? renderDictDetailHTML(selectedDictId) : renderDictionariesHTML();
+          break;
+        case 'review': vp.innerHTML = renderReviewHTML(); break;
+        case 'progress': vp.innerHTML = renderProgressHTML(); break;
+        case 'achievements': vp.innerHTML = renderAchievementsHTML(); break;
+        case 'ai': vp.innerHTML = renderAIHTML(); break;
+        case 'settings': vp.innerHTML = renderSettingsHTML(); break;
+      }
+    }
+
+    function handleGlobalSearch(val) {
+      globalSearchQuery = val;
+      renderCurrentTab(false);
+    }
+
+    function renderSearchResultsHTML() {
+      const q = globalSearchQuery.trim().toLowerCase();
+      const matchedDicts = state.dictionaries.filter(d =>
+        d.name.toLowerCase().includes(q) || (LANGUAGES[d.lang]?.name || '').toLowerCase().includes(q)
+      );
+      const matchedWords = getAllWords().filter(w =>
+        w.term.toLowerCase().includes(q) ||
+        w.meaning.toLowerCase().includes(q) ||
+        (w.translit || '').toLowerCase().includes(q)
+      );
+
+      return `
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+          <div>
+            <h1 class="page-title">Результати пошуку: «${escapeHtml(globalSearchQuery)}»</h1>
+            <p class="page-subtitle">Знайдено словників: ${matchedDicts.length} · Слів: ${matchedWords.length}</p>
+          </div>
+          <button class="btn-glass-secondary" onclick="document.getElementById('globalSearchInput').value='';handleGlobalSearch('');">Очистити пошук</button>
+        </div>
+
+        ${matchedDicts.length ? `
+          <h3 class="section-title" style="margin-bottom:12px;">Словники</h3>
+          <div class="grid-3" style="margin-bottom:22px;">
+            ${matchedDicts.map(d => renderDictCardHTML(d)).join('')}
+          </div>
+        ` : ''}
+
+        <h3 class="section-title" style="margin-bottom:12px;">Знайдені слова</h3>
+        <div class="glass-card">
+          ${matchedWords.length ? `
+            <table class="words-table">
+              <thead><tr><th>Слово</th><th>Транскрипція</th><th>Переклад</th><th>Словник</th><th>Озвучка</th></tr></thead>
+              <tbody>
+                ${matchedWords.map(w => `
+                  <tr>
+                    <td style="font-weight:700;">${escapeHtml(w.term)}</td>
+                    <td style="color:var(--text-secondary);">${escapeHtml(w.translit || '—')}</td>
+                    <td>${escapeHtml(w.meaning)}</td>
+                    <td><span style="font-size:12px;color:var(--text-secondary);">${getFlagSVG(w.lang, 18)} ${escapeHtml(w.dictName)}</span></td>
+                    <td><button class="btn-glass-secondary" style="padding:5px 10px;" onclick="speakWord('${escapeAttr(w.term)}','${w.lang}')">🔊</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          ` : `<div style="text-align:center;padding:24px;color:var(--text-muted);">За вашим запитом слів не знайдено</div>`}
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       TAB 1: ГОЛОВНА (HOME)
+       ========================================================================= */
+    function renderWeeklyChartHTML(title) {
+      const days = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
+      const todayIdx = getTodayIndex();
+      const maxVal = Math.max(state.dailyGoal || 15, ...state.weeklyCounts, 10);
+
+      return `
+        <div class="glass-card stagger-item">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+            <h3 class="section-title">${title}</h3>
+            <span style="font-size:12px;color:var(--text-secondary);">Денна ціль: <strong>${state.dailyGoal}</strong> слів</span>
+          </div>
+          <div class="weekly-chart-wrap">
+            ${days.map((d, i) => {
+              const count = state.weeklyCounts[i] || 0;
+              const pct = count === 0 ? 0 : Math.min(100, Math.max(22, Math.round((count / maxVal) * 100)));
+              return `
+                <div class="day-col">
+                  <div class="bar-track">
+                    <div class="bar-fill ${count === 0 ? 'zero-bar' : ''}" style="height:${count === 0 ? '28px' : pct + '%'};">
+                      <span class="bar-val">${count}</span>
+                    </div>
+                  </div>
+                  <span class="day-lbl ${i === todayIdx ? 'today' : ''}">${d}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHomeHTML() {
+      const allWords = getAllWords();
+      const todayDone = state.weeklyCounts[getTodayIndex()] || 0;
+      const toReviewCount = Math.max(0, state.dailyGoal - todayDone);
+      const days = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
+      const recentWords = [...allWords].slice(-4).reverse();
+
+      return `
+        <div class="stagger-item" style="margin-bottom:20px;">
+          <h1 class="page-title">Привіт! Продовжимо навчання?</h1>
+          <p class="page-subtitle">Твій мовний простір готовий до нових досягнень сьогодні.</p>
+        </div>
+
+        <div class="grid-2 stagger-item" style="margin-bottom:18px;">
+          <!-- Card 1: Time to Review -->
+          <div class="glass-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                <span class="section-title">Час повторити слова</span>
+                <span style="padding:4px 10px;border-radius:999px;background:rgba(108,92,231,0.2);color:#A89CFF;font-size:11.5px;font-weight:700;">
+                  Сьогодні: ${todayDone} / ${state.dailyGoal}
+                </span>
+              </div>
+              <p style="font-size:13px;color:var(--text-secondary);line-height:1.45;">
+                ${toReviewCount > 0
+                  ? `Залишилось повторити <strong>${toReviewCount}</strong> слів до виконання твоєї денної цілі.`
+                  : `Денну ціль виконано! Можеш закріпити ще більше слів.`}
+              </p>
+            </div>
+            <div>
+              <button class="btn-gel-purple" onclick="switchTab('review')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Почати повторення
+              </button>
+            </div>
+          </div>
+
+          <!-- Card 2: Streak -->
+          <div class="glass-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div>
+                <div class="section-title">Твоя серія</div>
+                <p style="font-size:12.5px;color:var(--text-secondary);margin-top:3px;">Займайся щодня, щоб не втратити прогрес</p>
+              </div>
+              <div style="font-size:24px;font-weight:800;color:#9F93FF;">
+                ${state.streakDays} <span style="font-size:13px;font-weight:600;color:var(--text-secondary);">дн.</span>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px;text-align:center;">
+              ${days.map((d, idx) => {
+                const active = state.weekDaysActive[idx];
+                return `
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+                    <div style="width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;
+                      background:${active ? 'linear-gradient(135deg,#8375F5,#6C5CE7)' : 'var(--pill-bg)'};
+                      color:${active ? '#fff' : 'var(--text-muted)'};
+                      border:1px solid ${active ? 'rgba(255,255,255,0.35)' : 'var(--card-border)'};
+                      box-shadow:${active ? '0 4px 12px var(--accent-glow)' : 'none'};">
+                      ${active ? '✓' : '·'}
+                    </div>
+                    <span style="font-size:11px;font-weight:600;color:var(--text-secondary);">${d}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- Wide Weekly Activity Bar Chart -->
+        <div style="margin-bottom:18px;">
+          ${renderWeeklyChartHTML('Активність за тиждень')}
+        </div>
+
+        <!-- Recently Added Words -->
+        <div class="glass-card stagger-item">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <h3 class="section-title">Нещодавно додані слова</h3>
+            <button class="btn-glass-secondary" onclick="switchTab('dictionaries')">Усі словники →</button>
+          </div>
+          ${recentWords.length ? `
+            <div class="grid-2">
+              ${recentWords.map(w => `
+                <div style="padding:12px 14px;border-radius:12px;background:var(--pill-bg);border:1px solid var(--card-border);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                  <div>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      ${getFlagSVG(w.lang, 20)}
+                      <span style="font-weight:700;font-size:14px;">${escapeHtml(w.term)}</span>
+                      ${state.showPhonetics && w.translit ? `<span style="font-size:12px;color:var(--text-muted);">[${escapeHtml(w.translit)}]</span>` : ''}
+                    </div>
+                    <div style="font-size:12.5px;color:var(--text-secondary);margin-top:4px;">${escapeHtml(w.meaning)}</div>
+                  </div>
+                  <button class="btn-glass-secondary" style="padding:6px 10px;" title="Прослухати" onclick="speakWord('${escapeAttr(w.term)}','${w.lang}')">🔊</button>
+                </div>
+              `).join('')}
+            </div>
+          ` : `<div style="text-align:center;padding:18px;color:var(--text-muted);">Поки що немає доданих слів.</div>`}
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       TAB 2: МОЇ СЛОВНИКИ (MY DICTIONARIES & DETAIL VIEW)
+       ========================================================================= */
+    function renderDictCardHTML(d) {
+      const words = d.words || [];
+      const mastered = words.filter(w => w.mastered).length;
+      const pct = words.length ? Math.round((mastered / words.length) * 100) : 0;
+      const langObj = LANGUAGES[d.lang] || { name: d.lang };
+
+      return `
+        <div class="glass-card stagger-item" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                ${getFlagSVG(d.lang, 30)}
+                <div>
+                  <span style="font-size:12px;font-weight:700;color:var(--text-secondary);">${langObj.name}</span>
+                  <span style="margin-left:6px;padding:2px 7px;border-radius:6px;background:rgba(108,92,231,0.2);color:#A89CFF;font-size:10.5px;font-weight:700;">${d.level || 'A1'}</span>
+                </div>
+              </div>
+              <span style="font-size:12px;font-weight:600;color:var(--text-muted);">${words.length} сл.</span>
+            </div>
+            <h3 class="section-title" style="margin-bottom:6px;">${escapeHtml(d.name)}</h3>
+            <p style="font-size:12.5px;color:var(--text-secondary);line-height:1.4;min-height:34px;">
+              ${escapeHtml(d.description || 'Персональний словник для вивчення лексики.')}
+            </p>
+          </div>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-secondary);margin-bottom:6px;">
+              <span>Вивчено: ${mastered} / ${words.length}</span>
+              <span style="font-weight:700;color:var(--text-primary);">${pct}%</span>
+            </div>
+            <div class="prog-track" style="margin-bottom:14px;">
+              <div class="prog-fill" style="width:${pct}%;"></div>
+            </div>
+            <button class="btn-gel-purple" style="width:100%;" onclick="openDictionary('${d.id}')">Відкрити словник</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDictionariesHTML() {
+      return `
+        <div class="stagger-item" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+          <div>
+            <h1 class="page-title">Мої словники</h1>
+            <p class="page-subtitle">Керуй власними добірками слів, імпортуй списки та відстежуй прогрес.</p>
+          </div>
+          <button class="btn-gel-purple" onclick="openCreateDictModal()">+ Створити словник</button>
+        </div>
+
+        ${state.dictionaries.length ? `
+          <div class="grid-3">
+            ${state.dictionaries.map(d => renderDictCardHTML(d)).join('')}
+          </div>
+        ` : `
+          <div class="glass-card stagger-item" style="text-align:center;padding:42px 20px;">
+            <h3 class="section-title" style="margin-bottom:8px;">У вас ще немає словників</h3>
+            <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px;">Створіть свій перший словник для будь-якої мови!</p>
+            <button class="btn-gel-purple" onclick="openCreateDictModal()">+ Створити словник</button>
+          </div>
+        `}
+      `;
+    }
+
+    let dictDetailFilter = '';
+
+    function openDictionary(dictId) {
+      selectedDictId = dictId;
+      dictDetailFilter = '';
+      renderCurrentTab(true);
+    }
+
+    function renderDictDetailHTML(dictId) {
+      const dict = state.dictionaries.find(d => d.id === dictId);
+      if (!dict) {
+        selectedDictId = null;
+        return renderDictionariesHTML();
+      }
+      const langObj = LANGUAGES[dict.lang] || { name: dict.lang };
+      const filteredWords = (dict.words || []).filter(w => {
+        if (!dictDetailFilter.trim()) return true;
+        const q = dictDetailFilter.toLowerCase();
+        return w.term.toLowerCase().includes(q) || w.meaning.toLowerCase().includes(q) || (w.translit || '').toLowerCase().includes(q);
+      });
+
+      return `
+        <div class="stagger-item" style="margin-bottom:18px;">
+          <button class="btn-glass-secondary" style="margin-bottom:14px;" onclick="selectedDictId=null;renderCurrentTab(true);">← Назад до словників</button>
+          <div class="glass-card" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+            <div style="display:flex;align-items:center;gap:14px;">
+              ${getFlagSVG(dict.lang, 42)}
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <h1 class="page-title" style="font-size:20px;">${escapeHtml(dict.name)}</h1>
+                  <span style="padding:3px 9px;border-radius:7px;background:rgba(108,92,231,0.22);color:#A89CFF;font-size:11.5px;font-weight:700;">${dict.level || 'A1'}</span>
+                </div>
+                <p class="page-subtitle">${langObj.name} → ${dict.transLang === 'en' ? 'Англійська' : dict.transLang === 'pl' ? 'Польська' : 'Українська'} · Усього слів: <strong>${dict.words.length}</strong></p>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <button class="btn-glass-secondary" onclick="openModal('importModal')">📥 Імпортувати</button>
+              <button class="btn-glass-secondary" onclick="openWordModal()">+ Додати слово</button>
+              <button class="btn-gel-purple" onclick="reviewState.langFilter='${dict.lang}';switchTab('review');">Повторити слова</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card stagger-item">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap;">
+            <input type="text" class="aero-input" style="max-width:340px;" placeholder="Фільтр слів у цьому словнику..." value="${escapeAttr(dictDetailFilter)}" oninput="dictDetailFilter=this.value;renderCurrentTab(false);" />
+            <button class="btn-glass-secondary" style="color:#F87171;" onclick="deleteDictionary('${dict.id}')">Видалити словник</button>
+          </div>
+
+          ${filteredWords.length ? `
+            <div style="overflow-x:auto;">
+              <table class="words-table">
+                <thead>
+                  <tr>
+                    <th>Слово</th>
+                    <th>Транскрипція</th>
+                    <th>Переклад</th>
+                    <th>Приклад речення</th>
+                    <th style="text-align:right;">Дії</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${filteredWords.map(w => `
+                    <tr>
+                      <td style="font-weight:700;font-size:14px;">${escapeHtml(w.term)}</td>
+                      <td style="color:var(--text-secondary);">${escapeHtml(w.translit || '—')}</td>
+                      <td style="font-weight:600;">${escapeHtml(w.meaning)}</td>
+                      <td>
+                        ${w.example ? `<div style="font-size:12.5px;">${escapeHtml(w.example)}</div>` : '<span style="color:var(--text-muted);">—</span>'}
+                        ${w.exampleTrans ? `<div style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(w.exampleTrans)}</div>` : ''}
+                      </td>
+                      <td style="text-align:right;white-space:nowrap;">
+                        <button class="btn-glass-secondary" style="padding:5px 9px;" title="Вимова" onclick="speakWord('${escapeAttr(w.term)}','${dict.lang}')">🔊</button>
+                        <button class="btn-glass-secondary" style="padding:5px 9px;" title="Редагувати" onclick="openWordModal('${w.id}')">✎</button>
+                        <button class="btn-glass-secondary" style="padding:5px 9px;color:#F87171;" title="Видалити" onclick="deleteWord('${w.id}')">✕</button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : `<div style="text-align:center;padding:28px;color:var(--text-muted);">У цьому словнику поки немає слів. Натисніть «+ Додати слово» або «Імпортувати».</div>`}
+        </div>
+      `;
+    }
+
+    function openCreateDictModal() {
+      const sel = document.getElementById('newDictLang');
+      sel.innerHTML = Object.values(LANGUAGES).map(l => `<option value="${l.code}">${l.name} (${l.native})</option>`).join('');
+      document.getElementById('newDictName').value = '';
+      document.getElementById('newDictDesc').value = '';
+      openModal('createDictModal');
+    }
+
+    function createDictionary() {
+      const name = document.getElementById('newDictName').value.trim();
+      const lang = document.getElementById('newDictLang').value;
+      const transLang = document.getElementById('newDictTransLang').value;
+      const level = document.getElementById('newDictLevel').value;
+      const description = document.getElementById('newDictDesc').value.trim();
+
+      if (!name) {
+        showToast('Введіть назву словника!');
+        return;
+      }
+
+      const newDict = {
+        id: 'dict-' + Date.now(),
+        name,
+        lang,
+        transLang,
+        level,
+        description,
+        words: []
+      };
+      state.dictionaries.unshift(newDict);
+      saveState();
+      closeModal('createDictModal');
+      showToast(`Словник «${name}» створено!`);
+      openDictionary(newDict.id);
+    }
+
+    function deleteDictionary(dictId) {
+      state.dictionaries = state.dictionaries.filter(d => d.id !== dictId);
+      selectedDictId = null;
+      saveState();
+      showToast('Словник видалено');
+      renderCurrentTab(true);
+    }
+
+    function openWordModal(wordId = null) {
+      const dict = state.dictionaries.find(d => d.id === selectedDictId);
+      if (!dict) return;
+      document.getElementById('editWordId').value = wordId || '';
+      if (wordId) {
+        const w = dict.words.find(item => item.id === wordId);
+        if (!w) return;
+        document.getElementById('wordModalTitle').textContent = 'Редагувати слово';
+        document.getElementById('wordTermInput').value = w.term || '';
+        document.getElementById('wordTranslitInput').value = w.translit || '';
+        document.getElementById('wordMeaningInput').value = w.meaning || '';
+        document.getElementById('wordExampleInput').value = w.example || '';
+        document.getElementById('wordExampleTransInput').value = w.exampleTrans || '';
+      } else {
+        document.getElementById('wordModalTitle').textContent = 'Додати нове слово';
+        document.getElementById('wordTermInput').value = '';
+        document.getElementById('wordTranslitInput').value = '';
+        document.getElementById('wordMeaningInput').value = '';
+        document.getElementById('wordExampleInput').value = '';
+        document.getElementById('wordExampleTransInput').value = '';
+      }
+      openModal('wordModal');
+    }
+
+    function saveWordForm() {
+      const dict = state.dictionaries.find(d => d.id === selectedDictId);
+      if (!dict) return;
+      const editId = document.getElementById('editWordId').value;
+      const term = document.getElementById('wordTermInput').value.trim();
+      const translit = document.getElementById('wordTranslitInput').value.trim();
+      const meaning = document.getElementById('wordMeaningInput').value.trim();
+      const example = document.getElementById('wordExampleInput').value.trim();
+      const exampleTrans = document.getElementById('wordExampleTransInput').value.trim();
+
+      if (!term || !meaning) {
+        showToast('Заповніть слово та переклад!');
+        return;
+      }
+
+      if (editId) {
+        const w = dict.words.find(item => item.id === editId);
+        if (w) {
+          w.term = term; w.translit = translit; w.meaning = meaning;
+          w.example = example; w.exampleTrans = exampleTrans;
+        }
+        showToast('Слово оновлено');
+      } else {
+        dict.words.push({
+          id: 'w-' + Date.now(),
+          term, translit, meaning, example, exampleTrans,
+          mastered: false,
+          reviews: 0
+        });
+        showToast('Слово додано до словника!');
+      }
+      saveState();
+      closeModal('wordModal');
+      renderCurrentTab(false);
+    }
+
+    function deleteWord(wordId) {
+      const dict = state.dictionaries.find(d => d.id === selectedDictId);
+      if (!dict) return;
+      dict.words = dict.words.filter(w => w.id !== wordId);
+      saveState();
+      showToast('Слово видалено');
+      renderCurrentTab(false);
+    }
+
+    function processBulkImport() {
+      const dict = state.dictionaries.find(d => d.id === selectedDictId);
+      if (!dict) return;
+      const raw = document.getElementById('bulkImportText').value.trim();
+      if (!raw) {
+        showToast('Вставте текст для імпорту');
+        return;
+      }
+      const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+      let added = 0;
+      lines.forEach((line, i) => {
+        const parts = line.split(/\s*(?:\||—|\t|\s-\s)\s*/).map(p => p.trim()).filter(Boolean);
+        if (parts.length >= 2) {
+          if (parts.length === 2) {
+            dict.words.push({ id: `imp-${Date.now()}-${i}`, term: parts[0], translit: '', meaning: parts[1], example: '', exampleTrans: '', mastered: false, reviews: 0 });
+          } else {
+            dict.words.push({ id: `imp-${Date.now()}-${i}`, term: parts[0], translit: parts[1], meaning: parts[2], example: parts[3] || '', exampleTrans: '', mastered: false, reviews: 0 });
+          }
+          added++;
+        }
+      });
+      saveState();
+      closeModal('importModal');
+      document.getElementById('bulkImportText').value = '';
+      showToast(`Успішно імпортовано слів: ${added}`);
+      renderCurrentTab(false);
+    }
+
+    /* =========================================================================
+       TAB 3: ПОВТОРЕННЯ (SPACED REPETITION CARDS & QUIZ)
+       ========================================================================= */
+    function setReviewMode(mode) {
+      reviewState.mode = mode;
+      reviewState.flipped = false;
+      reviewState.quizAnswered = null;
+      reviewState.quizWordId = null;
+      reviewState.quizOptions = null;
+      reviewState.typeAnswered = null;
+      reviewState.listenAnswered = null;
+      renderCurrentTab(false);
+    }
+
+    function setReviewLanguage(lang) {
+      reviewState.langFilter = lang;
+      reviewState.index = 0;
+      reviewState.sessionKey = null;
+      reviewState.sessionIds = null;
+      reviewState.flipped = false;
+      reviewState.quizAnswered = null;
+      reviewState.quizWordId = null;
+      reviewState.quizOptions = null;
+      reviewState.typeAnswered = null;
+      reviewState.listenAnswered = null;
+      renderCurrentTab(false);
+    }
+
+    function setReviewScope(showAll) {
+      reviewState.showAll = Boolean(showAll);
+      reviewState.index = 0;
+      reviewState.sessionKey = null;
+      reviewState.sessionIds = null;
+      reviewState.flipped = false;
+      reviewState.quizAnswered = null;
+      reviewState.quizWordId = null;
+      reviewState.quizOptions = null;
+      reviewState.typeAnswered = null;
+      reviewState.listenAnswered = null;
+      renderCurrentTab(false);
+    }
+
+    function isWordDue(word, now = Date.now()) {
+      if (!word.nextReviewAt) return true;
+      const due = Date.parse(word.nextReviewAt);
+      return !Number.isFinite(due) || due <= now;
+    }
+
+    function getReviewTimeLabel(dateValue) {
+      const timestamp = Date.parse(dateValue || '');
+      if (!Number.isFinite(timestamp)) return 'незабаром';
+      const diff = Math.max(0, timestamp - Date.now());
+      if (diff < 60 * 60 * 1000) return `через ${Math.max(1, Math.ceil(diff / 60000))} хв`;
+      if (diff < 24 * 60 * 60 * 1000) return `через ${Math.max(1, Math.ceil(diff / 3600000))} год`;
+      const days = Math.ceil(diff / 86400000);
+      return `через ${days} ${days === 1 ? 'день' : days < 5 ? 'дні' : 'днів'}`;
+    }
+
+    function renderReviewHTML() {
+      const allWords = getAllWords();
+      const languageWords = reviewState.langFilter === 'all'
+        ? allWords
+        : allWords.filter(w => w.lang === reviewState.langFilter);
+      const now = Date.now();
+      const dueWords = languageWords.filter(w => isWordDue(w, now));
+      const sessionSource = reviewState.showAll ? languageWords : dueWords;
+      const sessionKey = `${reviewState.langFilter}|${reviewState.showAll ? 'all' : 'due'}`;
+
+      if (!Array.isArray(reviewState.sessionIds) || reviewState.sessionKey !== sessionKey) {
+        reviewState.sessionIds = sessionSource.map(w => w.id);
+        reviewState.sessionKey = sessionKey;
+        reviewState.index = 0;
+      }
+
+      // Keep a stable queue for the current session even after rating a word moves
+      // its nextReviewAt into the future.
+      const pool = reviewState.sessionIds
+        .map(id => languageWords.find(w => w.id === id))
+        .filter(Boolean);
+      const currentWord = reviewState.index < pool.length ? pool[reviewState.index] : null;
+      const usedLangs = Array.from(new Set(state.dictionaries.map(d => d.lang)));
+      const progress = pool.length ? Math.min(reviewState.index + 1, pool.length) : 0;
+      const nextFuture = languageWords
+        .filter(w => w.nextReviewAt && !isWordDue(w, now))
+        .sort((a, b) => Date.parse(a.nextReviewAt) - Date.parse(b.nextReviewAt))[0];
+
+      const modes = [
+        { id: 'card', label: 'Картки', icon: '▤', desc: 'Переверни та оціни' },
+        { id: 'quiz', label: 'Тест', icon: '✓', desc: 'Обери переклад' },
+        { id: 'type', label: 'Введення', icon: '⌨', desc: 'Згадай самостійно' },
+        { id: 'listen', label: 'Аудіювання', icon: '♫', desc: 'Послухай і запиши' }
+      ];
+
+      let exerciseHTML = '';
+      if (!languageWords.length) {
+        exerciseHTML = `
+          <div class="glass-card review-empty-card">
+            <div class="review-empty-icon">＋</div>
+            <h3 class="section-title">Поки немає слів для повторення</h3>
+            <p>Додай кілька слів у свій словник — і вони зʼявляться тут автоматично.</p>
+            <button class="btn-gel-purple" onclick="switchTab('dictionaries')">Перейти до словників</button>
+          </div>`;
+      } else if (!currentWord && !reviewState.showAll && !dueWords.length) {
+        exerciseHTML = `
+          <div class="glass-card review-empty-card">
+            <div class="review-empty-icon">✓</div>
+            <h3 class="section-title">На цей момент усе повторено</h3>
+            <p>${nextFuture ? `Найближче слово повернеться ${getReviewTimeLabel(nextFuture.nextReviewAt)}.` : 'Усі слова готові до тренування.'} Можеш переглянути весь словник або повернутися пізніше.</p>
+            <button class="btn-gel-purple" onclick="setReviewScope(true)">Повторити всі слова (${languageWords.length})</button>
+          </div>`;
+      } else if (!currentWord) {
+        exerciseHTML = `
+          <div class="glass-card review-empty-card">
+            <div class="review-empty-icon">✓</div>
+            <h3 class="section-title">Сесію завершено!</h3>
+            <p>Ти пройшов усі ${pool.length} ${pool.length === 1 ? 'слово' : pool.length < 5 ? 'слова' : 'слів'} у цій сесії. Оцінки збережені в розкладі повторення.</p>
+            <div class="review-complete-actions">
+              <button class="btn-gel-purple" onclick="setReviewScope(false)">До слів за графіком</button>
+              <button class="btn-glass-secondary" onclick="setReviewScope(true)">Повторити всі слова</button>
+            </div>
+          </div>`;
+      } else if (reviewState.mode === 'card') {
+        exerciseHTML = renderFlashcardView(currentWord, pool.length);
+      } else if (reviewState.mode === 'quiz') {
+        exerciseHTML = renderQuizView(currentWord, pool, pool.length);
+      } else if (reviewState.mode === 'type') {
+        exerciseHTML = renderTypingView(currentWord, pool.length);
+      } else {
+        exerciseHTML = renderListeningView(currentWord, pool.length);
+      }
+
+      return `
+        <div class="review-page-top stagger-item">
+          <div>
+            <h1 class="page-title">Повторення слів</h1>
+            <p class="page-subtitle">Чотири способи закріпити слова: побачити, обрати, пригадати й почути.</p>
+          </div>
+        </div>
+
+        <div class="review-mode-grid stagger-item" role="group" aria-label="Режим повторення">
+          ${modes.map(mode => `
+            <button class="review-mode-tile ${reviewState.mode === mode.id ? 'active' : ''}" aria-pressed="${reviewState.mode === mode.id}" onclick="setReviewMode('${mode.id}')">
+              <span class="review-mode-icon">${mode.icon}</span>
+              <span class="review-mode-copy"><strong>${mode.label}</strong><small>${mode.desc}</small></span>
+            </button>`).join('')}
+        </div>
+
+        <div class="review-filter-row stagger-item">
+          <div class="review-scope-switch" role="group" aria-label="Обсяг повторення">
+            <button class="${!reviewState.showAll ? 'active' : ''}" onclick="setReviewScope(false)">За графіком <b>${dueWords.length}</b></button>
+            <button class="${reviewState.showAll ? 'active' : ''}" onclick="setReviewScope(true)">Усі слова <b>${languageWords.length}</b></button>
+          </div>
+          <div class="review-language-filters">
+            <button class="${reviewState.langFilter === 'all' ? 'selected' : ''}" onclick="setReviewLanguage('all')">Усі мови (${allWords.length})</button>
+            ${usedLangs.map(code => {
+              const count = allWords.filter(w => w.lang === code).length;
+              return `<button class="${reviewState.langFilter === code ? 'selected' : ''}" onclick="setReviewLanguage('${code}')">${getFlagSVG(code, 17)} ${LANGUAGES[code]?.name || code} (${count})</button>`;
+            }).join('')}
+          </div>
+        </div>
+
+        ${currentWord ? `
+          <div class="review-counter stagger-item">
+            <span>Слово ${progress} із ${pool.length}</span>
+            <div class="review-progress-track" aria-label="Прогрес сесії"><div class="review-progress-fill" style="width:${progress / pool.length * 100}%"></div></div>
+            <span>${Math.round(progress / pool.length * 100)}%</span>
+          </div>` : ''}
+        <div class="review-exercise-area">${exerciseHTML}</div>
+      `;
+    }
+
+    function renderFlashcardView(word, totalCount) {
+      return `
+        <div class="stagger-item review-workspace review-stage-card">
+          <div class="review-instruction">Натисни на картку, щоб побачити переклад і приклад</div>
+          <div class="flip-scene" onclick="reviewState.flipped=!reviewState.flipped;renderCurrentTab(false);">
+            <div class="flip-card ${reviewState.flipped ? 'flipped' : ''}">
+              <div class="flip-face front">
+                <div class="review-word-meta">
+                  ${getFlagSVG(word.lang, 22)}
+                  <span>${escapeHtml(word.dictName)}</span>
+                </div>
+                <div class="flash-term">${escapeHtml(word.term)}</div>
+                ${state.showPhonetics && word.translit ? `<div class="flash-translit">[${escapeHtml(word.translit)}]</div>` : ''}
+                <div class="review-card-actions">
+                  <button class="btn-glass-secondary" onclick="event.stopPropagation();speakWord('${escapeAttr(word.term)}','${word.lang}')">🔊 Вимова</button>
+                  ${word.example ? `<button class="btn-glass-secondary" onclick="event.stopPropagation();speakWord('${escapeAttr(word.example)}','${word.lang}')">Прослухати приклад</button>` : ''}
+                </div>
+              </div>
+              <div class="flip-face back">
+                <div class="flash-label">Переклад</div>
+                <div class="flash-meaning">${escapeHtml(word.meaning)}</div>
+                ${word.example ? `<div class="flash-example">«${escapeHtml(word.example)}»</div>` : ''}
+                ${word.exampleTrans ? `<div class="flash-example-translation">${escapeHtml(word.exampleTrans)}</div>` : ''}
+                ${word.example ? `<button class="btn-glass-secondary review-example-audio" onclick="event.stopPropagation();speakWord('${escapeAttr(word.example)}','${word.lang}')">🔊 Прослухати речення</button>` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="review-rating-grid">
+            <button class="btn-glass-secondary" style="border-color:rgba(248,113,113,0.45);color:#F87171;" onclick="rateWordReview('${escapeAttr(word.id)}', 'again')">Знову</button>
+            <button class="btn-glass-secondary" style="border-color:rgba(251,191,36,0.45);color:#FBBF24;" onclick="rateWordReview('${escapeAttr(word.id)}', 'hard')">Важко</button>
+            <button class="btn-glass-secondary" style="border-color:rgba(52,211,153,0.45);color:#34D399;" onclick="rateWordReview('${escapeAttr(word.id)}', 'good')">Добре</button>
+            <button class="btn-gel-purple" onclick="rateWordReview('${escapeAttr(word.id)}', 'easy')">Легко</button>
+          </div>
+        </div>`;
+    }
+
+    function getQuizOptions(word, pool) {
+      if (reviewState.quizWordId === word.id && Array.isArray(reviewState.quizOptions)) {
+        return reviewState.quizOptions;
+      }
+      const distractors = [...new Set(pool
+        .filter(item => item.id !== word.id && item.meaning && item.meaning !== word.meaning)
+        .map(item => item.meaning))]
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 3);
+      // No invented filler answers: use only translations from the selected word pool.
+      reviewState.quizWordId = word.id;
+      reviewState.quizOptions = [word.meaning, ...distractors].sort(() => Math.random() - 0.5);
+      return reviewState.quizOptions;
+    }
+
+    function renderQuizView(word, pool, totalCount) {
+      const options = getQuizOptions(word, pool);
+      if (options.length < 2) {
+        return `<div class="glass-card review-empty-card"><h3 class="section-title">Поки замало слів для тесту</h3><p>Для тесту потрібні щонайменше два слова з різними перекладами в обраному наборі. Спробуй усі слова або перейди до карток.</p><div class="review-complete-actions"><button class="btn-gel-purple" onclick="setReviewScope(true)">Усі слова</button><button class="btn-glass-secondary" onclick="setReviewMode('card')">Перейти до карток</button></div></div>`;
+      }
+      return `
+        <div class="glass-card stagger-item quiz-card review-workspace">
+          <div class="review-prompt-label">ТЕСТ · ОБЕРИ ПЕРЕКЛАД</div>
+          <div class="review-instruction">Питання ${reviewState.index + 1} із ${totalCount}</div>
+          <div class="quiz-term-row">
+            ${getFlagSVG(word.lang, 24)}
+            <span class="quiz-term">${escapeHtml(word.term)}</span>
+            <button class="btn-glass-secondary" style="padding:8px 12px;" onclick="speakWord('${escapeAttr(word.term)}','${word.lang}')">🔊</button>
+          </div>
+          ${state.showPhonetics && word.translit ? `<div class="quiz-translit">[${escapeHtml(word.translit)}]</div>` : ''}
+          <div class="quiz-options">
+            ${options.map((opt, index) => {
+              const isCorrect = opt === word.meaning;
+              const chosen = reviewState.quizAnswered === opt;
+              let styleExtra = '';
+              if (reviewState.quizAnswered !== null) {
+                if (isCorrect) styleExtra = 'border-color:#34D399;background:rgba(16,185,129,0.22);';
+                else if (chosen) styleExtra = 'border-color:#F87171;background:rgba(239,68,68,0.22);';
+              }
+              return `<button class="btn-glass-secondary quiz-option" style="${styleExtra}" ${reviewState.quizAnswered !== null ? 'disabled' : ''} onclick="answerQuiz('${escapeAttr(word.id)}', ${index})"><span class="quiz-option-index">${String.fromCharCode(65 + index)}</span>${escapeHtml(opt)}</button>`;
+            }).join('')}
+          </div>
+          ${reviewState.quizAnswered !== null ? `
+            <div class="quiz-next-row">
+              <p class="quiz-result ${reviewState.quizAnswered === word.meaning ? 'correct' : 'incorrect'}">${reviewState.quizAnswered === word.meaning ? 'Правильно!' : `Правильна відповідь: ${escapeHtml(word.meaning)}`}</p>
+              <button class="btn-gel-purple" onclick="finishQuizAnswer('${escapeAttr(word.id)}', ${reviewState.quizAnswered === word.meaning})">Наступне слово</button>
+            </div>` : '<p class="review-small-hint">Після вибору побачиш результат і зможеш перейти далі.</p>'}
+        </div>`;
+    }
+
+    function answerQuiz(wordId, optionIndex) {
+      if (reviewState.quizAnswered !== null) return;
+      const word = getAllWords().find(item => item.id === wordId);
+      const options = reviewState.quizOptions || [];
+      if (!word || !options[optionIndex]) return;
+      reviewState.quizAnswered = options[optionIndex];
+      renderCurrentTab(false);
+    }
+
+    function finishQuizAnswer(wordId, isCorrect) {
+      if (!wordId) return;
+      rateWordReview(wordId, isCorrect ? 'good' : 'again');
+    }
+
+    function normalizeReviewAnswer(value) {
+      return String(value ?? '')
+        .trim()
+        .toLocaleLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[.,!?;:()[\]{}"'“”„]/g, '')
+        .replace(/\s+/g, ' ');
+    }
+
+    function getAcceptedWordAnswers(word) {
+      return [word.term, word.translit]
+        .filter(Boolean)
+        .map(normalizeReviewAnswer)
+        .filter(Boolean);
+    }
+
+    function getAcceptedMeaningAnswers(word) {
+      return String(word.meaning || '')
+        .split(/\s*[\/;|]\s*/)
+        .map(normalizeReviewAnswer)
+        .filter(Boolean);
+    }
+
+    function setTypingDirection(direction) {
+      reviewState.typeDirection = direction;
+      reviewState.typeAnswered = null;
+      renderCurrentTab(false);
+    }
+
+    function renderTypingView(word, totalCount) {
+      const toMeaning = reviewState.typeDirection !== 'to-term';
+      const prompt = toMeaning ? word.term : word.meaning;
+      const placeholder = toMeaning ? 'Введи переклад українською…' : `Введи слово мовою «${LANGUAGES[word.lang]?.name || word.lang}»…`;
+      const result = reviewState.typeAnswered?.wordId === word.id ? reviewState.typeAnswered : null;
+      return `
+        <div class="glass-card review-input-card review-workspace">
+          <div class="review-prompt-label">ВВЕДЕННЯ · ПРИГАДАЙ САМ</div>
+          <div class="review-instruction">Питання ${reviewState.index + 1} із ${totalCount}</div>
+          <div class="review-direction-switch">
+            <button class="${toMeaning ? 'active' : ''}" onclick="setTypingDirection('to-meaning')">Слово → переклад</button>
+            <button class="${!toMeaning ? 'active' : ''}" onclick="setTypingDirection('to-term')">Переклад → слово</button>
+          </div>
+          <div class="review-large-prompt">
+            ${toMeaning ? getFlagSVG(word.lang, 26) : '<span class="review-uk-badge">UA</span>'}
+            <span>${escapeHtml(prompt)}</span>
+          </div>
+          ${toMeaning && state.showPhonetics && word.translit ? `<div class="quiz-translit">[${escapeHtml(word.translit)}]</div>` : ''}
+          ${result ? `
+            <div class="review-answer-feedback ${result.correct ? 'correct' : 'incorrect'}">
+              <strong>${result.correct ? 'Правильно!' : 'Не зовсім. Правильна відповідь:'}</strong>
+              <span>${escapeHtml(result.expected)}</span>
+              <button class="btn-gel-purple" onclick="finishTypingAnswer('${escapeAttr(word.id)}')">Наступне слово</button>
+            </div>` : `
+            <div class="review-answer-entry">
+              <input id="typingReviewAnswer" class="aero-input review-answer-input" type="text" autocomplete="off" placeholder="${escapeAttr(placeholder)}" onkeydown="if(event.key==='Enter'){event.preventDefault();checkTypingAnswer('${escapeAttr(word.id)}');}" />
+              <button class="btn-gel-purple" onclick="checkTypingAnswer('${escapeAttr(word.id)}')">Перевірити</button>
+            </div>
+            <p class="review-small-hint">${toMeaning ? 'Можна ввести будь-який із варіантів перекладу, розділених знаком «/».' : 'Для мов із латиницею можна також ввести транслітерацію.'}</p>`}
+          ${word.example && result ? `<div class="review-after-example">${escapeHtml(word.example)}${word.exampleTrans ? `<small>${escapeHtml(word.exampleTrans)}</small>` : ''}</div>` : ''}
+        </div>`;
+    }
+
+    function checkTypingAnswer(wordId) {
+      const word = getAllWords().find(item => item.id === wordId);
+      const input = document.getElementById('typingReviewAnswer');
+      if (!word || !input) return;
+      const entered = normalizeReviewAnswer(input.value);
+      if (!entered) { showToast('Спочатку введи відповідь'); input.focus(); return; }
+      const toMeaning = reviewState.typeDirection !== 'to-term';
+      const accepted = toMeaning ? getAcceptedMeaningAnswers(word) : getAcceptedWordAnswers(word);
+      reviewState.typeAnswered = {
+        wordId,
+        correct: accepted.includes(entered),
+        expected: toMeaning ? word.meaning : `${word.term}${word.translit ? ` · ${word.translit}` : ''}`
+      };
+      renderCurrentTab(false);
+    }
+
+    function finishTypingAnswer(wordId) {
+      const result = reviewState.typeAnswered;
+      if (!result || result.wordId !== wordId) return;
+      rateWordReview(wordId, result.correct ? 'good' : 'again');
+    }
+
+    function renderListeningView(word, totalCount) {
+      const voice = getVoiceForLanguage(word.lang);
+      const result = reviewState.listenAnswered?.wordId === word.id ? reviewState.listenAnswered : null;
+      return `
+        <div class="glass-card review-listen-card review-workspace">
+          <div class="review-prompt-label">АУДІЮВАННЯ · ПОЧУЙ І ЗАПИШИ</div>
+          <div class="review-instruction">Питання ${reviewState.index + 1} із ${totalCount}</div>
+          <div class="review-listen-orb ${voice ? 'ready' : 'unavailable'}"><span>♫</span><small>${voice ? 'Аудіо готове' : 'Немає голосу для цієї мови'}</small></div>
+          <p class="review-listen-title">Прослухай слово та запиши його</p>
+          <div class="review-listen-controls">
+            <button class="btn-gel-purple" ${voice ? '' : 'disabled'} onclick="speakWord('${escapeAttr(word.term)}','${word.lang}')">▶ Прослухати слово</button>
+            ${word.example ? `<button class="btn-glass-secondary" ${voice ? '' : 'disabled'} onclick="speakWord('${escapeAttr(word.example)}','${word.lang}')">▶ Прослухати речення</button>` : ''}
+          </div>
+          ${voice ? `<p class="review-small-hint">Голос пристрою: ${escapeHtml(voice.name)}. Для хмарної вимови без встановлених голосів потрібне окреме серверне підключення.</p>` : `<p class="review-voice-warning">У цьому браузері або системі немає голосу для ${escapeHtml(LANGUAGES[word.lang]?.name || word.lang)}. Коли підключимо хмарне озвучення WaT, цей режим працюватиме без встановлення голосів на компʼютер.</p>`}
+          ${result ? `
+            <div class="review-answer-feedback ${result.correct ? 'correct' : 'incorrect'}">
+              <strong>${result.correct ? 'Правильно!' : 'Правильна відповідь:'}</strong>
+              <span>${escapeHtml(word.term)}${word.translit ? ` · ${escapeHtml(word.translit)}` : ''}</span>
+              <button class="btn-gel-purple" onclick="finishListeningAnswer('${escapeAttr(word.id)}')">Наступне слово</button>
+            </div>` : `
+            <div class="review-answer-entry">
+              <input id="listeningReviewAnswer" class="aero-input review-answer-input" type="text" autocomplete="off" placeholder="Запиши почуте слово…" onkeydown="if(event.key==='Enter'){event.preventDefault();checkListeningAnswer('${escapeAttr(word.id)}');}" />
+              <button class="btn-gel-purple" onclick="checkListeningAnswer('${escapeAttr(word.id)}')">Перевірити</button>
+            </div>
+            <p class="review-small-hint">Приймається також транслітерація, якщо вона є у словнику.</p>`}
+        </div>`;
+    }
+
+    function checkListeningAnswer(wordId) {
+      const word = getAllWords().find(item => item.id === wordId);
+      const input = document.getElementById('listeningReviewAnswer');
+      if (!word || !input) return;
+      const entered = normalizeReviewAnswer(input.value);
+      if (!entered) { showToast('Спочатку введи почуте слово'); input.focus(); return; }
+      reviewState.listenAnswered = {
+        wordId,
+        correct: getAcceptedWordAnswers(word).includes(entered)
+      };
+      renderCurrentTab(false);
+    }
+
+    function finishListeningAnswer(wordId) {
+      const result = reviewState.listenAnswered;
+      if (!result || result.wordId !== wordId) return;
+      rateWordReview(wordId, result.correct ? 'good' : 'again');
+    }
+
+    function rateWordReview(wordId, rating) {
+      const now = new Date();
+      let nextLabel = '';
+      state.dictionaries.forEach(d => {
+        const w = d.words.find(item => item.id === wordId);
+        if (!w) return;
+        w.reviews = (w.reviews || 0) + 1;
+        const previousDays = Math.max(0, Number(w.intervalDays) || 0);
+        let nextDays = 1;
+        let dueDate;
+        if (rating === 'again') {
+          dueDate = new Date(now.getTime() + 10 * 60 * 1000);
+          nextDays = 0;
+          w.reviewStage = 0;
+          w.mastered = false;
+          nextLabel = 'через 10 хвилин';
+        } else {
+          if (rating === 'hard') nextDays = Math.max(1, Math.ceil((previousDays || 1) * 1.2));
+          if (rating === 'good') nextDays = previousDays ? Math.max(1, Math.round(previousDays * 2.2)) : 1;
+          if (rating === 'easy') nextDays = previousDays ? Math.max(3, Math.round(previousDays * 2.8)) : 3;
+          dueDate = new Date(now.getTime() + nextDays * 86400000);
+          w.reviewStage = (w.reviewStage || 0) + 1;
+          w.mastered = nextDays >= 7;
+          nextLabel = `через ${nextDays} ${nextDays === 1 ? 'день' : nextDays < 5 ? 'дні' : 'днів'}`;
+        }
+        w.intervalDays = nextDays;
+        w.lastReviewedAt = now.toISOString();
+        w.nextReviewAt = dueDate.toISOString();
+      });
+      recordReviewActivity(1);
+      reviewState.index++;
+      reviewState.flipped = false;
+      reviewState.quizAnswered = null;
+      reviewState.quizWordId = null;
+      reviewState.quizOptions = null;
+      reviewState.typeAnswered = null;
+      reviewState.listenAnswered = null;
+      showToast(`Відповідь збережено. Наступне повторення: ${nextLabel}.`);
+      renderCurrentTab(false);
+    }
+
+    /* =========================================================================
+       TAB 4: МІЙ ПРОГРЕС (MY PROGRESS)
+       ========================================================================= */
+    function renderProgressHTML() {
+      const allWords = getAllWords();
+      const mastered = allWords.filter(w => w.mastered).length;
+      const todayDone = state.weeklyCounts[getTodayIndex()] || 0;
+
+      return `
+        <div class="stagger-item" style="margin-bottom:20px;">
+          <h1 class="page-title">Мій прогрес</h1>
+          <p class="page-subtitle">Детальна статистика вивчених слів, повторень та прогресу за мовами.</p>
+        </div>
+
+        <div class="grid-4 stagger-item" style="margin-bottom:20px;">
+          <div class="glass-card">
+            <div style="font-size:12px;color:var(--text-secondary);font-weight:600;">Усього слів</div>
+            <div style="font-size:28px;font-weight:800;margin-top:6px;">${allWords.length}</div>
+          </div>
+          <div class="glass-card">
+            <div style="font-size:12px;color:var(--text-secondary);font-weight:600;">Повторень</div>
+            <div style="font-size:28px;font-weight:800;margin-top:6px;color:#9F93FF;">${state.totalReviews}</div>
+          </div>
+          <div class="glass-card">
+            <div style="font-size:12px;color:var(--text-secondary);font-weight:600;">Вивчено</div>
+            <div style="font-size:28px;font-weight:800;margin-top:6px;color:#34D399;">${mastered}</div>
+          </div>
+          <div class="glass-card">
+            <div style="font-size:12px;color:var(--text-secondary);font-weight:600;">Денна ціль</div>
+            <div style="font-size:28px;font-weight:800;margin-top:6px;">${todayDone}/${state.dailyGoal}</div>
+          </div>
+        </div>
+
+        <div class="grid-2 stagger-item">
+          <!-- Left: Wide Activity Chart -->
+          ${renderWeeklyChartHTML('Твоя активність')}
+
+          <!-- Right: Language Progress Compact List -->
+          <div class="glass-card">
+            <h3 class="section-title" style="margin-bottom:14px;">Прогрес за мовами</h3>
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              ${state.dictionaries.length ? state.dictionaries.map(d => {
+                const total = d.words.length;
+                const m = d.words.filter(w => w.mastered).length;
+                const pct = total ? Math.round((m / total) * 100) : 0;
+                return `
+                  <div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                      <div style="display:flex;align-items:center;gap:8px;">
+                        ${getFlagSVG(d.lang, 22)}
+                        <span style="font-size:13px;font-weight:700;">${escapeHtml(LANGUAGES[d.lang]?.name || d.lang)}</span>
+                        <span style="font-size:11.5px;color:var(--text-muted);">(${m}/${total} сл.)</span>
+                      </div>
+                      <span style="font-size:12.5px;font-weight:700;color:#9F93FF;">${pct}%</span>
+                    </div>
+                    <div class="prog-track">
+                      <div class="prog-fill" style="width:${pct}%;"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('') : `<div style="color:var(--text-muted);font-size:13px;">Створіть словник, щоб бачити прогрес за мовами.</div>`}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       TAB 5: ДОСЯГНЕННЯ (ACHIEVEMENTS)
+       ========================================================================= */
+    function renderAchievementsHTML() {
+      const list = getAchievementsList();
+      const unlockedCount = list.filter(a => a.unlocked).length;
+      const pct = Math.round((unlockedCount / list.length) * 100);
+
+      return `
+        <div class="stagger-item" style="margin-bottom:18px;">
+          <h1 class="page-title">Досягнення</h1>
+          <p class="page-subtitle">Відкривай нагороди за регулярність, нові словники та тренування.</p>
+        </div>
+
+        <div class="glass-card stagger-item" style="margin-bottom:20px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <span class="section-title">Твої результати: ${unlockedCount} із ${list.length} досягнень</span>
+            <span style="font-size:18px;font-weight:800;color:#9F93FF;">${pct}%</span>
+          </div>
+          <div class="prog-track" style="height:10px;">
+            <div class="prog-fill" style="width:${pct}%;"></div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          ${list.map(a => `
+            <div class="glass-card stagger-item" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;opacity:${a.unlocked ? '1' : '0.78'};">
+              <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+                <div style="width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+                  background:${a.unlocked ? 'rgba(108,92,231,0.24)' : 'var(--pill-bg)'};
+                  color:${a.unlocked ? '#A89CFF' : 'var(--text-muted)'};
+                  border:1px solid ${a.unlocked ? 'rgba(108,92,231,0.45)' : 'var(--card-border)'};">
+                  ${a.icon}
+                </div>
+                <span style="padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;
+                  background:${a.unlocked ? 'var(--badge-green-bg)' : 'var(--badge-gray-bg)'};
+                  color:${a.unlocked ? 'var(--badge-green-text)' : 'var(--badge-gray-text)'};">
+                  ${a.unlocked ? 'Відкрито' : 'Ще закрито'}
+                </span>
+              </div>
+              <div>
+                <h3 class="section-title" style="margin-bottom:5px;">${escapeHtml(a.title)}</h3>
+                <p style="font-size:12.5px;color:var(--text-secondary);line-height:1.4;">${escapeHtml(a.desc)}</p>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       TAB 6: AI (FULL 2-COLUMN LAYOUT: CHAT TUTOR + WORD GENERATOR)
+       ========================================================================= */
+    function renderAIHTML() {
+      const sampleWords = getAllWords().slice(0, 3);
+      const quickPrompts = sampleWords.length
+        ? [
+            `Склади діалог зі словом «${sampleWords[0].term}»`,
+            `Поясни граматику для «${sampleWords[0].term}»`,
+            `Перевір мій переклад речення`
+          ]
+        : [
+            'Склади 3 фрази для знайомства',
+            'Як швидше запамʼятовувати нові слова?',
+            'Поясни різницю між часами дієслів'
+          ];
+
+      const hasKey = Boolean(state.user?.id);
+
+      return `
+        <div class="stagger-item" style="margin-bottom:18px;">
+          <h1 class="page-title">AI Мовний центр</h1>
+          <p class="page-subtitle">Персональний репетитор Gemini та розумний генератор слів одразу у твої словники.</p>
+        </div>
+
+        <div class="ai-workspace">
+          <!-- LEFT COLUMN: PRIMARY AI CHAT TUTOR -->
+          <div class="glass-card stagger-item ai-chat-panel" style="display:flex;flex-direction:column;">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid var(--win-inner-border);">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="section-title">AI Чат-репетитор</span>
+                <span style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;
+                  background:${hasKey ? 'var(--badge-green-bg)' : 'rgba(108,92,231,0.2)'};
+                  color:${hasKey ? 'var(--badge-green-text)' : '#A89CFF'};">
+                  ${hasKey ? 'Gemini Live' : 'Увійди для Gemini'}
+                </span>
+              </div>
+              <button class="btn-glass-secondary" style="padding:5px 10px;font-size:11.5px;" onclick="clearAIChat()">Очистити</button>
+            </div>
+
+            <!-- Scrollable Message History -->
+            <div id="aiChatMessages" style="flex:1;overflow-y:auto;padding:14px 4px;display:flex;flex-direction:column;gap:10px;">
+              ${state.chatHistory.map(m => `
+                <div style="align-self:${m.role === 'user' ? 'flex-end' : 'flex-start'};max-width:86%;
+                  padding:12px 16px;border-radius:14px;font-size:14px;line-height:1.55;white-space:pre-wrap;
+                  background:${m.role === 'user' ? 'linear-gradient(135deg,#7C6FF2,#5C4CE0)' : 'var(--pill-bg)'};
+                  color:${m.role === 'user' ? '#FFFFFF' : 'var(--text-primary)'};
+                  border:1px solid ${m.role === 'user' ? 'rgba(255,255,255,0.25)' : 'var(--card-border)'};">
+                  ${escapeHtml(m.text)}
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Dynamic Quick Prompt Chips -->
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+              ${quickPrompts.map(qp => `
+                <button class="btn-glass-secondary" style="padding:5px 10px;font-size:11px;border-radius:999px;" onclick="sendAIMessage('${escapeAttr(qp)}')">
+                  ${escapeHtml(qp)}
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Input + Send Button -->
+            <form onsubmit="event.preventDefault();sendAIMessage();" style="display:flex;gap:8px;">
+              <input type="text" id="aiChatInput" class="aero-input" placeholder="Запитай у Gemini про граматику, слова чи переклад..." />
+              <button type="submit" class="btn-gel-purple" id="aiSendBtn">Надіслати</button>
+            </form>
+          </div>
+
+          <!-- RIGHT COLUMN: AI WORD GENERATOR INTO DICTIONARY -->
+          <div class="glass-card stagger-item ai-generator-panel" style="display:flex;flex-direction:column;gap:12px;">
+            <div>
+              <h3 class="section-title" style="margin-bottom:4px;">AI Генератор слів у словник</h3>
+              <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:14px;">Обери словник, вкажи тему — і AI підбере 4 корисні слова з транскрипцією та прикладами.</p>
+
+              <div style="display:flex;flex-direction:column;gap:11px;margin-bottom:14px;">
+                <div>
+                  <label class="field-label">Цільовий словник</label>
+                  <select id="aiGenDictSelect" class="aero-select">
+                    ${state.dictionaries.map(d => `<option value="${d.id}">${escapeHtml(d.name)} (${LANGUAGES[d.lang]?.name || d.lang})</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label">Тема або ситуація</label>
+                  <input type="text" id="aiGenTopicInput" class="aero-input" placeholder="Наприклад: У ресторані, Аеропорт, Емоції..." />
+                </div>
+                <button class="btn-gel-purple" id="aiGenBtn" onclick="generateAIWords()">+ Згенерувати 4 слова</button>
+              </div>
+
+              <!-- Generated Preview Cards -->
+              <div style="display:flex;flex-direction:column;gap:9px;max-height:245px;overflow-y:auto;">
+                ${state.aiGeneratedWords.length ? state.aiGeneratedWords.map((gw, idx) => `
+                  <div style="padding:10px 12px;border-radius:12px;background:var(--pill-bg);border:1px solid var(--card-border);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                    <div>
+                      <div style="font-weight:700;font-size:13.5px;">
+                        ${escapeHtml(gw.term)} <span style="font-weight:500;color:var(--text-muted);font-size:12px;">[${escapeHtml(gw.translit)}]</span>
+                      </div>
+                      <div style="font-size:12.5px;color:var(--text-secondary);">${escapeHtml(gw.meaning)}</div>
+                      ${gw.example ? `<div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">${escapeHtml(gw.example)}</div>` : ''}
+                    </div>
+                    <button class="btn-gel-purple" style="padding:6px 11px;font-size:12px;flex-shrink:0;" onclick="addGeneratedWordToDict(${idx})">+ Додати</button>
+                  </div>
+                `).join('') : `
+                  <div style="text-align:center;padding:24px 12px;border-radius:12px;border:1px dashed var(--card-border);color:var(--text-muted);font-size:12.5px;">
+                    Тут зʼявляться згенеровані картки слів для швидкого додавання у словник.
+                  </div>
+                `}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function clearAIChat() {
+      state.chatHistory = [{ role: 'ai', text: 'Історію чату очищено. Чим можу допомогти зараз?' }];
+      saveState();
+      renderCurrentTab(false);
+    }
+
+    async function callGeminiAPI(promptText) {
+      if (!supabaseClient) throw new Error('Supabase не налаштовано. Онови сторінку або звернися до адміністратора WaT.');
+      const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+      if (sessionError) throw sessionError;
+      const accessToken = sessionData?.session?.access_token;
+      if (!accessToken) throw new Error('Спочатку увійди до WaT, щоб користуватися Gemini.');
+
+      const res = await fetch('/.netlify/functions/gemini', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${accessToken}`
+        },
+        body: JSON.stringify({ prompt: String(promptText || '') })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.error || `Gemini service error: HTTP ${res.status}`);
+      const text = typeof data?.text === 'string' ? data.text.trim() : '';
+      if (!text) throw new Error('Gemini повернув порожню відповідь. Спробуй ще раз.');
+      return text;
+    }
+
+    async function sendAIMessage(presetText = null) {
+      const input = document.getElementById('aiChatInput');
+      const text = presetText !== null ? presetText : (input ? input.value.trim() : '');
+      if (!text) return;
+
+      state.chatHistory.push({ role: 'user', text });
+      if (input) input.value = '';
+      renderCurrentTab(false);
+
+      const chatBox = document.getElementById('aiChatMessages');
+      if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+
+      try {
+        const userWordsSample = getAllWords().slice(0, 8).map(w => `${w.term} (${w.meaning})`).join(', ');
+        const fullPrompt = `Ти доброзичливий AI-репетитор іноземних мов у додатку WaT. Відповідай українською мовою, структуровано та зрозуміло. Слова користувача: [${userWordsSample}]. Запит користувача: ${text}`;
+        const reply = await callGeminiAPI(fullPrompt);
+        if (reply) {
+          state.chatHistory.push({ role: 'ai', text: reply });
+        } else {
+          state.chatHistory.push({
+            role: 'ai',
+            text: `Офлайн-підказка WaT: Щоб отримати живі відповіді від нейромережі Gemini, увійди до свого акаунта WaT, щоб користуватися Gemini.\n\nПорада щодо запиту «${text}»: спробуй скласти 2–3 короткі речення з новими словами та прослухати їх вимову в словнику!`
+          });
+        }
+      } catch (err) {
+        console.warn('Gemini chat error:', err);
+        state.chatHistory.push({
+          role: 'ai',
+          text: `Gemini не зміг відповісти: ${String(err.message || 'невідома помилка')}. Перевір вхід до WaT та серверні налаштування Gemini.`
+        });
+      }
+      saveState();
+      renderCurrentTab(false);
+      const updatedBox = document.getElementById('aiChatMessages');
+      if (updatedBox) updatedBox.scrollTop = updatedBox.scrollHeight;
+    }
+
+    async function generateAIWords() {
+      const dictId = document.getElementById('aiGenDictSelect')?.value;
+      const topic = document.getElementById('aiGenTopicInput')?.value.trim() || 'Повсякденне спілкування';
+      const dict = state.dictionaries.find(d => d.id === dictId) || state.dictionaries[0];
+      if (!dict) {
+        showToast('Спочатку створіть хоча б один словник');
+        return;
+      }
+      if (!state.user?.id) {
+        showToast('Спочатку увійди до WaT, щоб користуватися Gemini.');
+        openModal('authModal');
+        return;
+      }
+      const langName = LANGUAGES[dict.lang]?.name || dict.lang;
+      const btn = document.getElementById('aiGenBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Генерація…'; }
+
+      try {
+        const prompt = `Згенеруй рівно 4 корисні слова або фрази мовою "${langName}" на тему "${topic}". Поверни ТІЛЬКИ валідний JSON-масив без markdown-обгортки у форматі: [{"term":"...","translit":"...","meaning":"переклад українською","example":"приклад речення","exampleTrans":"переклад прикладу"}]`;
+        const rawReply = await callGeminiAPI(prompt);
+        const cleaned = rawReply.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+        const parsed = JSON.parse(cleaned);
+        if (!Array.isArray(parsed) || parsed.length < 1) throw new Error('Gemini не повернув список слів у потрібному форматі.');
+        const normalized = parsed.slice(0, 4).map(item => ({
+          term: String(item.term || '').trim(),
+          translit: String(item.translit || '').trim(),
+          meaning: String(item.meaning || '').trim(),
+          example: String(item.example || '').trim(),
+          exampleTrans: String(item.exampleTrans || '').trim(),
+          targetDictId: dict.id
+        })).filter(item => item.term && item.meaning);
+        if (!normalized.length) throw new Error('У відповіді Gemini немає слів із перекладами. Спробуй іншу тему.');
+        state.aiGeneratedWords = normalized;
+        state.aiWordsGeneratedCount = (state.aiWordsGeneratedCount || 0) + normalized.length;
+        saveState();
+        renderCurrentTab(false);
+        showToast(`Gemini згенерував ${normalized.length} слів`);
+      } catch (err) {
+        console.warn('Gemini word generation error:', err);
+        showToast(`Помилка генерації: ${String(err.message || 'перевір вхід до WaT та налаштування Gemini на сервері')}`);
+      } finally {
+        const currentBtn = document.getElementById('aiGenBtn');
+        if (currentBtn) { currentBtn.disabled = false; currentBtn.textContent = '+ Згенерувати 4 слова'; }
+      }
+    }
+
+    function addGeneratedWordToDict(idx) {
+      const item = state.aiGeneratedWords[idx];
+      if (!item) return;
+      const dict = state.dictionaries.find(d => d.id === item.targetDictId) || state.dictionaries[0];
+      if (!dict) return;
+
+      dict.words.push({
+        id: 'aiw-' + Date.now() + '-' + idx,
+        term: item.term,
+        translit: item.translit || '',
+        meaning: item.meaning,
+        example: item.example || '',
+        exampleTrans: item.exampleTrans || '',
+        mastered: false,
+        reviews: 0
+      });
+      state.aiGeneratedWords.splice(idx, 1);
+      saveState();
+      renderCurrentTab(false);
+      showToast(`Слово «${item.term}» додано у «${dict.name}»!`);
+    }
+
+    /* =========================================================================
+       TAB 7: НАЛАШТУВАННЯ (FULL 4-CARD SETTINGS LAYOUT RESTORED)
+       ========================================================================= */
+    function renderSettingsHTML() {
+      return `
+        <div class="stagger-item" style="margin-bottom:20px;">
+          <h1 class="page-title">Налаштування</h1>
+          <p class="page-subtitle">Персоналізація інтерфейсу Aero, голоси для мов, підключення Gemini AI та хмарна синхронізація.</p>
+        </div>
+
+        <div class="grid-2">
+          <!-- CARD 1: Aero Glass Appearance -->
+          <div class="glass-card stagger-item" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+            <div>
+              <h3 class="section-title" style="margin-bottom:6px;">Оформлення Aero</h3>
+              <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:16px;">Обери світлу або темну тему Windows 7 Aurora. Перемикач також доступний унизу бічної панелі.</p>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border-radius:12px;background:var(--pill-bg);">
+                <span style="font-size:13px;font-weight:600;">Поточна тема: <strong>${state.theme === 'dark' ? 'Темна Aero' : 'Світла Aero'}</strong></span>
+                <button class="btn-gel-purple" style="padding:7px 14px;" onclick="toggleTheme()">Змінити тему</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD 2: Gemini AI -->
+          <div class="glass-card stagger-item" style="display:flex;flex-direction:column;gap:12px;">
+            <div>
+              <h3 class="section-title" style="margin-bottom:4px;">Gemini AI</h3>
+              <p style="font-size:12.5px;color:var(--text-secondary);">
+                Gemini працює через захищений сервер WaT. Особистий API-ключ не потрібен і не зберігається у браузері.
+                Увійди в акаунт, щоб користуватися чатом і генератором словника.
+              </p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-gel-purple" onclick="testGeminiConnection()">Перевірити Gemini</button>
+              <span style="align-self:center;font-size:11px;color:var(--text-muted);">Модель: Gemini 3.8 Flash</span>
+            </div>
+            <div>
+              <label class="field-label">Нагадування AI</label>
+              <select class="aero-select" onchange="updateAIReminder(this.value)">
+                <option value="0" ${!state.aiReminderEnabled ? 'selected' : ''}>Вимкнено</option>
+                <option value="15" ${state.aiReminderEnabled && state.aiReminderInterval == 15 ? 'selected' : ''}>Кожні 15 хв</option>
+                <option value="30" ${state.aiReminderEnabled && state.aiReminderInterval == 30 ? 'selected' : ''}>Кожні 30 хв</option>
+                <option value="60" ${state.aiReminderEnabled && state.aiReminderInterval == 60 ? 'selected' : ''}>Щогодини</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- CARD: Speech voices by language -->
+          <div class="glass-card stagger-item" style="display:flex;flex-direction:column;gap:12px;">
+            <div>
+              <h3 class="section-title" style="margin-bottom:4px;">Озвучення та голоси мов</h3>
+              <p style="font-size:12.5px;color:var(--text-secondary);">WaT підбирає голос за мовою слова. Якщо голосу немає, застосунок не підмінятиме його російським або іншим випадковим голосом.</p>
+            </div>
+            ${getSpeechVoiceStatusHTML()}
+          </div>
+
+          <!-- CARD 3: Learning Parameters -->
+          <div class="glass-card stagger-item" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+            <div>
+              <h3 class="section-title" style="margin-bottom:6px;">Параметри навчання</h3>
+              <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:14px;">Налаштуй денну ціль слів, відображення транскрипції та початкові дані.</p>
+
+              <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:16px;font-size:13px;font-weight:600;">
+                <input type="checkbox" ${state.showPhonetics ? 'checked' : ''} onchange="state.showPhonetics=this.checked;saveState();showToast('Налаштування транскрипції збережено');" style="width:16px;height:16px;accent-color:#6C5CE7;" />
+                Показувати фонетичну транскрипцію на картках
+              </label>
+
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:6px;">
+                  <span>Денна ціль слів:</span>
+                  <span id="goalSliderLabel" style="color:#9F93FF;font-weight:800;">${state.dailyGoal} слів / день</span>
+                </div>
+                <input type="range" min="5" max="50" step="1" value="${state.dailyGoal}" style="width:100%;accent-color:#6C5CE7;cursor:pointer;"
+                  oninput="document.getElementById('goalSliderLabel').textContent=this.value+' слів / день';state.dailyGoal=Number(this.value);saveState();" />
+              </div>
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--win-inner-border);">
+              <button class="btn-glass-secondary" onclick="resetDemoData()">Скинути демо-дані</button>
+              <button class="btn-glass-secondary" style="color:#F87171;" onclick="clearAllToZero()">Очистити до нуля</button>
+            </div>
+          </div>
+
+          <!-- CARD 4: Supabase Account & JSON Backup -->
+          <div class="glass-card stagger-item" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                <h3 class="section-title">Обліковий запис Supabase та резервна копія</h3>
+                <span id="syncStatusBadge" style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:var(--badge-green-bg);color:var(--badge-green-text);">
+                  ${escapeHtml(state.syncStatus)}
+                </span>
+              </div>
+              <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:14px;">
+                ${state.user
+                  ? `Ви увійшли як <strong>${escapeHtml(state.user.email)}</strong>. Словники та прогрес зберігаються у вашому хмарному акаунті. Gemini працює через захищений сервер WaT.`
+                  : 'Увійдіть або зареєструйтесь через Supabase, щоб увімкнути хмарну синхронізацію словників і прогресу.'}
+              </p>
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn-gel-purple" onclick="openModal('authModal')">
+                ${state.user ? 'Керувати акаунтом' : 'Увійти / Реєстрація'}
+              </button>
+              <button class="btn-glass-secondary" onclick="exportBackupJSON()">Експортувати JSON</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function testGeminiConnection() {
+      if (!state.user?.id) {
+        showToast('Спочатку увійди до WaT.');
+        openModal('authModal');
+        return;
+      }
+      showToast('Перевіряю з’єднання з Gemini…');
+      try {
+        await callGeminiAPI('Відповідай одним словом: Працює');
+        showToast('Gemini підключено й відповідає');
+      } catch (err) {
+        console.warn('Gemini connection test failed:', err);
+        showToast(`Gemini не відповідає: ${String(err.message || 'невідома помилка')}`);
+      }
+    }
+
+    function updateAIReminder(mins) {
+      const val = Number(mins);
+      if (aiReminderTimer) clearInterval(aiReminderTimer);
+      if (val > 0) {
+        state.aiReminderEnabled = true;
+        state.aiReminderInterval = val;
+        aiReminderTimer = setInterval(() => {
+          state.notifications.unshift({
+            id: Date.now(),
+            text: 'AI-нагадування: Час повторити кілька слів для закріплення памʼяті!',
+            read: false,
+            time: 'Щойно'
+          });
+          saveState();
+          renderNotifications();
+          showToast('AI нагадує: час повторити слова!');
+        }, val * 60 * 1000);
+        showToast(`Нагадування увімкнено (кожні ${val} хв)`);
+      } else {
+        state.aiReminderEnabled = false;
+        showToast('Нагадування AI вимкнено');
+      }
+      saveState();
+    }
+
+    function resetDemoData() {
+      const keepTheme = state.theme;
+      const keepKey = '';
+      const keepUser = state.user;
+      const keepChat = state.chatHistory;
+      state = getDefaultState();
+      state.theme = keepTheme;
+      state.geminiApiKey = keepKey;
+      state.user = keepUser;
+      state.syncStatus = keepUser ? 'Синхронізація…' : 'Локально';
+      state.chatHistory = keepChat;
+      saveState();
+      renderCurrentTab(true);
+      showToast('Демо-дані успішно відновлено');
+    }
+
+    function clearAllToZero() {
+      state.dictionaries = [];
+      state.streakDays = 0;
+      state.weekDaysActive = [false, false, false, false, false, false, false];
+      state.weeklyCounts = [0, 0, 0, 0, 0, 0, 0];
+      state.totalReviews = 0;
+      state.lastActivityDate = '';
+      state.aiGeneratedWords = [];
+      state.aiWordsGeneratedCount = 0;
+      saveState();
+      renderCurrentTab(true);
+      showToast('Усі словники та статистику очищено до нуля');
+    }
+
+    function exportBackupJSON() {
+      const dataStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `wat-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Резервну копію JSON завантажено!');
+    }
+
+    /* =========================================================================
+       SUPABASE AUTH MODAL LOGIC
+       ========================================================================= */
+    function renderAuthModalContent() {
+      const box = document.getElementById('authModalBody');
+      if (state.user) {
+        box.innerHTML = `
+          <div style="padding:14px;border-radius:12px;background:var(--pill-bg);margin-bottom:16px;">
+            <div style="font-size:12px;color:var(--text-secondary);">Авторизований користувач:</div>
+            <div style="font-size:15px;font-weight:700;margin-top:3px;">${escapeHtml(state.user.email)}</div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:10px;">
+            <button class="btn-glass-secondary" onclick="closeModal('authModal')">Закрити</button>
+            <button class="btn-gel-purple" onclick="handleSupabaseLogout()">Вийти з акаунту</button>
+          </div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div>
+              <label class="field-label">Електронна пошта (Email)</label>
+              <input type="email" id="authEmailInput" class="aero-input" placeholder="you@example.com" />
+            </div>
+            <div>
+              <label class="field-label">Пароль</label>
+              <input type="password" id="authPassInput" class="aero-input" placeholder="Мінімум 6 символів" />
+            </div>
+            <div style="display:flex;gap:10px;margin-top:6px;">
+              <button class="btn-gel-purple" style="flex:1;" onclick="handleSupabaseAuth('signin')">Увійти</button>
+              <button class="btn-glass-secondary" style="flex:1;" onclick="handleSupabaseAuth('signup')">Реєстрація</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    async function handleSupabaseAuth(mode) {
+      const email = document.getElementById('authEmailInput')?.value.trim();
+      const password = document.getElementById('authPassInput')?.value.trim();
+      if (!email || !password) {
+        showToast('Введіть email та пароль');
+        return;
+      }
+      if (!supabaseClient) {
+        showToast('Клієнт Supabase недоступний');
+        return;
+      }
+      try {
+        let res;
+        if (mode === 'signin') {
+          res = await supabaseClient.auth.signInWithPassword({ email, password });
+        } else {
+          const signupOptions = window.location.protocol === 'http:' || window.location.protocol === 'https:'
+            ? { options: { emailRedirectTo: window.location.origin } }
+            : {};
+          res = await supabaseClient.auth.signUp({ email, password, ...signupOptions });
+        }
+        if (res.error) {
+          showToast(res.error.message);
+          return;
+        }
+        if (res.data?.session?.user) {
+          const cloudReady = await loadCloudStateForUser(res.data.session.user);
+          closeModal('authModal');
+          if (mode === 'signin') {
+            showToast(cloudReady ? 'Вхід успішний. Дані синхронізовано.' : 'Вхід успішний, але хмарна синхронізація ще не налаштована.');
+          } else {
+            showToast(cloudReady ? 'Реєстрація успішна. Хмару підключено.' : 'Реєстрація успішна. Для синхронізації виконай SQL-файл у Supabase.');
+          }
+        } else if (mode === 'signup' && res.data?.user) {
+          showToast('Реєстрацію створено. Перевір пошту та підтверди email, щоб увійти.');
+        } else {
+          showToast('Не вдалося отримати активну сесію. Спробуй увійти ще раз.');
+        }
+      } catch (e) {
+        console.warn('Supabase auth error:', e);
+        showToast('Помилка авторизації Supabase. Перевір мережу та налаштування проєкту.');
+      }
+    }
+
+    async function handleSupabaseLogout() {
+      try {
+        if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+        if (cloudSyncReady && state.user?.id) await syncStateToSupabase();
+        if (supabaseClient) await supabaseClient.auth.signOut();
+      } catch (e) {
+        console.warn('Supabase logout warning:', e);
+      }
+      cloudSyncReady = false;
+      state.user = null;
+      state.syncStatus = 'Локально';
+      saveStateLocally();
+      updateUserHeaderUI();
+      closeModal('authModal');
+      if (currentTab === 'settings') renderCurrentTab(false);
+      showToast('Ви вийшли з акаунту. Локальні дані залишилися в цьому браузері.');
+    }
+
+    function updateUserHeaderUI() {
+      const nameEl = document.getElementById('headerUserName');
+      const avEl = document.getElementById('headerAvatar');
+      if (state.user && state.user.email) {
+        const shortName = state.user.email.split('@')[0];
+        nameEl.textContent = shortName;
+        avEl.textContent = shortName[0].toUpperCase();
+      } else {
+        nameEl.textContent = 'Гість';
+        avEl.textContent = 'Г';
+      }
+    }
+
+    /* =========================================================================
+       MODALS, TOASTS & ESCAPE HELPERS
+       ========================================================================= */
+    function openModal(id) {
+      if (id === 'authModal') renderAuthModalContent();
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function closeModalOnBackdrop(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.add('show');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => box.classList.remove('show'), 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return String(str ?? '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+
+    /* =========================================================================
+       INITIALIZATION ON WINDOW LOAD
+       ========================================================================= */
+    window.onload = async function () {
+      applyThemeAndLogo();
+      updateResponsiveScale();
+      refreshSpeechVoices();
+      if ('speechSynthesis' in window && 'onvoiceschanged' in window.speechSynthesis) {
+        window.speechSynthesis.addEventListener('voiceschanged', refreshSpeechVoices);
+      }
+      updateUserHeaderUI();
+      renderNotifications();
+      updateTrayClock();
+      setInterval(updateTrayClock, 15000);
+      await initializeSupabaseSession();
+      ensureCurrentWeekState();
+      renderCurrentTab(true);
+      if (currentTab === 'settings') renderCurrentTab(false);
+    };
+  </script>
+</body>
 </html>
