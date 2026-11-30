@@ -38,25 +38,37 @@ python -m http.server 5500
 
 ## Публікація через Netlify
 
-1. У Netlify вибери **Add new site → Import an existing project**.
-2. Підключи GitHub і вибери `WaT-Website`.
-3. Build command залиш порожнім; Publish directory — `.`. Ці параметри також записані в `netlify.toml`.
-4. Після публікації Netlify автоматично оновлюватиме сайт після нових комітів у підключену гілку.
+1. У Netlify вибери **Add new site → Import an existing project** і підключи GitHub.
+2. Вибери репозиторій `WaT-Website` та гілку `main` після перевірки змін.
+3. Налаштування збірки вже описані у `netlify.toml`: команда `node scripts/build.mjs`, директорія публікації `dist`, функції — `netlify/functions`.
+4. Після першого деплою додай змінні середовища, потрібні для Gemini (див. розділ нижче), і запусти повторний deploy.
+5. Наступні коміти в підключену гілку Netlify публікуватиме автоматично.
 
 ## Підключення Supabase
 
-1. Відкрий `src/config.js`.
-2. Заміни `YOUR_SUPABASE_PROJECT_URL` та `YOUR_SUPABASE_ANON_KEY` на URL проєкту й **publishable/anon** ключ із налаштувань Supabase.
-3. У Supabase → SQL Editor виконай оновлений `supabase/schema.sql`. Він додає мову перекладу та розширює перелік підтримуваних мов, не видаляючи наявні словники.
-4. У Authentication → Providers увімкни Google.
-5. У Authentication → URL Configuration додай адресу локального сайту та адресу Netlify до Redirect URLs.
-6. Перевір Google-вхід і синхронізацію перед перенесенням власних словників.
+Основний WaT використовує проєкт `language-dictionary`. У `src/config.js` уже вказані його URL і publishable key. У Supabase → SQL Editor виконай оновлений `supabase/schema.sql`: він створює таблиці `dictionaries`, `words`, `activities`, додає таблицю обліку запитів Gemini та копіює наявні 304 записи з `dictionary_words` у нові словники. Стару таблицю не видаляє і не змінює.
+
+У Supabase → Authentication → Providers має бути налаштований Google. У Authentication → URL Configuration встанови Site URL на адресу опублікованого Netlify-сайту та додай redirect URLs для цього домену й локального запуску (`http://localhost:5500/**`). Перший вхід через Google автоматично створює акаунт, наступні входи повертають користувача до його словників.
 
 У браузері можна використовувати лише публічний ключ Supabase (publishable/anon) разом із RLS. **Ніколи не вставляй `service_role` або secret key у фронтенд чи GitHub.** Якщо в тебе вже є таблиці в Supabase, спочатку перевір їхню структуру: SQL-файл створює/налаштовує таблиці WaT і політики.
 
 ## Gemini AI
 
-На сторінці **Налаштування** можна ввести Gemini API key, а на сторінці **AI** перевірити помічника. За замовчуванням використовується модель `gemini-3.8-flash`, назву можна змінити в `src/config.js`. API key зберігається в `localStorage` цього браузера, а не в GitHub. Для публічного сервісу з кількома користувачами краще перенести виклики Gemini на серверну функцію, щоб ключ не зберігався в браузері.
+Gemini працює через серверну Netlify Function `/.netlify/functions/gemini`. Ключ не зберігається у браузері або GitHub. У Netlify додай Environment Variables зі scope **Functions**: `GEMINI_API_KEY`, `GEMINI_MODEL` (необов'язково, за замовчуванням `gemini-3.8-flash`), `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` і `SUPABASE_SERVICE_ROLE_KEY`. Останній ключ — секретний: не додавай його до репозиторію та не надсилай у чат. Функція перевіряє Supabase-сесію та обмежує кількість Gemini-запитів на акаунт за день.
+
+Якщо користувач просить створити список слів, Gemini повертає структуровані поля `word`, `transliteration`, `translation`, `example`, `note`. Кнопка **Додати до мого словника** відкриває перегляд записів і дозволяє вибрати словник. Записи додаються прямо до таблиці `words`, без ручного копіювання текстового формату.
+
+
+### Netlify Environment Variables для Gemini
+
+Додай у Netlify → Project configuration → Environment variables (scope **Functions**):
+- `GEMINI_API_KEY` — приватний ключ Gemini API;
+- `SUPABASE_URL` — URL проєкту Supabase;
+- `SUPABASE_PUBLISHABLE_KEY` — publishable key цього самого проєкту;
+- `SUPABASE_SERVICE_ROLE_KEY` — server-only secret/service-role key, який обходить RLS; тримай його тільки в Netlify;
+- `WAT_AI_DAILY_REQUEST_LIMIT` — необов'язково, денний ліміт (типово 40).
+
+Після зміни змінних виконай новий deploy. Не використовуй секретний ключ у `src/config.js`, HTML, JavaScript браузера або GitHub.
 
 ## Структура
 
