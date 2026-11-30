@@ -1,10 +1,12 @@
 import { cp, mkdir, rm } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const root = new URL("../", import.meta.url);
-const output = new URL("../dist/", import.meta.url);
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const output = path.join(root, "dist");
 
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
-await cp(new URL("../index.html", import.meta.url), new URL("index.html", output));
-await cp(new URL("../src/", import.meta.url), new URL("src/", output), { recursive: true });
+await cp(path.join(root, "index.html"), path.join(output, "index.html"));
+await cp(path.join(root, "src"), path.join(output, "src"), { recursive: true });
 console.log("WaT static site built into dist/");
