@@ -8,6 +8,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Bootstrap 5.3.9 Grid: responsive layout without overriding the custom Aero theme -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap-grid.min.css" />
   <style>
     :root {
       --ui-scale: 1;
@@ -1677,7 +1679,7 @@
           <label class="field-label" for="newDictName">Назва словника *</label>
           <input type="text" id="newDictName" class="aero-input" placeholder="Наприклад: Японська для подорожей" />
         </div>
-        <div class="grid-2">
+        <div class="row row-cols-1 row-cols-lg-2 g-3 bootstrap-grid">
           <div>
             <label class="field-label" for="newDictLang">Мова, яку вивчаєш</label>
             <select id="newDictLang" class="aero-select"></select>
@@ -2614,7 +2616,7 @@
 
         ${matchedDicts.length ? `
           <h3 class="section-title" style="margin-bottom:12px;">Словники</h3>
-          <div class="grid-3" style="margin-bottom:22px;">
+          <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 bootstrap-grid" style="margin-bottom:22px;">
             ${matchedDicts.map(d => renderDictCardHTML(d)).join('')}
           </div>
         ` : ''}
@@ -2688,7 +2690,7 @@
           <p class="page-subtitle">Твій мовний простір готовий до нових досягнень сьогодні.</p>
         </div>
 
-        <div class="grid-2 stagger-item" style="margin-bottom:18px;">
+        <div class="row row-cols-1 row-cols-xl-2 g-3 bootstrap-grid stagger-item" style="margin-bottom:18px;">
           <!-- Card 1: Time to Review -->
           <div class="glass-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
             <div>
@@ -2755,7 +2757,7 @@
             <button class="btn-glass-secondary" onclick="switchTab('dictionaries')">Усі словники →</button>
           </div>
           ${recentWords.length ? `
-            <div class="grid-2">
+            <div class="row row-cols-1 row-cols-md-2 g-3 bootstrap-grid">
               ${recentWords.map(w => `
                 <div style="padding:12px 14px;border-radius:12px;background:var(--pill-bg);border:1px solid var(--card-border);display:flex;align-items:center;justify-content:space-between;gap:10px;">
                   <div>
@@ -2828,7 +2830,7 @@
         </div>
 
         ${state.dictionaries.length ? `
-          <div class="grid-3">
+          <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 bootstrap-grid">
             ${state.dictionaries.map(d => renderDictCardHTML(d)).join('')}
           </div>
         ` : `
@@ -3526,7 +3528,7 @@
           <p class="page-subtitle">Детальна статистика вивчених слів, повторень та прогресу за мовами.</p>
         </div>
 
-        <div class="grid-4 stagger-item" style="margin-bottom:20px;">
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 bootstrap-grid stagger-item" style="margin-bottom:20px;">
           <div class="glass-card">
             <div style="font-size:12px;color:var(--text-secondary);font-weight:600;">Усього слів</div>
             <div style="font-size:28px;font-weight:800;margin-top:6px;">${allWords.length}</div>
@@ -3545,7 +3547,7 @@
           </div>
         </div>
 
-        <div class="grid-2 stagger-item">
+        <div class="row row-cols-1 row-cols-xl-2 g-3 bootstrap-grid stagger-item">
           <!-- Left: Wide Activity Chart -->
           ${renderWeeklyChartHTML('Твоя активність')}
 
@@ -3603,7 +3605,7 @@
           </div>
         </div>
 
-        <div class="grid-3">
+        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 bootstrap-grid">
           ${list.map(a => `
             <div class="glass-card stagger-item" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;opacity:${a.unlocked ? '1' : '0.78'};">
               <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
@@ -3886,7 +3888,7 @@
           <p class="page-subtitle">Персоналізація інтерфейсу Aero, голоси для мов, підключення Gemini AI та хмарна синхронізація.</p>
         </div>
 
-        <div class="grid-2">
+        <div class="row row-cols-1 row-cols-xl-2 g-3 bootstrap-grid">
           <!-- CARD 1: Aero Glass Appearance -->
           <div class="glass-card stagger-item" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
             <div>
