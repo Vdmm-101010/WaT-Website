@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WaT — Windows 7 Aero · Preview v2</title>
+  <title>WaT — Windows 7 Aero</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1706,7 +1706,7 @@
         const parsed = JSON.parse(raw);
         delete parsed.prideLogo; // legacy setting removed from the interface
         const loaded = { ...getDefaultState(), ...parsed };
-        // Remove any legacy Gemini key previously stored in this browser.
+        // Remove an old personal API key from this browser; WaT now uses the server key.
         if (loaded.geminiApiKey) {
           loaded.geminiApiKey = '';
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(loaded)); } catch (e) {}
@@ -3314,7 +3314,7 @@
                 <span style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;
                   background:${hasKey ? 'var(--badge-green-bg)' : 'rgba(108,92,231,0.2)'};
                   color:${hasKey ? 'var(--badge-green-text)' : '#A89CFF'};">
-                  ${hasKey ? 'Gemini Live' : 'Увійди для Gemini'}
+                  ${hasKey ? 'Gemini Live' : 'Потрібен вхід'}
                 </span>
               </div>
               <button class="btn-glass-secondary" style="padding:5px 10px;font-size:11.5px;" onclick="clearAIChat()">Очистити</button>
@@ -3401,7 +3401,7 @@
     }
 
     async function callGeminiAPI(promptText) {
-      if (!supabaseClient) throw new Error('Supabase не налаштовано. Онови сторінку або звернися до адміністратора WaT.');
+      if (!supabaseClient) throw new Error('Supabase не налаштовано.');
       const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
       if (sessionError) throw sessionError;
       const accessToken = sessionData?.session?.access_token;
@@ -3417,9 +3417,9 @@
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data?.error || `Gemini service error: HTTP ${res.status}`);
-      const text = typeof data?.text === 'string' ? data.text.trim() : '';
-      if (!text) throw new Error('Gemini повернув порожню відповідь. Спробуй ще раз.');
-      return text;
+      const answer = typeof data?.text === 'string' ? data.text.trim() : '';
+      if (!answer) throw new Error('Gemini повернув порожню відповідь.');
+      return answer;
     }
 
     async function sendAIMessage(presetText = null) {
@@ -3498,7 +3498,7 @@
         showToast(`Gemini згенерував ${normalized.length} слів`);
       } catch (err) {
         console.warn('Gemini word generation error:', err);
-        showToast(`Помилка генерації: ${String(err.message || 'перевір вхід до WaT та налаштування Gemini на сервері')}`);
+        showToast(`Помилка генерації: ${String(err.message || 'перевір вхід до WaT та серверні налаштування Gemini')}`);
       } finally {
         const currentBtn = document.getElementById('aiGenBtn');
         if (currentBtn) { currentBtn.disabled = false; currentBtn.textContent = '+ Згенерувати 4 слова'; }
