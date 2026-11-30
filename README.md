@@ -4,7 +4,7 @@
 
 ## Netlify
 
-Підключи репозиторій до Netlify та використовуй кореневу папку як Publish directory. Налаштування вже в `netlify.toml`; серверна функція Gemini розміщена в `netlify/functions/gemini.mjs`.
+Підключи репозиторій до Netlify. Збірка виконується командою `node scripts/build.mjs`, директорія публікації — `dist`; серверна функція Gemini розміщена в `netlify/functions/gemini.mjs` і не потрапляє до публічної збірки.
 
 Додай у Netlify → Project configuration → Environment variables (для Functions):
 
