@@ -1833,7 +1833,58 @@
           saveStateLocally();
         } else {
           state.user = { id: user.id, email: user.email };
-          state.syncStatus = 'Збереження першої копії…';
+
+          // First-time migration: bring the existing relational WaT dictionaries
+          // into Aero v3's per-user cloud state without deleting the source rows.
+          const { data: oldDictionaries, error: dictionariesError } = await supabaseClient
+            .from('dictionaries')
+            .select('id,name,language_code,translation_language_code,created_at')
+            .eq('user_id', user.id)
+            .order('created_at', { ascending: true });
+          if (dictionariesError) throw dictionariesError;
+
+          if (Array.isArray(oldDictionaries) && oldDictionaries.length) {
+            const { data: oldWords, error: wordsError } = await supabaseClient
+              .from('words')
+              .select('id,dictionary_id,word,transliteration,translation,example,note,review_stage,last_reviewed,due_at,created_at')
+              .eq('user_id', user.id);
+            if (wordsError) throw wordsError;
+
+            const wordsByDictionary = new Map();
+            (oldWords || []).forEach(word => {
+              const list = wordsByDictionary.get(word.dictionary_id) || [];
+              list.push({
+                id: word.id,
+                term: word.word || '',
+                translit: word.transliteration || '',
+                meaning: word.translation || '',
+                example: word.example || '',
+                exampleTrans: '',
+                note: word.note || '',
+                mastered: Number(word.review_stage || 0) >= 2,
+                reviews: Number(word.review_stage || 0),
+                reviewStage: Number(word.review_stage || 0),
+                intervalDays: Number(word.review_stage || 0) >= 2 ? 7 : 0,
+                lastReviewedAt: word.last_reviewed || null,
+                dueAt: word.due_at || null
+              });
+              wordsByDictionary.set(word.dictionary_id, list);
+            });
+
+            state.dictionaries = oldDictionaries.map(dictionary => ({
+              id: dictionary.id,
+              name: dictionary.name,
+              lang: dictionary.language_code || 'en',
+              transLang: dictionary.translation_language_code || 'uk',
+              level: 'A1',
+              description: '',
+              words: wordsByDictionary.get(dictionary.id) || []
+            }));
+            selectedDictId = state.dictionaries[0]?.id || null;
+            state.syncStatus = 'Перенесення наявних словників…';
+          } else {
+            state.syncStatus = 'Збереження першої копії…';
+          }
         }
         cloudSyncReady = true;
         if (!data?.payload) {
