@@ -1633,48 +1633,7 @@
         ],
         aiGeneratedWords: [],
         aiWordsGeneratedCount: 0,
-        dictionaries: [
-          {
-            id: 'dict-ja-1',
-            name: 'Японська: Основи та спілкування',
-            lang: 'ja',
-            transLang: 'uk',
-            level: 'A1',
-            description: 'Базова лексика, ввічливі фрази та повсякденні слова для старту.',
-            words: [
-              { id: 'w1', term: 'こんにちは', translit: 'Konnichiwa', meaning: 'Добрий день / Привіт', example: 'こんにちは、お元気ですか？', exampleTrans: 'Добрий день, як ваші справи?', mastered: true, reviews: 3 },
-              { id: 'w2', term: 'ありがとうございます', translit: 'Arigatō gozaimasu', meaning: 'Дуже дякую', example: 'いつもありがとうございます。', exampleTrans: 'Завжди вам дуже вдячний.', mastered: true, reviews: 4 },
-              { id: 'w3', term: '水', translit: 'Mizu', meaning: 'Вода', example: '冷たい水をください。', exampleTrans: 'Дайте, будь ласка, холодної води.', mastered: false, reviews: 1 },
-              { id: 'w4', term: '友達', translit: 'Tomodachi', meaning: 'Друг', example: '彼は私の大切な友達です。', exampleTrans: 'Він мій близький друг.', mastered: false, reviews: 0 }
-            ]
-          },
-          {
-            id: 'dict-sr-1',
-            name: 'Сербська для життя та подорожей',
-            lang: 'sr',
-            transLang: 'uk',
-            level: 'A2',
-            description: 'Корисні вирази для Белграда, кафе та знайомств.',
-            words: [
-              { id: 'w5', term: 'Здраво', translit: 'Zdravo', meaning: 'Привіт', example: 'Здраво, како си данас?', exampleTrans: 'Привіт, як ти сьогодні?', mastered: true, reviews: 3 },
-              { id: 'w6', term: 'Хвала пуно', translit: 'Hvala puno', meaning: 'Дуже дякую', example: 'Хвала пуно на помоћи!', exampleTrans: 'Дуже дякую за допомогу!', mastered: false, reviews: 1 },
-              { id: 'w7', term: 'Кафа', translit: 'Kafa', meaning: 'Кава', example: 'Желим једну домаћу кафу.', exampleTrans: 'Я хочу одну домашню каву.', mastered: false, reviews: 0 }
-            ]
-          },
-          {
-            id: 'dict-be-1',
-            name: 'Беларуская мова: Мілагучныя словы',
-            lang: 'be',
-            transLang: 'uk',
-            level: 'B1',
-            description: 'Красиві та влучні білоруські слова та вислови.',
-            words: [
-              { id: 'w8', term: 'Дзякуй', translit: 'Dziakuj', meaning: 'Дякую', example: 'Вялікі дзякуй за запрашэнне!', exampleTrans: 'Велике дякую за запрошення!', mastered: true, reviews: 3 },
-              { id: 'w9', term: 'Каханне', translit: 'Kachannie', meaning: 'Кохання', example: 'Каханне акрыляе чалавека.', exampleTrans: 'Кохання окрилює людину.', mastered: false, reviews: 1 },
-              { id: 'w10', term: 'Марыць', translit: 'Maryć', meaning: 'Мріяти', example: 'Трэба заўсёды марыць пра лепшае.', exampleTrans: 'Треба завжди мріяти про краще.', mastered: false, reviews: 0 }
-            ]
-          }
-        ]
+        dictionaries: []
       };
     }
 
@@ -1706,6 +1665,11 @@
         const parsed = JSON.parse(raw);
         delete parsed.prideLogo; // legacy setting removed from the interface
         const loaded = { ...getDefaultState(), ...parsed };
+        // Remove the preview-only sample dictionaries from older browser saves.
+        const demoDictionaryIds = new Set(['dict-ja-1', 'dict-sr-1', 'dict-be-1']);
+        if (Array.isArray(loaded.dictionaries)) {
+          loaded.dictionaries = loaded.dictionaries.filter(dictionary => !demoDictionaryIds.has(dictionary?.id));
+        }
         // Remove an old personal API key from this browser; WaT now uses the server key.
         if (loaded.geminiApiKey) {
           loaded.geminiApiKey = '';
@@ -1801,12 +1765,20 @@
       cloudSyncReady = false;
       if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
       const localState = { ...state };
-      const localOnly = {
-        geminiApiKey: localState.geminiApiKey || '',
-        chatHistory: localState.chatHistory || getDefaultState().chatHistory,
-        notifications: localState.notifications || getDefaultState().notifications,
+      const defaults = getDefaultState();
+      const sameLocalUser = localState.user?.id === user.id;
+      const localOnly = sameLocalUser ? {
+        geminiApiKey: '',
+        chatHistory: localState.chatHistory || defaults.chatHistory,
+        notifications: localState.notifications || defaults.notifications,
         aiReminderEnabled: Boolean(localState.aiReminderEnabled),
         aiReminderInterval: localState.aiReminderInterval || 30
+      } : {
+        geminiApiKey: '',
+        chatHistory: defaults.chatHistory,
+        notifications: defaults.notifications,
+        aiReminderEnabled: false,
+        aiReminderInterval: 30
       };
       // Keep a recoverable local snapshot before accepting the cloud copy.
       if (Array.isArray(localState.dictionaries) && localState.dictionaries.length) {
@@ -1832,7 +1804,18 @@
           };
           saveStateLocally();
         } else {
-          state.user = { id: user.id, email: user.email };
+          // A new account starts empty. Do not reuse guest data or another user's local dictionaries.
+          state = {
+            ...defaults,
+            theme: localState.theme || defaults.theme,
+            dailyGoal: Number(localState.dailyGoal) || defaults.dailyGoal,
+            showPhonetics: localState.showPhonetics !== false,
+            geminiModel: localState.geminiModel || defaults.geminiModel,
+            ...localOnly,
+            user: { id: user.id, email: user.email },
+            syncStatus: 'Збереження першої копії…'
+          };
+          selectedDictId = null;
 
           // First-time migration: bring the existing relational WaT dictionaries
           // into Aero v3's per-user cloud state without deleting the source rows.
@@ -1883,6 +1866,7 @@
             selectedDictId = state.dictionaries[0]?.id || null;
             state.syncStatus = 'Перенесення наявних словників…';
           } else {
+            selectedDictId = null;
             state.syncStatus = 'Збереження першої копії…';
           }
         }
@@ -1914,6 +1898,23 @@
       }
     }
 
+    function resetToGuestState() {
+      const previous = state || getDefaultState();
+      const defaults = getDefaultState();
+      state = {
+        ...defaults,
+        theme: previous.theme || defaults.theme,
+        dailyGoal: Number(previous.dailyGoal) || defaults.dailyGoal,
+        showPhonetics: previous.showPhonetics !== false,
+        geminiModel: previous.geminiModel || defaults.geminiModel,
+        user: null,
+        syncStatus: 'Локально'
+      };
+      selectedDictId = null;
+      saveStateLocally();
+      updateUserHeaderUI();
+    }
+
     async function initializeSupabaseSession() {
       if (!supabaseClient) return;
       try {
@@ -1922,20 +1923,21 @@
         if (data?.session?.user) {
           await loadCloudStateForUser(data.session.user);
         } else {
-          state.user = null;
-          state.syncStatus = 'Локально';
           cloudSyncReady = false;
-          updateUserHeaderUI();
+          if (state.user?.id) {
+            resetToGuestState();
+          } else {
+            state.user = null;
+            state.syncStatus = 'Локально';
+            updateUserHeaderUI();
+          }
         }
         supabaseClient.auth.onAuthStateChange((event, session) => {
           // Run outside the auth callback to avoid blocking Supabase's internal lock.
           setTimeout(() => {
             if (event === 'SIGNED_OUT') {
               cloudSyncReady = false;
-              state.user = null;
-              state.syncStatus = 'Локально';
-              saveStateLocally();
-              updateUserHeaderUI();
+              resetToGuestState();
               if (currentTab === 'settings') renderCurrentTab(false);
             } else if (event === 'SIGNED_IN' && session?.user &&
                        (!cloudSyncReady || state.user?.id !== session.user.id)) {
@@ -3656,7 +3658,7 @@
             </div>
 
             <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--win-inner-border);">
-              <button class="btn-glass-secondary" onclick="resetDemoData()">Скинути демо-дані</button>
+              <button class="btn-glass-secondary" onclick="resetDemoData()">Скинути до початкового стану</button>
               <button class="btn-glass-secondary" style="color:#F87171;" onclick="clearAllToZero()">Очистити до нуля</button>
             </div>
           </div>
@@ -3742,7 +3744,7 @@
       state.chatHistory = keepChat;
       saveState();
       renderCurrentTab(true);
-      showToast('Демо-дані успішно відновлено');
+      showToast('Початковий стан WaT відновлено');
     }
 
     function clearAllToZero() {
@@ -3826,7 +3828,7 @@
           res = await supabaseClient.auth.signInWithPassword({ email, password });
         } else {
           const signupOptions = window.location.protocol === 'http:' || window.location.protocol === 'https:'
-            ? { options: { emailRedirectTo: window.location.origin } }
+            ? { options: { emailRedirectTo: window.location.origin + window.location.pathname } }
             : {};
           res = await supabaseClient.auth.signUp({ email, password, ...signupOptions });
         }
@@ -3862,10 +3864,7 @@
         console.warn('Supabase logout warning:', e);
       }
       cloudSyncReady = false;
-      state.user = null;
-      state.syncStatus = 'Локально';
-      saveStateLocally();
-      updateUserHeaderUI();
+      resetToGuestState();
       closeModal('authModal');
       if (currentTab === 'settings') renderCurrentTab(false);
       showToast('Ви вийшли з акаунту. Локальні дані залишилися в цьому браузері.');
