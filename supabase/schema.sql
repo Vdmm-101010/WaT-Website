@@ -94,7 +94,7 @@ create policy "Users manage their own activities" on public.activities
 -- Daily Gemini usage log. Only the Netlify server function uses the secret key
 -- to read and write this table; browser roles have no direct access.
 create table if not exists public.wat_ai_usage (
-  id bigint generated always as identity primary key,
+  id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
   created_at timestamptz not null default now()
 );
@@ -148,7 +148,7 @@ select
   coalesce(dw.latin, ''),
   coalesce(dw.translation, ''),
   coalesce(dw.example, ''),
-  concat_ws(E'\\n',
+  concat_ws(E'\n',
     nullif(btrim(coalesce(dw.notes, '')), ''),
     case when nullif(btrim(coalesce(dw.pronunciation, '')), '') is not null
       then 'Вимова: ' || btrim(dw.pronunciation) else null end
