@@ -40,7 +40,7 @@ python -m http.server 5500
 
 1. У Netlify вибери **Add new site → Import an existing project** і підключи GitHub.
 2. Вибери репозиторій `WaT-Website` та гілку `main` після перевірки змін.
-3. Налаштування збірки вже описані у `netlify.toml`: команда `node scripts/build.mjs`, директорія публікації `dist`, функції — `netlify/functions`.
+3. Налаштування збірки вже описані у `netlify.toml`: команда `node scripts/build.mjs`, директорія публікації `dist`, функції — `netlify/functions`. Версія Node.js 22 задається файлом `.nvmrc`.
 4. Після першого деплою додай змінні середовища, потрібні для Gemini (див. розділ нижче), і запусти повторний deploy.
 5. Наступні коміти в підключену гілку Netlify публікуватиме автоматично.
 
@@ -61,7 +61,7 @@ Gemini працює через серверну Netlify Function `/.netlify/func
 
 ### Netlify Environment Variables для Gemini
 
-Додай у Netlify → Project configuration → Environment variables (scope **Functions**):
+Додай у Netlify → Project configuration → Environment variables. Якщо Netlify показує поле Scope, обери **Functions** (або всі scopes); змінні мають бути доступні серверним функціям:
 - `GEMINI_API_KEY` — приватний ключ Gemini API;
 - `SUPABASE_URL` — URL проєкту Supabase;
 - `SUPABASE_PUBLISHABLE_KEY` — publishable key цього самого проєкту;
