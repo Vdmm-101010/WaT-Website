@@ -3348,12 +3348,12 @@
             'Поясни різницю між часами дієслів'
           ];
 
-      const hasKey = Boolean(state.user?.id);
+      const hasAccount = Boolean(state.user?.id);
 
       return `
         <div class="stagger-item" style="margin-bottom:18px;">
           <h1 class="page-title">AI Мовний центр</h1>
-          <p class="page-subtitle">Персональний репетитор Gemini та розумний генератор слів одразу у твої словники.</p>
+          <p class="page-subtitle">Інтерфейс Aero v3 збережено. Онлайн-відповіді AI не підключені у статичній версії сайту.</p>
         </div>
 
         <div class="ai-workspace">
@@ -3363,9 +3363,8 @@
               <div style="display:flex;align-items:center;gap:8px;">
                 <span class="section-title">AI Чат-репетитор</span>
                 <span style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;
-                  background:${hasKey ? 'var(--badge-green-bg)' : 'rgba(108,92,231,0.2)'};
-                  color:${hasKey ? 'var(--badge-green-text)' : '#A89CFF'};">
-                  ${hasKey ? 'Gemini Live' : 'Потрібен вхід'}
+                  background:var(--badge-gray-bg);color:var(--badge-gray-text);">
+                  ${hasAccount ? 'AI API не підключено' : 'Увійди до WaT'}
                 </span>
               </div>
               <button class="btn-glass-secondary" style="padding:5px 10px;font-size:11.5px;" onclick="clearAIChat()">Очистити</button>
@@ -3395,8 +3394,8 @@
 
             <!-- Input + Send Button -->
             <form onsubmit="event.preventDefault();sendAIMessage();" style="display:flex;gap:8px;">
-              <input type="text" id="aiChatInput" class="aero-input" placeholder="Запитай у Gemini про граматику, слова чи переклад..." />
-              <button type="submit" class="btn-gel-purple" id="aiSendBtn">Надіслати</button>
+              <input type="text" id="aiChatInput" class="aero-input" placeholder="AI API не підключено у цій версії" disabled />
+              <button type="submit" class="btn-gel-purple" id="aiSendBtn" disabled>Не підключено</button>
             </form>
           </div>
 
@@ -3404,7 +3403,7 @@
           <div class="glass-card stagger-item ai-generator-panel" style="display:flex;flex-direction:column;gap:12px;">
             <div>
               <h3 class="section-title" style="margin-bottom:4px;">AI Генератор слів у словник</h3>
-              <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:14px;">Обери словник, вкажи тему — і AI підбере 4 корисні слова з транскрипцією та прикладами.</p>
+              <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:14px;">Форма та попередній перегляд збережені. Онлайн-генерація AI у цій безкоштовній версії не підключена.</p>
 
               <div style="display:flex;flex-direction:column;gap:11px;margin-bottom:14px;">
                 <div>
@@ -3417,7 +3416,7 @@
                   <label class="field-label">Тема або ситуація</label>
                   <input type="text" id="aiGenTopicInput" class="aero-input" placeholder="Наприклад: У ресторані, Аеропорт, Емоції..." />
                 </div>
-                <button class="btn-gel-purple" id="aiGenBtn" onclick="generateAIWords()">+ Згенерувати 4 слова</button>
+                <button class="btn-gel-purple" id="aiGenBtn" disabled>AI API не підключено</button>
               </div>
 
               <!-- Generated Preview Cards -->
@@ -3451,26 +3450,8 @@
       renderCurrentTab(false);
     }
 
-    async function callGeminiAPI(promptText) {
-      if (!supabaseClient) throw new Error('Supabase не налаштовано.');
-      const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
-      if (sessionError) throw sessionError;
-      const accessToken = sessionData?.session?.access_token;
-      if (!accessToken) throw new Error('Спочатку увійди до WaT, щоб користуватися Gemini.');
-
-      const res = await fetch('/.netlify/functions/gemini', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${accessToken}`
-        },
-        body: JSON.stringify({ prompt: String(promptText || '') })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data?.error || `Gemini service error: HTTP ${res.status}`);
-      const answer = typeof data?.text === 'string' ? data.text.trim() : '';
-      if (!answer) throw new Error('Gemini повернув порожню відповідь.');
-      return answer;
+    async function callGeminiAPI() {
+      throw new Error('AI API не підключений у безкоштовній статичній версії GitHub Pages. Обліковий запис, словники, повторення та хмарна синхронізація працюють окремо.');
     }
 
     async function sendAIMessage(presetText = null) {
@@ -3585,7 +3566,7 @@
       return `
         <div class="stagger-item" style="margin-bottom:20px;">
           <h1 class="page-title">Налаштування</h1>
-          <p class="page-subtitle">Персоналізація інтерфейсу Aero, голоси для мов, підключення Gemini AI та хмарна синхронізація.</p>
+          <p class="page-subtitle">Персоналізація інтерфейсу Aero, системні голоси мов та хмарна синхронізація.</p>
         </div>
 
         <div class="grid-2">
@@ -3604,18 +3585,18 @@
           <!-- CARD 2: Gemini AI -->
           <div class="glass-card stagger-item" style="display:flex;flex-direction:column;gap:12px;">
             <div>
-              <h3 class="section-title" style="margin-bottom:4px;">Gemini AI</h3>
+              <h3 class="section-title" style="margin-bottom:4px;">AI-консультант під час розробки</h3>
               <p style="font-size:12.5px;color:var(--text-secondary);">
-                Gemini працює через захищений сервер WaT. Особистий API-ключ не потрібен і не зберігається у браузері.
-                Увійди в акаунт, щоб користуватися чатом і генератором словника.
+                ChatGPT використовувався як консультант під час створення WaT. У самій безкоштовній статичній версії сайту зовнішній AI API не підключений.
+                Це не впливає на вхід, словники, повторення чи синхронізацію.
               </p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn-gel-purple" onclick="testGeminiConnection()">Перевірити Gemini</button>
-              <span style="align-self:center;font-size:11px;color:var(--text-muted);">Модель: Gemini 3.8 Flash</span>
+              <button class="btn-glass-secondary" disabled>AI API не підключено</button>
+              <span style="align-self:center;font-size:11px;color:var(--text-muted);">AI — консультант під час розробки</span>
             </div>
             <div>
-              <label class="field-label">Нагадування AI</label>
+              <label class="field-label">Нагадування для повторення</label>
               <select class="aero-select" onchange="updateAIReminder(this.value)">
                 <option value="0" ${!state.aiReminderEnabled ? 'selected' : ''}>Вимкнено</option>
                 <option value="15" ${state.aiReminderEnabled && state.aiReminderInterval == 15 ? 'selected' : ''}>Кожні 15 хв</option>
@@ -3713,18 +3694,18 @@
         aiReminderTimer = setInterval(() => {
           state.notifications.unshift({
             id: Date.now(),
-            text: 'AI-нагадування: Час повторити кілька слів для закріплення памʼяті!',
+            text: 'Нагадування WaT: час повторити кілька слів для закріплення памʼяті!',
             read: false,
             time: 'Щойно'
           });
           saveState();
           renderNotifications();
-          showToast('AI нагадує: час повторити слова!');
+          showToast('Час повторити слова!');
         }, val * 60 * 1000);
         showToast(`Нагадування увімкнено (кожні ${val} хв)`);
       } else {
         state.aiReminderEnabled = false;
-        showToast('Нагадування AI вимкнено');
+        showToast('Нагадування вимкнено');
       }
       saveState();
     }
@@ -3826,7 +3807,7 @@
           res = await supabaseClient.auth.signInWithPassword({ email, password });
         } else {
           const signupOptions = window.location.protocol === 'http:' || window.location.protocol === 'https:'
-            ? { options: { emailRedirectTo: window.location.origin } }
+            ? { options: { emailRedirectTo: new URL('.', window.location.href).href } }
             : {};
           res = await supabaseClient.auth.signUp({ email, password, ...signupOptions });
         }
