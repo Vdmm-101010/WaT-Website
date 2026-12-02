@@ -1664,7 +1664,7 @@
 
       .home-summary-grid {
         display: grid;
-        grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 18px;
         margin-right: 0 !important;
         margin-left: 0 !important;
@@ -2126,6 +2126,58 @@
     @media (max-width: 370px) {
       .recent-words-grid { grid-template-columns: 1fr; }
       .achievement-grid { grid-template-columns: 1fr; }
+    }
+
+
+    /* Desktop: the review panel gains height only; the streak panel keeps its original size. */
+    @media (min-width: 1000px) {
+      .home-review-card { min-height: 228px !important; }
+      .home-streak-card { min-height: 188px !important; }
+    }
+
+    /* Settings: independent stacks avoid blank gaps caused by the height of the Gemini card. */
+    @media (min-width: 1200px) {
+      .settings-layout {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 18px;
+        row-gap: 0;
+        width: 100%;
+        margin: 0 !important;
+      }
+      .settings-layout > .settings-column {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+        min-width: 0;
+      }
+      .settings-layout > .settings-column > .col {
+        flex: 0 0 auto;
+        width: 100%;
+        max-width: none;
+        padding: 0;
+        margin: 0;
+        min-width: 0;
+      }
+    }
+
+    /* Below desktop, flatten the two stacks and preserve the original mobile order. */
+    @media (max-width: 1199.98px) {
+      .settings-layout > .settings-column { display: contents; }
+      .settings-layout > .settings-column > .col {
+        flex: 0 0 auto;
+        width: 100%;
+        max-width: 100%;
+        padding-right: calc(var(--bs-gutter-x) * .5);
+        padding-left: calc(var(--bs-gutter-x) * .5);
+        margin-top: var(--bs-gutter-y);
+      }
+      .settings-theme-col { order: 1; }
+      .settings-gemini-col { order: 2; }
+      .settings-learning-col { order: 3; }
+      .settings-voice-col { order: 4; }
+      .settings-account-col { order: 5; }
     }
 
   </style>
@@ -3297,7 +3349,7 @@
 
         <div class="row row-cols-1 row-cols-xl-2 g-3 bootstrap-grid home-summary-grid stagger-item" style="margin-bottom:18px;">
           <!-- Card 1: Time to Review -->
-          <div class="col"><div class="glass-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+          <div class="col"><div class="glass-card home-review-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
             <div>
               <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
                 <span class="section-title">Час повторити слова</span>
@@ -3320,7 +3372,7 @@
           </div></div>
 
           <!-- Card 2: Streak -->
-          <div class="col"><div class="glass-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+          <div class="col"><div class="glass-card home-streak-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
             <div class="home-streak-heading" style="display:flex;align-items:center;justify-content:space-between;">
               <div>
                 <div class="section-title">Твоя серія</div>
@@ -4522,9 +4574,10 @@
           <p class="page-subtitle">Персоналізація теми, голоси для мов, підключення Gemini AI та хмарна синхронізація.</p>
         </div>
 
-        <div class="row row-cols-1 row-cols-xl-2 g-3 bootstrap-grid">
+        <div class="row row-cols-1 row-cols-xl-2 g-3 bootstrap-grid settings-layout">
+          <div class="settings-column settings-column-left">
           <!-- CARD 1: Interface Theme -->
-          <div class="col"><div class="glass-card stagger-item settings-theme-card">
+          <div class="col settings-theme-col"><div class="glass-card stagger-item settings-theme-card">
             <div>
               <h3 class="section-title" style="margin-bottom:6px;">Тема інтерфейсу</h3>
               <p class="settings-description">Обери світлу або темну тему WaT.</p>
@@ -4541,8 +4594,70 @@
             </div>
           </div></div>
 
+          <!-- CARD 3: Learning Parameters -->
+          <div class="col settings-learning-col"><div class="glass-card stagger-item learning-settings-card">
+            <div class="learning-settings-head">
+              <div>
+                <h3 class="section-title">Параметри навчання</h3>
+                <p class="settings-description">Невеликі налаштування щоденного навчання.</p>
+              </div>
+              <span class="learning-goal-badge">${state.dailyGoal} слів / день</span>
+            </div>
+
+            <div class="learning-progress-box">
+              <div class="learning-progress-copy">
+                <span>Сьогодні вивчено</span>
+                <strong>${state.weeklyCounts[getTodayIndex()] || 0} / ${state.dailyGoal}</strong>
+              </div>
+              <div class="prog-track">
+                <div class="prog-fill" style="width:${Math.min(100, ((state.weeklyCounts[getTodayIndex()] || 0) / Math.max(1, state.dailyGoal)) * 100)}%;"></div>
+              </div>
+            </div>
+
+            <div class="learning-goal-control">
+              <div class="learning-control-label">
+                <label for="goalRange">Денна ціль</label>
+                <output id="goalSliderLabel">${state.dailyGoal}</output>
+              </div>
+              <input id="goalRange" type="range" min="5" max="50" step="1" value="${state.dailyGoal}" oninput="document.getElementById('goalSliderLabel').textContent=this.value;state.dailyGoal=Number(this.value);saveState();" />
+              <div class="goal-presets" aria-label="Швидкий вибір денної цілі">
+                ${[10, 15, 20, 30].map(value => `<button type="button" class="goal-preset ${state.dailyGoal === value ? 'selected' : ''}" aria-pressed="${state.dailyGoal === value}" onclick="setDailyGoal(${value})">${value}</button>`).join('')}
+              </div>
+            </div>
+
+            <label class="learning-phonetics-toggle">
+              <input type="checkbox" ${state.showPhonetics ? 'checked' : ''} onchange="state.showPhonetics=this.checked;saveState();showToast('Налаштування транскрипції збережено');" />
+              <span>Показувати фонетичну транскрипцію на картках</span>
+            </label>
+          </div></div>
+
+          <!-- CARD 4: Supabase Account & JSON Backup -->
+          <div class="col settings-account-col"><div class="glass-card stagger-item" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                <h3 class="section-title">Обліковий запис Supabase та резервна копія</h3>
+                <span id="syncStatusBadge" style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:var(--badge-green-bg);color:var(--badge-green-text);">
+                  ${escapeHtml(state.syncStatus)}
+                </span>
+              </div>
+              <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:14px;">
+                ${state.user
+                  ? `Ви увійшли як <strong>${escapeHtml(state.user.email)}</strong>. Словники та прогрес зберігаються у вашому хмарному акаунті. Gemini працює через захищений сервер WaT.`
+                  : 'Увійдіть або зареєструйтесь через Supabase, щоб увімкнути хмарну синхронізацію словників і прогресу.'}
+              </p>
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn-gel-purple" onclick="openModal('authModal')">
+                ${state.user ? 'Керувати акаунтом' : 'Увійти / Реєстрація'}
+              </button>
+              <button class="btn-glass-secondary" onclick="exportBackupJSON()">Експортувати JSON</button>
+            </div>
+          </div></div>
+          </div>
+          <div class="settings-column settings-column-right">
           <!-- CARD 2: Gemini AI -->
-          <div class="col"><div class="glass-card stagger-item" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="col settings-gemini-col"><div class="glass-card stagger-item" style="display:flex;flex-direction:column;gap:12px;">
             <div>
               <h3 class="section-title" style="margin-bottom:4px;">Gemini AI</h3>
               <p style="font-size:12.5px;color:var(--text-secondary);">
@@ -4582,76 +4697,17 @@
             </div>
           </div></div>
 
-          <!-- CARD 3: Learning Parameters -->
-          <div class="col"><div class="glass-card stagger-item learning-settings-card">
-            <div class="learning-settings-head">
-              <div>
-                <h3 class="section-title">Параметри навчання</h3>
-                <p class="settings-description">Невеликі налаштування щоденного навчання.</p>
-              </div>
-              <span class="learning-goal-badge">${state.dailyGoal} слів / день</span>
-            </div>
-
-            <div class="learning-progress-box">
-              <div class="learning-progress-copy">
-                <span>Сьогодні вивчено</span>
-                <strong>${state.weeklyCounts[getTodayIndex()] || 0} / ${state.dailyGoal}</strong>
-              </div>
-              <div class="prog-track">
-                <div class="prog-fill" style="width:${Math.min(100, ((state.weeklyCounts[getTodayIndex()] || 0) / Math.max(1, state.dailyGoal)) * 100)}%;"></div>
-              </div>
-            </div>
-
-            <div class="learning-goal-control">
-              <div class="learning-control-label">
-                <label for="goalRange">Денна ціль</label>
-                <output id="goalSliderLabel">${state.dailyGoal}</output>
-              </div>
-              <input id="goalRange" type="range" min="5" max="50" step="1" value="${state.dailyGoal}" oninput="document.getElementById('goalSliderLabel').textContent=this.value;state.dailyGoal=Number(this.value);saveState();" />
-              <div class="goal-presets" aria-label="Швидкий вибір денної цілі">
-                ${[10, 15, 20, 30].map(value => `<button type="button" class="goal-preset ${state.dailyGoal === value ? 'selected' : ''}" aria-pressed="${state.dailyGoal === value}" onclick="setDailyGoal(${value})">${value}</button>`).join('')}
-              </div>
-            </div>
-
-            <label class="learning-phonetics-toggle">
-              <input type="checkbox" ${state.showPhonetics ? 'checked' : ''} onchange="state.showPhonetics=this.checked;saveState();showToast('Налаштування транскрипції збережено');" />
-              <span>Показувати фонетичну транскрипцію на картках</span>
-            </label>
-          </div></div>
-
           <!-- CARD: Speech voices by language -->
-          <div class="col"><div class="glass-card stagger-item settings-voice-card" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="col settings-voice-col"><div class="glass-card stagger-item settings-voice-card" style="display:flex;flex-direction:column;gap:12px;">
             <div>
               <h3 class="section-title" style="margin-bottom:4px;">Озвучення та голоси мов</h3>
               <p style="font-size:12.5px;color:var(--text-secondary);">WaT підбирає голос за мовою слова. Якщо голосу немає, застосунок не підмінятиме його російським або іншим випадковим голосом.</p>
             </div>
             ${getSpeechVoiceStatusHTML()}
           </div></div>
-
-          <!-- CARD 4: Supabase Account & JSON Backup -->
-          <div class="col"><div class="glass-card stagger-item" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
-            <div>
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-                <h3 class="section-title">Обліковий запис Supabase та резервна копія</h3>
-                <span id="syncStatusBadge" style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:var(--badge-green-bg);color:var(--badge-green-text);">
-                  ${escapeHtml(state.syncStatus)}
-                </span>
-              </div>
-              <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:14px;">
-                ${state.user
-                  ? `Ви увійшли як <strong>${escapeHtml(state.user.email)}</strong>. Словники та прогрес зберігаються у вашому хмарному акаунті. Gemini працює через захищений сервер WaT.`
-                  : 'Увійдіть або зареєструйтесь через Supabase, щоб увімкнути хмарну синхронізацію словників і прогресу.'}
-              </p>
-            </div>
-
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <button class="btn-gel-purple" onclick="openModal('authModal')">
-                ${state.user ? 'Керувати акаунтом' : 'Увійти / Реєстрація'}
-              </button>
-              <button class="btn-glass-secondary" onclick="exportBackupJSON()">Експортувати JSON</button>
-            </div>
-          </div></div>
+          </div>
         </div>
+      
       `;
     }
 
