@@ -2201,6 +2201,52 @@
       .settings-account-col { order: 5; }
     }
 
+
+    /* Account and registration panel */
+    #authModal .modal-box { width: min(520px, calc(100vw - 24px)); max-height: min(88vh, 780px); overflow-y: auto; }
+    #authModal .modal-box::-webkit-scrollbar { width: 7px; }
+    #authModal .modal-box::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 99px; }
+    .auth-mode-switch { display:grid; grid-template-columns:1fr 1fr; gap:5px; padding:4px; margin-bottom:16px; border:1px solid var(--card-border); border-radius:12px; background:var(--pill-bg); }
+    .auth-mode-switch button { min-height:38px; border:0; border-radius:9px; background:transparent; color:var(--text-secondary); font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; }
+    .auth-mode-switch button.active { background:var(--card-bg); color:var(--text-primary); box-shadow:0 2px 8px rgba(0,0,0,.12); }
+    .auth-form-stack { display:flex; flex-direction:column; gap:12px; }
+    .auth-submit-button { width:100%; min-height:42px; margin-top:3px; }
+    .account-profile { display:flex; flex-direction:column; gap:13px; }
+    .account-profile-hero { padding:14px; border:1px solid var(--card-border); border-radius:14px; background:var(--pill-bg); }
+    .account-avatar-editor { display:flex; align-items:center; gap:14px; min-width:0; }
+    .account-avatar-preview { display:grid; place-items:center; flex:0 0 76px; width:76px; height:76px; overflow:hidden; border:2px solid rgba(108,92,231,.48); border-radius:50%; background:linear-gradient(145deg,#8174F4,#5D4BD9); color:#fff; font-size:28px; font-weight:800; }
+    .account-avatar-preview img { display:block; width:100%; height:100%; object-fit:cover; }
+    .account-avatar-actions { display:flex; flex:1 1 auto; flex-direction:column; align-items:flex-start; gap:4px; min-width:0; }
+    .account-avatar-actions > strong { color:var(--text-primary); font-size:15px; overflow-wrap:anywhere; }
+    .account-avatar-actions > span, .account-avatar-actions > small { color:var(--text-muted); font-size:11px; }
+    .account-avatar-buttons { display:flex; align-items:center; flex-wrap:wrap; gap:9px; margin-top:4px; }
+    .account-avatar-buttons iconify-icon { width:15px; height:15px; margin-right:4px; vertical-align:-2px; }
+    .account-hidden-file { display:none !important; }
+    .account-text-action { padding:4px; border:0; background:none; color:var(--text-muted); font-size:11px; cursor:pointer; }
+    .account-profile-section { display:flex; flex-direction:column; gap:8px; padding:13px; border:1px solid var(--card-border); border-radius:13px; background:var(--card-bg); }
+    .account-section-heading { display:flex; align-items:center; gap:8px; margin-bottom:2px; color:var(--text-primary); font-size:13px; }
+    .account-section-heading iconify-icon { width:16px; height:16px; color:#9F93FF; }
+    .account-input-action { display:flex; align-items:center; gap:8px; }
+    .account-input-action .aero-input { min-width:0; flex:1 1 auto; }
+    .account-input-action .btn-gel-purple { flex:0 0 auto; min-height:38px; padding:8px 12px; }
+    .account-section-button { align-self:flex-start; min-height:36px; padding:7px 12px; }
+    .account-field-note { margin:0; color:var(--text-muted); font-size:10.5px; line-height:1.45; }
+    .account-profile-footer { display:flex; flex-direction:column; gap:10px; padding-top:4px; }
+    .account-signed-in-label { color:var(--text-muted); font-size:10.5px; overflow-wrap:anywhere; }
+    .account-signed-in-label strong { color:var(--text-secondary); font-weight:650; }
+    .account-footer-actions { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .account-logout-btn { color:#F87171; }
+    .avatar-circle { overflow:hidden; }
+    .avatar-circle img { display:block; width:100%; height:100%; object-fit:cover; border-radius:inherit; }
+    @media (max-width:480px) {
+      #authModal .modal-box { padding:16px; max-height:90dvh; }
+      .account-profile { gap:10px; }
+      .account-avatar-preview { flex-basis:64px; width:64px; height:64px; font-size:24px; }
+      .account-profile-section { padding:11px; }
+      .account-input-action { align-items:stretch; }
+      .account-input-action .btn-gel-purple { padding:7px 9px; font-size:11px; }
+    }
+
   </style>
 </head>
 <body>
@@ -2720,7 +2766,7 @@
       if (Array.isArray(localState.dictionaries) && localState.dictionaries.length) {
         try { localStorage.setItem(`${STORAGE_KEY}_precloud`, JSON.stringify(localState)); } catch (e) {}
       }
-      state.user = { id: user.id, email: user.email };
+      state.user = buildAuthProfile(user);
       state.syncStatus = 'Завантаження хмари…';
       updateUserHeaderUI();
       try {
@@ -2735,7 +2781,7 @@
             ...getDefaultState(),
             ...data.payload,
             ...localOnly,
-            user: { id: user.id, email: user.email },
+            user: buildAuthProfile(user),
             syncStatus: 'Синхронізовано'
           };
           selectedDictId = Array.isArray(state.dictionaries) ? (state.dictionaries[0]?.id || null) : null;
@@ -2749,7 +2795,7 @@
             showPhonetics: localState.showPhonetics !== false,
             geminiModel: localState.geminiModel || defaults.geminiModel,
             ...localOnly,
-            user: { id: user.id, email: user.email },
+            user: buildAuthProfile(user),
             syncStatus: 'Збереження першої копії…'
           };
           selectedDictId = null;
@@ -2825,7 +2871,7 @@
       } catch (error) {
         console.warn('Supabase cloud load failed:', error);
         cloudSyncReady = false;
-        state.user = { id: user.id, email: user.email };
+        state.user = buildAuthProfile(user);
         state.syncStatus = 'Хмару не налаштовано';
         saveStateLocally();
         updateUserHeaderUI();
@@ -4851,83 +4897,265 @@
       showToast('Резервну копію JSON завантажено!');
     }
 
+
     /* =========================================================================
-       SUPABASE AUTH MODAL LOGIC
+       SUPABASE AUTH & ACCOUNT PROFILE
        ========================================================================= */
+    let authModalMode = 'signin';
+
     function renderAuthModalContent() {
       const box = document.getElementById('authModalBody');
+      if (!box) return;
+
       if (state.user) {
-        box.innerHTML = `
-          <div style="padding:14px;border-radius:12px;background:var(--pill-bg);margin-bottom:16px;">
-            <div style="font-size:12px;color:var(--text-secondary);">Авторизований користувач:</div>
-            <div style="font-size:15px;font-weight:700;margin-top:3px;">${escapeHtml(state.user.email)}</div>
-          </div>
-          <div style="display:flex;justify-content:flex-end;gap:10px;">
-            <button class="btn-glass-secondary" onclick="closeModal('authModal')">Закрити</button>
-            <button class="btn-gel-purple" onclick="handleSupabaseLogout()">Вийти з акаунту</button>
-          </div>
-        `;
-      } else {
-        box.innerHTML = `
-          <div style="display:flex;flex-direction:column;gap:12px;">
-            <div>
-              <label class="field-label">Електронна пошта (Email)</label>
-              <input type="email" id="authEmailInput" class="aero-input" placeholder="you@example.com" />
-            </div>
-            <div>
-              <label class="field-label">Пароль</label>
-              <input type="password" id="authPassInput" class="aero-input" placeholder="Мінімум 6 символів" />
-            </div>
-            <div style="display:flex;gap:10px;margin-top:6px;">
-              <button class="btn-gel-purple" style="flex:1;" onclick="handleSupabaseAuth('signin')">Увійти</button>
-              <button class="btn-glass-secondary" style="flex:1;" onclick="handleSupabaseAuth('signup')">Реєстрація</button>
-            </div>
-          </div>
-        `;
+        const displayName = state.user.displayName || (state.user.email || '').split('@')[0] || 'Користувач';
+        const avatarMarkup = state.user.avatarUrl
+          ? '<img src="' + escapeAttr(state.user.avatarUrl) + '" alt="Аватар профілю" />'
+          : '<span>' + escapeHtml(displayName.slice(0, 1).toUpperCase()) + '</span>';
+
+        box.innerHTML =
+          '<div class="account-profile">' +
+            '<section class="account-profile-hero">' +
+              '<div class="account-avatar-editor">' +
+                '<div class="account-avatar-preview" id="accountAvatarPreview">' + avatarMarkup + '</div>' +
+                '<div class="account-avatar-actions">' +
+                  '<strong>' + escapeHtml(displayName) + '</strong>' +
+                  '<span>Особистий профіль WaT</span>' +
+                  '<div class="account-avatar-buttons">' +
+                    '<button type="button" class="btn-glass-secondary" onclick="document.getElementById(\'accountAvatarInput\').click()"><iconify-icon icon="lucide:camera" aria-hidden="true"></iconify-icon> Змінити фото</button>' +
+                    (state.user.avatarUrl ? '<button type="button" class="account-text-action" onclick="removeAccountAvatar()">Прибрати</button>' : '') +
+                  '</div>' +
+                  '<input id="accountAvatarInput" class="account-hidden-file" type="file" accept="image/png,image/jpeg,image/webp" onchange="handleAccountAvatarUpload(this.files && this.files[0])" />' +
+                  '<small>PNG, JPG або WebP · до 2 МБ</small>' +
+                '</div>' +
+              '</div>' +
+            '</section>' +
+
+            '<section class="account-profile-section">' +
+              '<div class="account-section-heading"><iconify-icon icon="lucide:user-round" aria-hidden="true"></iconify-icon><strong>Особисті дані</strong></div>' +
+              '<label class="field-label" for="profileNicknameInput">Нікнейм</label>' +
+              '<div class="account-input-action">' +
+                '<input id="profileNicknameInput" class="aero-input" type="text" maxlength="32" value="' + escapeAttr(displayName) + '" placeholder="Твій нікнейм" />' +
+                '<button type="button" class="btn-gel-purple" onclick="saveAccountNickname()">Зберегти</button>' +
+              '</div>' +
+            '</section>' +
+
+            '<section class="account-profile-section">' +
+              '<div class="account-section-heading"><iconify-icon icon="lucide:mail" aria-hidden="true"></iconify-icon><strong>Електронна пошта</strong></div>' +
+              '<label class="field-label" for="profileEmailInput">Нова адреса пошти</label>' +
+              '<input id="profileEmailInput" class="aero-input" type="email" value="' + escapeAttr(state.user.email || '') + '" placeholder="you@example.com" />' +
+              '<button type="button" class="btn-glass-secondary account-section-button" onclick="changeAccountEmail()">Змінити пошту</button>' +
+              '<p class="account-field-note">Для зміни адреси Supabase надішле листи підтвердження. Перевір пошту, щоб завершити зміну.</p>' +
+            '</section>' +
+
+            '<section class="account-profile-section">' +
+              '<div class="account-section-heading"><iconify-icon icon="lucide:lock-keyhole" aria-hidden="true"></iconify-icon><strong>Зміна пароля</strong></div>' +
+              '<label class="field-label" for="profileCurrentPassword">Поточний пароль</label>' +
+              '<input id="profileCurrentPassword" class="aero-input" type="password" autocomplete="current-password" placeholder="Поточний пароль" />' +
+              '<label class="field-label" for="profileNewPassword">Новий пароль</label>' +
+              '<input id="profileNewPassword" class="aero-input" type="password" autocomplete="new-password" placeholder="Щонайменше 6 символів" />' +
+              '<label class="field-label" for="profileConfirmPassword">Повтори новий пароль</label>' +
+              '<input id="profileConfirmPassword" class="aero-input" type="password" autocomplete="new-password" placeholder="Підтвердження пароля" />' +
+              '<button type="button" class="btn-glass-secondary account-section-button" onclick="changeAccountPassword()">Оновити пароль</button>' +
+            '</section>' +
+
+            '<div class="account-profile-footer">' +
+              '<span class="account-signed-in-label">Увійшов як <strong>' + escapeHtml(state.user.email || '') + '</strong></span>' +
+              '<div class="account-footer-actions">' +
+                '<button type="button" class="btn-glass-secondary" onclick="closeModal(\'authModal\')">Закрити</button>' +
+                '<button type="button" class="btn-glass-secondary account-logout-btn" onclick="handleSupabaseLogout()">Вийти з акаунта</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        return;
       }
+
+      const isSignup = authModalMode === 'signup';
+      box.innerHTML =
+        '<div class="auth-mode-switch" role="tablist" aria-label="Дія з акаунтом">' +
+          '<button type="button" class="' + (!isSignup ? 'active' : '') + '" role="tab" aria-selected="' + (!isSignup) + '" data-mode="signin" onclick="switchAuthModalMode(this.dataset.mode)">Увійти</button>' +
+          '<button type="button" class="' + (isSignup ? 'active' : '') + '" role="tab" aria-selected="' + (isSignup) + '" data-mode="signup" onclick="switchAuthModalMode(this.dataset.mode)">Створити акаунт</button>' +
+        '</div>' +
+        '<div class="auth-form-stack">' +
+          (isSignup
+            ? '<div><label class="field-label" for="authNicknameInput">Як до тебе звертатися?</label><input type="text" id="authNicknameInput" class="aero-input" maxlength="32" autocomplete="nickname" placeholder="Твій нікнейм" /></div>'
+            : '') +
+          '<div><label class="field-label" for="authEmailInput">Електронна пошта</label><input type="email" id="authEmailInput" class="aero-input" autocomplete="email" placeholder="you@example.com" /></div>' +
+          '<div><label class="field-label" for="authPassInput">Пароль</label><input type="password" id="authPassInput" class="aero-input" autocomplete="' + (isSignup ? 'new-password' : 'current-password') + '" placeholder="Щонайменше 6 символів" /></div>' +
+          (isSignup
+            ? '<div><label class="field-label" for="authPassConfirmInput">Повтори пароль</label><input type="password" id="authPassConfirmInput" class="aero-input" autocomplete="new-password" placeholder="Підтвердження пароля" /></div><p class="account-field-note">Після реєстрації може знадобитися підтвердити адресу електронної пошти.</p>'
+            : '') +
+          '<button type="button" class="btn-gel-purple auth-submit-button" data-mode="' + (isSignup ? 'signup' : 'signin') + '" onclick="handleSupabaseAuth(this.dataset.mode)">' + (isSignup ? 'Створити акаунт' : 'Увійти') + '</button>' +
+        '</div>';
+    }
+
+    function switchAuthModalMode(mode) {
+      authModalMode = mode === 'signup' ? 'signup' : 'signin';
+      renderAuthModalContent();
     }
 
     async function handleSupabaseAuth(mode) {
-      const email = document.getElementById('authEmailInput')?.value.trim();
-      const password = document.getElementById('authPassInput')?.value.trim();
-      if (!email || !password) {
-        showToast('Введіть email та пароль');
-        return;
+      const email = document.getElementById('authEmailInput')?.value.trim().toLowerCase();
+      const password = document.getElementById('authPassInput')?.value || '';
+      const displayName = document.getElementById('authNicknameInput')?.value.trim() || '';
+
+      if (!email || !password) { showToast('Введи електронну пошту та пароль.'); return; }
+      if (password.length < 6) { showToast('Пароль має містити щонайменше 6 символів.'); return; }
+      if (mode === 'signup') {
+        const confirmPassword = document.getElementById('authPassConfirmInput')?.value || '';
+        if (displayName.length < 2) { showToast('Вкажи нікнейм (від 2 символів).'); return; }
+        if (password !== confirmPassword) { showToast('Паролі не збігаються.'); return; }
       }
-      if (!supabaseClient) {
-        showToast('Клієнт Supabase недоступний');
-        return;
-      }
+      if (!supabaseClient) { showToast('Клієнт Supabase недоступний.'); return; }
+
+      const submitButton = document.querySelector('.auth-submit-button');
+      if (submitButton) { submitButton.disabled = true; submitButton.textContent = 'Обробка…'; }
+
       try {
         let res;
         if (mode === 'signin') {
           res = await supabaseClient.auth.signInWithPassword({ email, password });
         } else {
-          const signupOptions = window.location.protocol === 'http:' || window.location.protocol === 'https:'
-            ? { options: { emailRedirectTo: window.location.origin + window.location.pathname } }
-            : {};
-          res = await supabaseClient.auth.signUp({ email, password, ...signupOptions });
+          const options = { data: { display_name: displayName } };
+          if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+            options.emailRedirectTo = window.location.origin + window.location.pathname;
+          }
+          res = await supabaseClient.auth.signUp({ email, password, options });
         }
+
         if (res.error) {
-          showToast(res.error.message);
+          showToast(res.error.message || 'Не вдалося виконати запит до Supabase.');
+          renderAuthModalContent();
           return;
         }
         if (res.data?.session?.user) {
           const cloudReady = await loadCloudStateForUser(res.data.session.user);
           closeModal('authModal');
-          if (mode === 'signin') {
-            showToast(cloudReady ? 'Вхід успішний. Дані синхронізовано.' : 'Вхід успішний, але хмарна синхронізація ще не налаштована.');
-          } else {
-            showToast(cloudReady ? 'Реєстрація успішна. Хмару підключено.' : 'Реєстрація успішна. Для синхронізації виконай SQL-файл у Supabase.');
-          }
+          authModalMode = 'signin';
+          showToast(mode === 'signin'
+            ? (cloudReady ? 'Вхід успішний. Дані синхронізовано.' : 'Вхід успішний, але хмарна синхронізація ще не завершена.')
+            : (cloudReady ? 'Акаунт створено. Профіль готовий.' : 'Акаунт створено. Перевір стан хмарної синхронізації.'));
         } else if (mode === 'signup' && res.data?.user) {
-          showToast('Реєстрацію створено. Перевір пошту та підтверди email, щоб увійти.');
+          showToast('Акаунт створено. Перевір пошту та підтверди адресу, після цього увійди.');
+          authModalMode = 'signin';
+          renderAuthModalContent();
         } else {
-          showToast('Не вдалося отримати активну сесію. Спробуй увійти ще раз.');
+          showToast('Supabase не повернув активну сесію. Спробуй увійти ще раз.');
+          renderAuthModalContent();
         }
       } catch (e) {
         console.warn('Supabase auth error:', e);
-        showToast('Помилка авторизації Supabase. Перевір мережу та налаштування проєкту.');
+        showToast(e?.message || 'Помилка авторизації. Перевір мережу та налаштування Supabase.');
+        renderAuthModalContent();
+      }
+    }
+
+    async function saveAccountNickname() {
+      const displayName = document.getElementById('profileNicknameInput')?.value.trim() || '';
+      if (displayName.length < 2 || displayName.length > 32) { showToast('Нікнейм має містити від 2 до 32 символів.'); return; }
+      try {
+        const { data: currentData, error: currentError } = await supabaseClient.auth.getUser();
+        if (currentError) throw currentError;
+        const metadata = currentData.user?.user_metadata || {};
+        const { data, error } = await supabaseClient.auth.updateUser({ data: { ...metadata, display_name: displayName } });
+        if (error) throw error;
+        state.user = buildAuthProfile(data.user);
+        saveStateLocally();
+        updateUserHeaderUI();
+        renderAuthModalContent();
+        showToast('Нікнейм оновлено.');
+      } catch (e) {
+        console.warn('Profile name update failed:', e);
+        showToast(e?.message || 'Не вдалося зберегти нікнейм.');
+      }
+    }
+
+    async function changeAccountEmail() {
+      const email = document.getElementById('profileEmailInput')?.value.trim().toLowerCase() || '';
+      if (!email || !email.includes('@') || !email.includes('.')) { showToast('Введи коректну адресу електронної пошти.'); return; }
+      if (email === String(state.user?.email || '').toLowerCase()) { showToast('Це вже поточна адреса пошти.'); return; }
+      try {
+        const { data, error } = await supabaseClient.auth.updateUser({ email });
+        if (error) throw error;
+        if (data?.user) {
+          state.user = buildAuthProfile(data.user);
+          saveStateLocally();
+          updateUserHeaderUI();
+        }
+        showToast('Запит на зміну пошти надіслано. Підтверди адресу за листами від Supabase.');
+        renderAuthModalContent();
+      } catch (e) {
+        console.warn('Email update failed:', e);
+        showToast(e?.message || 'Не вдалося змінити адресу пошти.');
+      }
+    }
+
+    async function changeAccountPassword() {
+      const currentPassword = document.getElementById('profileCurrentPassword')?.value || '';
+      const newPassword = document.getElementById('profileNewPassword')?.value || '';
+      const confirmPassword = document.getElementById('profileConfirmPassword')?.value || '';
+      if (!currentPassword || !newPassword || !confirmPassword) { showToast('Заповни всі три поля пароля.'); return; }
+      if (newPassword.length < 6) { showToast('Новий пароль має містити щонайменше 6 символів.'); return; }
+      if (newPassword !== confirmPassword) { showToast('Нові паролі не збігаються.'); return; }
+      if (newPassword === currentPassword) { showToast('Новий пароль має відрізнятися від поточного.'); return; }
+      try {
+        const { error } = await supabaseClient.auth.updateUser({ password: newPassword, current_password: currentPassword });
+        if (error) throw error;
+        renderAuthModalContent();
+        showToast('Пароль успішно змінено.');
+      } catch (e) {
+        console.warn('Password update failed:', e);
+        showToast(e?.message || 'Не вдалося змінити пароль. Перевір поточний пароль.');
+      }
+    }
+
+    async function handleAccountAvatarUpload(file) {
+      if (!file) return;
+      if (!['image/png','image/jpeg','image/webp'].includes(file.type)) { showToast('Для аватарки підійде PNG, JPG або WebP.'); return; }
+      if (file.size > 2 * 1024 * 1024) { showToast('Файл завеликий. Максимальний розмір — 2 МБ.'); return; }
+      if (!supabaseClient || !state.user?.id) { showToast('Спочатку увійди до акаунта.'); return; }
+      try {
+        const objectPath = state.user.id + '/avatar';
+        const { error: uploadError } = await supabaseClient.storage.from('wat-avatars').upload(objectPath, file, {
+          cacheControl: '0', contentType: file.type, upsert: true
+        });
+        if (uploadError) throw uploadError;
+        const { data: currentData, error: currentError } = await supabaseClient.auth.getUser();
+        if (currentError) throw currentError;
+        const metadata = currentData.user?.user_metadata || {};
+        const publicUrl = supabaseClient.storage.from('wat-avatars').getPublicUrl(objectPath).data.publicUrl;
+        const { data, error } = await supabaseClient.auth.updateUser({ data: { ...metadata, avatar_url: publicUrl + '?v=' + Date.now() } });
+        if (error) throw error;
+        state.user = buildAuthProfile(data.user);
+        saveStateLocally();
+        updateUserHeaderUI();
+        renderAuthModalContent();
+        showToast('Аватарку оновлено.');
+      } catch (e) {
+        console.warn('Avatar upload failed:', e);
+        showToast(e?.message || 'Не вдалося завантажити аватарку.');
+      }
+    }
+
+    async function removeAccountAvatar() {
+      if (!supabaseClient || !state.user?.id) return;
+      try {
+        const objectPath = state.user.id + '/avatar';
+        const { error: removeError } = await supabaseClient.storage.from('wat-avatars').remove([objectPath]);
+        if (removeError) throw removeError;
+        const { data: currentData, error: currentError } = await supabaseClient.auth.getUser();
+        if (currentError) throw currentError;
+        const metadata = currentData.user?.user_metadata || {};
+        const { data, error } = await supabaseClient.auth.updateUser({ data: { ...metadata, avatar_url: '' } });
+        if (error) throw error;
+        state.user = buildAuthProfile(data.user);
+        saveStateLocally();
+        updateUserHeaderUI();
+        renderAuthModalContent();
+        showToast('Аватарку прибрано.');
+      } catch (e) {
+        console.warn('Avatar removal failed:', e);
+        showToast(e?.message || 'Не вдалося прибрати аватарку.');
       }
     }
 
@@ -4941,18 +5169,35 @@
       }
       cloudSyncReady = false;
       resetToGuestState();
+      authModalMode = 'signin';
       closeModal('authModal');
       if (currentTab === 'settings') renderCurrentTab(false);
       showToast('Ви вийшли з акаунту. Його дані збережені в хмарі та очищені з цього браузера.');
     }
 
+    function buildAuthProfile(user) {
+      const metadata = user?.user_metadata || {};
+      const fallbackName = String(user?.email || '').split('@')[0] || 'Користувач';
+      return {
+        id: user?.id || '',
+        email: user?.email || '',
+        displayName: String(metadata.display_name || metadata.nickname || fallbackName).trim().slice(0, 32),
+        avatarUrl: typeof metadata.avatar_url === 'string' ? metadata.avatar_url : ''
+      };
+    }
+
     function updateUserHeaderUI() {
       const nameEl = document.getElementById('headerUserName');
       const avEl = document.getElementById('headerAvatar');
+      if (!nameEl || !avEl) return;
       if (state.user && state.user.email) {
-        const shortName = state.user.email.split('@')[0];
-        nameEl.textContent = shortName;
-        avEl.textContent = shortName[0].toUpperCase();
+        const displayName = state.user.displayName || state.user.email.split('@')[0];
+        nameEl.textContent = displayName;
+        if (state.user.avatarUrl) {
+          avEl.innerHTML = '<img src="' + escapeAttr(state.user.avatarUrl) + '" alt="" />';
+        } else {
+          avEl.textContent = displayName.slice(0, 1).toUpperCase();
+        }
       } else {
         nameEl.textContent = 'Гість';
         avEl.textContent = 'Г';
