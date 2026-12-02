@@ -1670,7 +1670,8 @@
         margin-left: 0 !important;
       }
 
-      .home-summary-grid > .glass-card {
+      .home-summary-grid > .col { width: auto; max-width: none; padding: 0; }
+      .home-summary-grid > .col > .glass-card {
         width: auto;
         min-width: 0;
         min-height: 188px;
@@ -1767,7 +1768,7 @@
         gap: 15px;
       }
 
-      .home-summary-grid > .glass-card {
+      .home-summary-grid > .col > .glass-card {
         padding: 19px;
       }
 
@@ -1807,7 +1808,8 @@
     .edit-icon-btn iconify-icon { width: 16px; height: 16px; font-size: 16px; }
 
     /* Spacing and alignment for content cards */
-    .bootstrap-grid > .glass-card { min-width: 0; min-height: 100%; margin: 0; height: 100%; }
+    .bootstrap-grid > .col { min-width: 0; }
+    .bootstrap-grid > .col > .glass-card { width: 100%; min-width: 0; min-height: 0; height: auto; margin: 0; }
     .content-scroll .bootstrap-grid { --bs-gutter-x: 1.15rem; --bs-gutter-y: 1.15rem; }
     .voice-status-list { padding: 2px 8px 2px 2px; scrollbar-gutter: stable; }
     .voice-status-row { min-height: 42px; padding: 9px 11px; }
@@ -1863,29 +1865,28 @@
       .reminder-day-chip { min-height:32px; font-size:10px; }
     }
 
-    /* Final spacing pass: align every tab and keep a predictable rhythm. */
+    /* Stable page layout: preserve Bootstrap gutters and let card columns size naturally. */
     #mainViewport {
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
+      display: grid;
+      grid-auto-rows: max-content;
+      align-content: start;
       gap: 18px;
       min-width: 0;
     }
-    #mainViewport > * {
-      flex: 0 0 auto;
-      width: 100%;
-      min-width: 0;
-      margin-top: 0 !important;
-      margin-bottom: 0 !important;
-    }
+    #mainViewport > * { min-width: 0; }
+    #mainViewport > :not(.bootstrap-grid) { margin: 0 !important; }
     #mainViewport .bootstrap-grid {
-      width: 100%;
-      margin: 0 !important;
       --bs-gutter-x: 1.05rem;
       --bs-gutter-y: 1.05rem;
     }
-    #mainViewport .bootstrap-grid > * { min-width: 0; }
-    #mainViewport .glass-card { box-sizing: border-box; }
+    #mainViewport .bootstrap-grid > .col { min-width: 0; }
+    #mainViewport .bootstrap-grid > .col > .glass-card {
+      width: 100%;
+      min-width: 0;
+      min-height: 0;
+      height: auto;
+      margin: 0;
+    }
 
     .recent-words-grid {
       display: grid;
@@ -1928,7 +1929,7 @@
     .word-action-btn iconify-icon { display: inline-block; width: 18px; height: 18px; font-size: 18px; }
     .delete-word-btn { color: #F87171 !important; }
 
-    .progress-stats-grid > .glass-card {
+    .progress-stats-grid > .col > .glass-card {
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -2057,7 +2058,7 @@
       .recent-word-meaning { font-size: 11px; }
       .word-actions { gap: 5px; }
       .word-action-btn { flex-basis: 36px; width: 36px; min-width: 36px; height: 36px; min-height: 36px; }
-      .progress-stats-grid > .glass-card { min-height: 82px; padding: 12px; }
+      .progress-stats-grid > .col > .glass-card { min-height: 82px; padding: 12px; }
       .achievement-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
       .achievement-card { min-height: 136px; padding: 12px; gap: 9px; }
       .achievement-icon { flex-basis: 36px; width: 36px; height: 36px; border-radius: 10px; }
@@ -3231,7 +3232,7 @@
 
         <div class="row row-cols-1 row-cols-xl-2 g-3 bootstrap-grid home-summary-grid stagger-item" style="margin-bottom:18px;">
           <!-- Card 1: Time to Review -->
-          <div class="glass-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+          <div class="col"><div class="glass-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
             <div>
               <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
                 <span class="section-title">Час повторити слова</span>
@@ -3251,10 +3252,10 @@
                 Почати повторення
               </button>
             </div>
-          </div>
+          </div></div>
 
           <!-- Card 2: Streak -->
-          <div class="glass-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+          <div class="col"><div class="glass-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
             <div class="home-streak-heading" style="display:flex;align-items:center;justify-content:space-between;">
               <div>
                 <div class="section-title">Твоя серія</div>
@@ -3284,7 +3285,7 @@
                 `;
               }).join('')}
             </div>
-          </div>
+          </div></div>
         </div>
 
         <!-- Wide Weekly Activity Bar Chart -->
@@ -3373,7 +3374,7 @@
 
         ${state.dictionaries.length ? `
           <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 bootstrap-grid">
-            ${state.dictionaries.map(d => renderDictCardHTML(d)).join('')}
+            ${state.dictionaries.map(d => '<div class="col">' + renderDictCardHTML(d) + '</div>').join('')}
           </div>
         ` : `
           <div class="glass-card stagger-item" style="text-align:center;padding:42px 20px;">
@@ -4073,30 +4074,30 @@
         </div>
 
         <div class="row row-cols-2 row-cols-xl-4 g-3 bootstrap-grid progress-stats-grid stagger-item">
-          <div class="glass-card">
+          <div class="col"><div class="glass-card">
             <div style="font-size:12px;color:var(--text-secondary);font-weight:600;">Усього слів</div>
             <div style="font-size:28px;font-weight:800;margin-top:6px;">${allWords.length}</div>
-          </div>
-          <div class="glass-card">
+          </div></div>
+          <div class="col"><div class="glass-card">
             <div style="font-size:12px;color:var(--text-secondary);font-weight:600;">Повторень</div>
             <div style="font-size:28px;font-weight:800;margin-top:6px;color:#9F93FF;">${state.totalReviews}</div>
-          </div>
-          <div class="glass-card">
+          </div></div>
+          <div class="col"><div class="glass-card">
             <div style="font-size:12px;color:var(--text-secondary);font-weight:600;">Вивчено</div>
             <div style="font-size:28px;font-weight:800;margin-top:6px;color:#34D399;">${mastered}</div>
-          </div>
-          <div class="glass-card">
+          </div></div>
+          <div class="col"><div class="glass-card">
             <div style="font-size:12px;color:var(--text-secondary);font-weight:600;">Денна ціль</div>
             <div style="font-size:28px;font-weight:800;margin-top:6px;">${todayDone}/${state.dailyGoal}</div>
-          </div>
+          </div></div>
         </div>
 
         <div class="row row-cols-1 row-cols-xl-2 g-3 bootstrap-grid stagger-item">
           <!-- Left: Wide Activity Chart -->
-          ${renderWeeklyChartHTML('Твоя активність')}
+          <div class="col">${renderWeeklyChartHTML('Твоя активність')}</div>
 
           <!-- Right: Language Progress Compact List -->
-          <div class="glass-card">
+          <div class="col"><div class="glass-card">
             <h3 class="section-title" style="margin-bottom:14px;">Прогрес за мовами</h3>
             <div style="display:flex;flex-direction:column;gap:14px;">
               ${state.dictionaries.length ? state.dictionaries.map(d => {
@@ -4120,7 +4121,7 @@
                 `;
               }).join('') : `<div style="color:var(--text-muted);font-size:13px;">Створіть словник, щоб бачити прогрес за мовами.</div>`}
             </div>
-          </div>
+          </div></div>
         </div>
       `;
     }
@@ -4464,7 +4465,7 @@
 
         <div class="row row-cols-1 row-cols-xl-2 g-3 bootstrap-grid">
           <!-- CARD 1: Aero Glass Appearance -->
-          <div class="glass-card stagger-item" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+          <div class="col"><div class="glass-card stagger-item" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
             <div>
               <h3 class="section-title" style="margin-bottom:6px;">Оформлення Aero</h3>
               <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:16px;">Обери світлу або темну тему Windows 7 Aurora. Перемикач також доступний унизу бічної панелі.</p>
@@ -4473,10 +4474,10 @@
                 <button class="btn-gel-purple" style="padding:7px 14px;" onclick="toggleTheme()">Змінити тему</button>
               </div>
             </div>
-          </div>
+          </div></div>
 
           <!-- CARD 2: Gemini AI -->
-          <div class="glass-card stagger-item" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="col"><div class="glass-card stagger-item" style="display:flex;flex-direction:column;gap:12px;">
             <div>
               <h3 class="section-title" style="margin-bottom:4px;">Gemini AI</h3>
               <p style="font-size:12.5px;color:var(--text-secondary);">
@@ -4514,10 +4515,10 @@
               </div>
               <div class="reminder-footnote">Налаштування зберігаються у твоєму акаунті WaT. Сторінка має бути відкрита, щоб нагадування спрацювало.</div>
             </div>
-          </div>
+          </div></div>
 
           <!-- CARD 3: Learning Parameters -->
-          <div class="glass-card stagger-item learning-settings-card">
+          <div class="col"><div class="glass-card stagger-item learning-settings-card">
             <div class="learning-settings-head">
               <div>
                 <h3 class="section-title">Параметри навчання</h3>
@@ -4551,19 +4552,19 @@
               <input type="checkbox" ${state.showPhonetics ? 'checked' : ''} onchange="state.showPhonetics=this.checked;saveState();showToast('Налаштування транскрипції збережено');" />
               <span>Показувати фонетичну транскрипцію на картках</span>
             </label>
-          </div>
+          </div></div>
 
           <!-- CARD: Speech voices by language -->
-          <div class="glass-card stagger-item settings-voice-card" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="col"><div class="glass-card stagger-item settings-voice-card" style="display:flex;flex-direction:column;gap:12px;">
             <div>
               <h3 class="section-title" style="margin-bottom:4px;">Озвучення та голоси мов</h3>
               <p style="font-size:12.5px;color:var(--text-secondary);">WaT підбирає голос за мовою слова. Якщо голосу немає, застосунок не підмінятиме його російським або іншим випадковим голосом.</p>
             </div>
             ${getSpeechVoiceStatusHTML()}
-          </div>
+          </div></div>
 
           <!-- CARD 4: Supabase Account & JSON Backup -->
-          <div class="glass-card stagger-item" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+          <div class="col"><div class="glass-card stagger-item" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
             <div>
               <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
                 <h3 class="section-title">Обліковий запис Supabase та резервна копія</h3>
@@ -4584,7 +4585,7 @@
               </button>
               <button class="btn-glass-secondary" onclick="exportBackupJSON()">Експортувати JSON</button>
             </div>
-          </div>
+          </div></div>
         </div>
       `;
     }
