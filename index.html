@@ -4199,30 +4199,40 @@
           </div>
 
           <!-- CARD 3: Learning Parameters -->
-          <div class="glass-card stagger-item" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
-            <div>
-              <h3 class="section-title" style="margin-bottom:6px;">Параметри навчання</h3>
-              <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:14px;">Налаштуй денну ціль слів, відображення транскрипції та початкові дані.</p>
-
-              <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:16px;font-size:13px;font-weight:600;">
-                <input type="checkbox" ${state.showPhonetics ? 'checked' : ''} onchange="state.showPhonetics=this.checked;saveState();showToast('Налаштування транскрипції збережено');" style="width:16px;height:16px;accent-color:#6C5CE7;" />
-                Показувати фонетичну транскрипцію на картках
-              </label>
-
+          <div class="glass-card stagger-item learning-settings-card">
+            <div class="learning-settings-head">
               <div>
-                <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:6px;">
-                  <span>Денна ціль слів:</span>
-                  <span id="goalSliderLabel" style="color:#9F93FF;font-weight:800;">${state.dailyGoal} слів / день</span>
-                </div>
-                <input type="range" min="5" max="50" step="1" value="${state.dailyGoal}" style="width:100%;accent-color:#6C5CE7;cursor:pointer;"
-                  oninput="document.getElementById('goalSliderLabel').textContent=this.value+' слів / день';state.dailyGoal=Number(this.value);saveState();" />
+                <h3 class="section-title">Параметри навчання</h3>
+                <p class="settings-description">Невеликі налаштування щоденного навчання.</p>
+              </div>
+              <span class="learning-goal-badge">${state.dailyGoal} слів / день</span>
+            </div>
+
+            <div class="learning-progress-box">
+              <div class="learning-progress-copy">
+                <span>Сьогодні вивчено</span>
+                <strong>${state.weeklyCounts[getTodayIndex()] || 0} / ${state.dailyGoal}</strong>
+              </div>
+              <div class="prog-track">
+                <div class="prog-fill" style="width:${Math.min(100, ((state.weeklyCounts[getTodayIndex()] || 0) / Math.max(1, state.dailyGoal)) * 100)}%;"></div>
               </div>
             </div>
 
-            <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--win-inner-border);">
-              <button class="btn-glass-secondary" onclick="resetDemoData()">Скинути до початкового стану</button>
-              <button class="btn-glass-secondary" style="color:#F87171;" onclick="clearAllToZero()">Очистити до нуля</button>
+            <div class="learning-goal-control">
+              <div class="learning-control-label">
+                <label for="goalRange">Денна ціль</label>
+                <output id="goalSliderLabel">${state.dailyGoal}</output>
+              </div>
+              <input id="goalRange" type="range" min="5" max="50" step="1" value="${state.dailyGoal}" oninput="document.getElementById('goalSliderLabel').textContent=this.value;state.dailyGoal=Number(this.value);saveState();" />
+              <div class="goal-presets" aria-label="Швидкий вибір денної цілі">
+                ${[10, 15, 20, 30].map(value => `<button type="button" class="goal-preset ${state.dailyGoal === value ? 'selected' : ''}" aria-pressed="${state.dailyGoal === value}" onclick="setDailyGoal(${value})">${value}</button>`).join('')}
+              </div>
             </div>
+
+            <label class="learning-phonetics-toggle">
+              <input type="checkbox" ${state.showPhonetics ? 'checked' : ''} onchange="state.showPhonetics=this.checked;saveState();showToast('Налаштування транскрипції збережено');" />
+              <span>Показувати фонетичну транскрипцію на картках</span>
+            </label>
           </div>
 
           <!-- CARD 4: Supabase Account & JSON Backup -->
