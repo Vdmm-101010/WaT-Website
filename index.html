@@ -10,6 +10,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- Bootstrap 5.3.9 Grid: responsive layout without overriding the custom Aero theme -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap-grid.min.css" />
+  <script src="https://code.iconify.design/iconify-icon/3.0.0/iconify-icon.min.js"></script>
   <style>
     :root {
       --ui-scale: 1;
@@ -451,6 +452,39 @@
       min-width: 0;
       overflow: hidden;
     }
+
+    /* Iconify-based navigation glyphs from the WaT Figma icon sets */
+    .mobile-menu-btn {
+      display: none;
+      width: 38px;
+      height: 38px;
+      flex: 0 0 38px;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      background: var(--card-bg);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: background .18s ease, border-color .18s ease;
+    }
+    .mobile-menu-btn:hover {
+      background: var(--card-bg-hover);
+      border-color: var(--accent);
+    }
+    .mobile-menu-btn iconify-icon {
+      display: inline-block;
+      font-size: 20px;
+    }
+    iconify-icon.nav-item-icon {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      flex: 0 0 20px;
+      font-size: 20px;
+      opacity: .88;
+    }
+    .nav-item.active iconify-icon.nav-item-icon { opacity: 1; }
 
     /* Top Inner Header */
     .top-header {
@@ -1275,7 +1309,11 @@
       .quiz-card { padding:20px 14px; }
     }
   
-    /* WaT Aero — phone-first navigation refinement */
+    /* WaT Aero — mobile navigation drawer */
+    .mobile-nav-backdrop {
+      display: none;
+    }
+
     @media (max-width: 620px) {
       html, body {
         width: 100%;
@@ -1300,14 +1338,18 @@
       }
 
       .app-shell {
+        position: relative;
         display: flex;
         flex-direction: column;
         width: 100%;
         height: 100%;
         min-height: 0;
+        overflow: hidden;
       }
 
       .main-column {
+        position: relative;
+        z-index: 20;
         order: 1;
         flex: 1 1 auto;
         width: 100%;
@@ -1316,11 +1358,18 @@
       }
 
       .top-header {
+        position: relative;
+        z-index: 20;
+        display: flex;
         flex: 0 0 auto;
         min-height: 58px;
         height: auto;
         gap: 7px;
         padding: 8px 10px;
+      }
+
+      .mobile-menu-btn {
+        display: inline-flex;
       }
 
       .search-pill {
@@ -1372,13 +1421,13 @@
         width: 100%;
         min-width: 0;
         min-height: 0;
-        padding: 16px 12px calc(24px + env(safe-area-inset-bottom));
+        padding: 18px 14px calc(22px + env(safe-area-inset-bottom));
         overscroll-behavior-y: contain;
       }
 
-      .grid-2, .grid-3, .grid-4 {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 12px;
+      .bootstrap-grid {
+        --bs-gutter-x: 1rem;
+        --bs-gutter-y: 1rem;
       }
 
       .glass-card,
@@ -1394,101 +1443,137 @@
       }
 
       .sidebar {
-        order: 2;
+        position: absolute;
+        z-index: 40;
+        top: 0;
+        bottom: 0;
+        left: 0;
         display: flex;
-        flex: 0 0 calc(74px + env(safe-area-inset-bottom));
-        flex-direction: row;
+        flex: none;
+        flex-direction: column;
         align-items: stretch;
         gap: 5px;
-        width: 100%;
+        width: min(284px, calc(100vw - 64px));
         min-width: 0;
-        min-height: 0;
-        height: calc(74px + env(safe-area-inset-bottom));
-        padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-        border-top: 1px solid var(--win-inner-border);
-        border-right: 0;
+        height: auto;
+        padding: 16px 14px calc(14px + env(safe-area-inset-bottom));
+        border-top: 0;
+        border-right: 1px solid var(--win-border);
         background: var(--win-sidebar);
         -webkit-backdrop-filter: blur(24px) saturate(155%);
         backdrop-filter: blur(24px) saturate(155%);
+        box-shadow: 18px 0 42px rgba(0, 0, 0, .28);
+        transform: translateX(-105%);
+        pointer-events: none;
+        transition: transform .24s cubic-bezier(.22, 1, .36, 1);
       }
 
-      .brand-row,
+      .mobile-nav-open .sidebar {
+        transform: translateX(0);
+        pointer-events: auto;
+      }
+
+      .brand-row {
+        display: flex !important;
+        justify-content: flex-start;
+        padding: 4px 6px 20px;
+      }
+
+      .brand-title {
+        display: block !important;
+      }
+
       .menu-label {
-        display: none !important;
+        display: block !important;
+        padding: 0 10px 10px;
       }
 
       .nav-list {
         display: flex;
         flex: 1 1 auto;
-        flex-direction: row;
+        flex-direction: column;
         align-items: stretch;
         justify-content: flex-start;
-        gap: 4px;
-        width: 0;
+        gap: 5px;
+        width: 100%;
         min-width: 0;
-        height: 100%;
-        padding: 0 0 2px;
-        overflow-x: auto;
-        overflow-y: hidden;
-        overscroll-behavior-x: contain;
-        scroll-snap-type: x proximity;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-      }
-
-      .nav-list::-webkit-scrollbar {
-        display: none;
+        height: auto;
+        padding: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+        scrollbar-width: thin;
       }
 
       .nav-item {
         display: flex;
-        flex: 0 0 68px;
-        flex-direction: column;
+        flex: 0 0 auto;
+        flex-direction: row;
         align-items: center;
-        justify-content: center;
-        gap: 4px;
-        width: 68px;
-        min-width: 68px;
-        min-height: 0;
-        height: 100%;
-        padding: 6px 3px;
+        justify-content: flex-start;
+        gap: 12px;
+        width: 100%;
+        min-width: 0;
+        min-height: 44px;
+        height: auto;
+        padding: 10px 12px;
         border-radius: 11px;
-        text-align: center;
-        scroll-snap-align: start;
+        text-align: left;
+        scroll-snap-align: none;
       }
 
       .nav-item span {
         display: block !important;
-        max-width: 100%;
-        overflow-wrap: anywhere;
-        font-size: 9px;
-        line-height: 1.05;
-        white-space: normal;
+        max-width: none;
+        overflow-wrap: normal;
+        font-size: 13px;
+        line-height: 1.2;
+        white-space: nowrap;
       }
 
-      .nav-item svg {
-        display: block;
-        flex: 0 0 19px;
-        width: 19px;
-        height: 19px;
+      .nav-item iconify-icon.nav-item-icon {
+        display: inline-block;
+        flex: 0 0 20px;
+        width: 20px;
+        height: 20px;
+        font-size: 20px;
       }
 
       .sidebar-bottom {
         display: flex;
-        flex: 0 0 42px;
+        flex: 0 0 auto;
         align-items: center;
         justify-content: center;
-        width: 42px;
-        height: 100%;
-        margin: 0;
-        padding: 0 0 0 5px;
-        border: 0;
-        border-left: 1px solid var(--win-inner-border);
+        width: 100%;
+        height: auto;
+        margin-top: auto;
+        padding: 14px 0 0;
+        border-top: 1px solid var(--win-inner-border);
+        border-left: 0;
       }
 
       .round-toggle-btn {
-        width: 36px;
-        height: 36px;
+        width: 40px;
+        height: 40px;
+      }
+
+      .mobile-nav-backdrop {
+        position: absolute;
+        z-index: 30;
+        inset: 0;
+        display: block;
+        border: 0;
+        background: rgba(3, 8, 22, .46);
+        -webkit-backdrop-filter: blur(2px);
+        backdrop-filter: blur(2px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .2s ease;
+      }
+
+      .mobile-nav-open .mobile-nav-backdrop {
+        opacity: 1;
+        pointer-events: auto;
       }
 
       .modal-backdrop {
@@ -1512,7 +1597,7 @@
 
       .toast-box {
         right: 12px;
-        bottom: calc(86px + env(safe-area-inset-bottom));
+        bottom: calc(18px + env(safe-area-inset-bottom));
         left: 12px;
         width: auto;
         max-width: 420px;
@@ -1532,7 +1617,8 @@
       button,
       .nav-item,
       .header-icon-btn,
-      .profile-pill-btn {
+      .profile-pill-btn,
+      .mobile-menu-btn {
         touch-action: manipulation;
       }
     }
@@ -1554,18 +1640,18 @@
       }
 
       .content-scroll {
-        padding-right: 9px;
-        padding-left: 9px;
+        padding-right: 10px;
+        padding-left: 10px;
       }
 
       .glass-card {
         padding: 13px;
       }
 
-      .nav-item {
-        flex-basis: 64px;
-        width: 64px;
-        min-width: 64px;
+      .mobile-menu-btn {
+        width: 36px;
+        height: 36px;
+        flex-basis: 36px;
       }
     }
 
@@ -1582,8 +1668,9 @@
   <div class="aero-window" id="aeroWindow">
     <!-- App Split Layout -->
     <div class="app-shell">
+      <button class="mobile-nav-backdrop" id="mobileNavBackdrop" type="button" aria-label="Закрити меню" tabindex="-1" onclick="closeMobileNav()"></button>
       <!-- Left Sidebar -->
-      <aside class="sidebar">
+      <aside class="sidebar" id="mobileSidebar">
         <div class="brand-row">
           <div class="brand-logo-box default-logo" id="sidebarBrandLogo">W</div>
           <div class="brand-title">WaT</div>
@@ -1593,31 +1680,31 @@
 
         <nav class="nav-list" id="sidebarNav">
           <div class="nav-item active" data-tab="home" onclick="switchTab('home')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+            <iconify-icon class="nav-item-icon" icon="akar-icons:home-alt1" aria-hidden="true"></iconify-icon>
             <span>Головна</span>
           </div>
           <div class="nav-item" data-tab="dictionaries" onclick="switchTab('dictionaries')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <iconify-icon class="nav-item-icon" icon="akar-icons:book-open" aria-hidden="true"></iconify-icon>
             <span>Мої словники</span>
           </div>
           <div class="nav-item" data-tab="review" onclick="switchTab('review')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            <iconify-icon class="nav-item-icon" icon="andrsrxn:layers" aria-hidden="true"></iconify-icon>
             <span>Повторення</span>
           </div>
           <div class="nav-item" data-tab="progress" onclick="switchTab('progress')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <iconify-icon class="nav-item-icon" icon="lucide:chart-no-axes-column-increasing" aria-hidden="true"></iconify-icon>
             <span>Мій прогрес</span>
           </div>
           <div class="nav-item" data-tab="achievements" onclick="switchTab('achievements')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+            <iconify-icon class="nav-item-icon" icon="reicon:cup-star" aria-hidden="true"></iconify-icon>
             <span>Досягнення</span>
           </div>
           <div class="nav-item" data-tab="ai" onclick="switchTab('ai')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+            <iconify-icon class="nav-item-icon" icon="lucide:brain-circuit" aria-hidden="true"></iconify-icon>
             <span>AI</span>
           </div>
           <div class="nav-item" data-tab="settings" onclick="switchTab('settings')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <iconify-icon class="nav-item-icon" icon="ci:settings" aria-hidden="true"></iconify-icon>
             <span>Налаштування</span>
           </div>
         </nav>
@@ -1634,6 +1721,9 @@
       <div class="main-column">
         <!-- Top Search & Account Bar -->
         <header class="top-header">
+          <button class="mobile-menu-btn" id="mobileMenuToggle" type="button" title="Відкрити меню" aria-label="Відкрити меню" aria-expanded="false" aria-controls="mobileSidebar" onclick="toggleMobileNav()">
+            <iconify-icon icon="lucide:menu" aria-hidden="true"></iconify-icon>
+          </button>
           <div class="search-pill">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted);flex-shrink:0;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <input type="text" id="globalSearchInput" placeholder="Пошук мови або слова..." oninput="handleGlobalSearch(this.value)" />
@@ -2548,7 +2638,37 @@
     /* =========================================================================
        TAB NAVIGATION (STAGGERED ANIMATION ONLY ON TAB SWITCH)
        ========================================================================= */
+    function toggleMobileNav() {
+      const opening = !document.body.classList.contains("mobile-nav-open");
+      document.body.classList.toggle("mobile-nav-open", opening);
+      const button = document.getElementById("mobileMenuToggle");
+      const icon = button?.querySelector("iconify-icon");
+      if (button) {
+        button.setAttribute("aria-expanded", String(opening));
+        button.setAttribute("aria-label", opening ? "Закрити меню" : "Відкрити меню");
+        button.title = opening ? "Закрити меню" : "Відкрити меню";
+      }
+      if (icon) icon.setAttribute("icon", opening ? "lucide:x" : "lucide:menu");
+    }
+
+    function closeMobileNav() {
+      document.body.classList.remove("mobile-nav-open");
+      const button = document.getElementById("mobileMenuToggle");
+      const icon = button?.querySelector("iconify-icon");
+      if (button) {
+        button.setAttribute("aria-expanded", "false");
+        button.setAttribute("aria-label", "Відкрити меню");
+        button.title = "Відкрити меню";
+      }
+      if (icon) icon.setAttribute("icon", "lucide:menu");
+    }
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeMobileNav();
+    });
+
     function switchTab(tab) {
+      closeMobileNav();
       if (tab !== 'review') {
         reviewState.sessionKey = null;
         reviewState.sessionIds = null;
