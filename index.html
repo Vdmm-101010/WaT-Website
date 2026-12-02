@@ -2129,49 +2129,70 @@
     }
 
 
-    /* Desktop: the review panel gains height only; the streak panel keeps its original size. */
+    /* Home: the two dashboard cards stay level and equal in height. */
     @media (min-width: 1000px) {
-      .home-review-card { min-height: 228px !important; }
-      .home-streak-card { min-height: 188px !important; }
+      .home-review-card,
+      .home-streak-card {
+        min-height: 188px !important;
+      }
     }
 
-    /* Settings: independent stacks avoid blank gaps caused by the height of the Gemini card. */
-    @media (min-width: 1200px) {
+    /* Desktop settings: two genuinely full-width columns with the same card width. */
+    @media (min-width: 1000px) {
       .settings-layout {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
         column-gap: 18px;
-        row-gap: 0;
         width: 100%;
-        margin: 0 !important;
+        min-width: 0;
+        margin: 0;
       }
       .settings-layout > .settings-column {
         display: flex;
         flex-direction: column;
         align-items: stretch;
         gap: 16px;
-        min-width: 0;
-      }
-      .settings-layout > .settings-column > .col {
-        flex: 0 0 auto;
         width: 100%;
-        max-width: none;
-        padding: 0;
-        margin: 0;
         min-width: 0;
       }
-    }
-
-    /* Below desktop, flatten the two stacks and preserve the original mobile order. */
-    @media (max-width: 1199.98px) {
-      .settings-layout > .settings-column { display: contents; }
-      .settings-layout > .settings-column > .col {
+      .settings-layout .col {
+        display: block;
         flex: 0 0 auto;
         width: 100%;
         max-width: 100%;
-        padding-right: calc(var(--bs-gutter-x) * .5);
-        padding-left: calc(var(--bs-gutter-x) * .5);
-        margin-top: var(--bs-gutter-y);
+        min-width: 0;
+        padding: 0;
+        margin: 0;
+      }
+      .settings-layout .glass-card {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        height: auto;
+        margin: 0;
+      }
+    }
+
+    /* Phones: one full-width stack, preserving the existing card order. */
+    @media (max-width: 999.98px) {
+      .settings-layout {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+        width: 100%;
+        min-width: 0;
+      }
+      .settings-layout > .settings-column { display: contents; }
+      .settings-layout > .settings-column > .col {
+        display: block;
+        flex: 0 0 auto;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        padding: 0;
+        margin: 0;
       }
       .settings-theme-col { order: 1; }
       .settings-gemini-col { order: 2; }
@@ -4574,7 +4595,7 @@
           <p class="page-subtitle">Персоналізація теми, голоси для мов, підключення Gemini AI та хмарна синхронізація.</p>
         </div>
 
-        <div class="row row-cols-1 row-cols-xl-2 g-3 bootstrap-grid settings-layout">
+        <div class="settings-layout">
           <div class="settings-column settings-column-left">
           <!-- CARD 1: Interface Theme -->
           <div class="col settings-theme-col"><div class="glass-card stagger-item settings-theme-card">
