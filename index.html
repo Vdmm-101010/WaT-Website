@@ -2877,7 +2877,7 @@
                     <td style="color:var(--text-secondary);">${escapeHtml(w.translit || '—')}</td>
                     <td>${escapeHtml(w.meaning)}</td>
                     <td><span style="font-size:12px;color:var(--text-secondary);">${getFlagSVG(w.lang, 18)} ${escapeHtml(w.dictName)}</span></td>
-                    <td><button class="btn-glass-secondary" style="padding:5px 10px;" onclick="speakWord('${escapeAttr(w.term)}','${w.lang}')">🔊</button></td>
+                    <td><button class="btn-glass-secondary audio-icon-btn" title="Вимова" aria-label="Вимова" onclick="speakWord('${escapeAttr(w.term)}','${w.lang}')"><iconify-icon icon="lucide:volume-2" aria-hidden="true"></iconify-icon></button></td>
                   </tr>
                 `).join('')}
               </tbody>
@@ -3015,7 +3015,7 @@
                     </div>
                     <div style="font-size:12.5px;color:var(--text-secondary);margin-top:4px;">${escapeHtml(w.meaning)}</div>
                   </div>
-                  <button class="btn-glass-secondary" style="padding:6px 10px;" title="Прослухати" onclick="speakWord('${escapeAttr(w.term)}','${w.lang}')">🔊</button>
+                  <button class="btn-glass-secondary audio-icon-btn" title="Прослухати" aria-label="Прослухати" onclick="speakWord('${escapeAttr(w.term)}','${w.lang}')"><iconify-icon icon="lucide:volume-2" aria-hidden="true"></iconify-icon></button>
                 </div>
               `).join('')}
             </div>
@@ -3162,8 +3162,8 @@
                         ${w.exampleTrans ? `<div style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(w.exampleTrans)}</div>` : ''}
                       </td>
                       <td style="text-align:right;white-space:nowrap;">
-                        <button class="btn-glass-secondary" style="padding:5px 9px;" title="Вимова" onclick="speakWord('${escapeAttr(w.term)}','${dict.lang}')">🔊</button>
-                        <button class="btn-glass-secondary" style="padding:5px 9px;" title="Редагувати" onclick="openWordModal('${w.id}')">✎</button>
+                        <button class="btn-glass-secondary audio-icon-btn" title="Вимова" aria-label="Вимова" onclick="speakWord('${escapeAttr(w.term)}','${dict.lang}')"><iconify-icon icon="lucide:volume-2" aria-hidden="true"></iconify-icon></button>
+                        <button class="btn-glass-secondary audio-icon-btn edit-icon-btn" title="Редагувати" aria-label="Редагувати" onclick="openWordModal('${w.id}')"><iconify-icon icon="cil:pencil" aria-hidden="true"></iconify-icon></button>
                         <button class="btn-glass-secondary" style="padding:5px 9px;color:#F87171;" title="Видалити" onclick="deleteWord('${w.id}')">✕</button>
                       </td>
                     </tr>
@@ -3404,10 +3404,10 @@
         .sort((a, b) => Date.parse(a.nextReviewAt) - Date.parse(b.nextReviewAt))[0];
 
       const modes = [
-        { id: 'card', label: 'Картки', icon: '▤', desc: 'Переверни та оціни' },
-        { id: 'quiz', label: 'Тест', icon: '✓', desc: 'Обери переклад' },
-        { id: 'type', label: 'Введення', icon: '⌨', desc: 'Згадай самостійно' },
-        { id: 'listen', label: 'Аудіювання', icon: '♫', desc: 'Послухай і запиши' }
+        { id: 'card', label: 'Картки', icon: 'lucide:copy-check', desc: 'Переверни та оціни' },
+        { id: 'quiz', label: 'Тест', icon: 'lucide:clipboard-check', desc: 'Обери переклад' },
+        { id: 'type', label: 'Введення', icon: 'lucide:keyboard', desc: 'Згадай самостійно' },
+        { id: 'listen', label: 'Аудіювання', icon: 'lucide:headset', desc: 'Послухай і запиши' }
       ];
 
       let exerciseHTML = '';
@@ -3459,7 +3459,7 @@
         <div class="review-mode-grid stagger-item" role="group" aria-label="Режим повторення">
           ${modes.map(mode => `
             <button class="review-mode-tile ${reviewState.mode === mode.id ? 'active' : ''}" aria-pressed="${reviewState.mode === mode.id}" onclick="setReviewMode('${mode.id}')">
-              <span class="review-mode-icon">${mode.icon}</span>
+              <span class="review-mode-icon"><iconify-icon icon="${mode.icon}" aria-hidden="true"></iconify-icon></span>
               <span class="review-mode-copy"><strong>${mode.label}</strong><small>${mode.desc}</small></span>
             </button>`).join('')}
         </div>
@@ -3502,8 +3502,8 @@
                 <div class="flash-term">${escapeHtml(word.term)}</div>
                 ${state.showPhonetics && word.translit ? `<div class="flash-translit">[${escapeHtml(word.translit)}]</div>` : ''}
                 <div class="review-card-actions">
-                  <button class="btn-glass-secondary" onclick="event.stopPropagation();speakWord('${escapeAttr(word.term)}','${word.lang}')">🔊 Вимова</button>
-                  ${word.example ? `<button class="btn-glass-secondary" onclick="event.stopPropagation();speakWord('${escapeAttr(word.example)}','${word.lang}')">Прослухати приклад</button>` : ''}
+                  <button class="btn-glass-secondary audio-text-btn" onclick="event.stopPropagation();speakWord('${escapeAttr(word.term)}','${word.lang}')"><iconify-icon icon="lucide:volume-2" aria-hidden="true"></iconify-icon> Вимова</button>
+                  ${word.example ? `<button class="btn-glass-secondary audio-text-btn" onclick="event.stopPropagation();speakWord('${escapeAttr(word.example)}','${word.lang}')"><iconify-icon icon="lucide:volume-2" aria-hidden="true"></iconify-icon> Прослухати приклад</button>` : ''}
                 </div>
               </div>
               <div class="flip-face back">
@@ -3511,7 +3511,7 @@
                 <div class="flash-meaning">${escapeHtml(word.meaning)}</div>
                 ${word.example ? `<div class="flash-example">«${escapeHtml(word.example)}»</div>` : ''}
                 ${word.exampleTrans ? `<div class="flash-example-translation">${escapeHtml(word.exampleTrans)}</div>` : ''}
-                ${word.example ? `<button class="btn-glass-secondary review-example-audio" onclick="event.stopPropagation();speakWord('${escapeAttr(word.example)}','${word.lang}')">🔊 Прослухати речення</button>` : ''}
+                ${word.example ? `<button class="btn-glass-secondary review-example-audio audio-text-btn" onclick="event.stopPropagation();speakWord('${escapeAttr(word.example)}','${word.lang}')"><iconify-icon icon="lucide:volume-2" aria-hidden="true"></iconify-icon> Прослухати речення</button>` : ''}
               </div>
             </div>
           </div>
@@ -3551,7 +3551,7 @@
           <div class="quiz-term-row">
             ${getFlagSVG(word.lang, 24)}
             <span class="quiz-term">${escapeHtml(word.term)}</span>
-            <button class="btn-glass-secondary" style="padding:8px 12px;" onclick="speakWord('${escapeAttr(word.term)}','${word.lang}')">🔊</button>
+            <button class="btn-glass-secondary audio-icon-btn" title="Вимова" aria-label="Вимова" style="padding:8px 12px;" onclick="speakWord('${escapeAttr(word.term)}','${word.lang}')"><iconify-icon icon="lucide:volume-2" aria-hidden="true"></iconify-icon></button>
           </div>
           ${state.showPhonetics && word.translit ? `<div class="quiz-translit">[${escapeHtml(word.translit)}]</div>` : ''}
           <div class="quiz-options">
@@ -3680,7 +3680,7 @@
         <div class="glass-card review-listen-card review-workspace">
           <div class="review-prompt-label">АУДІЮВАННЯ · ПОЧУЙ І ЗАПИШИ</div>
           <div class="review-instruction">Питання ${reviewState.index + 1} із ${totalCount}</div>
-          <div class="review-listen-orb ${voice ? 'ready' : 'unavailable'}"><span>♫</span><small>${voice ? 'Аудіо готове' : 'Немає голосу для цієї мови'}</small></div>
+          <div class="review-listen-orb ${voice ? 'ready' : 'unavailable'}"><iconify-icon icon="lucide:headset" aria-hidden="true"></iconify-icon><small>${voice ? 'Аудіо готове' : 'Немає голосу для цієї мови'}</small></div>
           <p class="review-listen-title">Прослухай слово та запиши його</p>
           <div class="review-listen-controls">
             <button class="btn-gel-purple" ${voice ? '' : 'disabled'} onclick="speakWord('${escapeAttr(word.term)}','${word.lang}')">▶ Прослухати слово</button>
