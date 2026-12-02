@@ -1782,6 +1782,86 @@
       }
     }
 
+    /* Consistent, theme-aware scrollbars */
+    :root { --scrollbar-track: rgba(255,255,255,.055); --scrollbar-thumb: rgba(190,202,225,.34); --scrollbar-thumb-hover: rgba(205,214,235,.55); }
+    html[data-theme="light"] { --scrollbar-track: rgba(15,23,42,.055); --scrollbar-thumb: rgba(100,116,139,.30); --scrollbar-thumb-hover: rgba(71,85,105,.48); }
+    .content-scroll, .voice-status-list { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track); }
+    .content-scroll::-webkit-scrollbar, .voice-status-list::-webkit-scrollbar { width: 8px; height: 8px; }
+    .content-scroll::-webkit-scrollbar-track, .voice-status-list::-webkit-scrollbar-track { background: var(--scrollbar-track); border-radius: 999px; }
+    .content-scroll::-webkit-scrollbar-thumb, .voice-status-list::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border: 2px solid transparent; background-clip: padding-box; border-radius: 999px; }
+    .content-scroll::-webkit-scrollbar-thumb:hover, .voice-status-list::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); }
+
+    /* Repetition mode icons */
+    .review-mode-icon { border: 1px solid var(--card-border); background: var(--pill-bg); color: var(--text-secondary); }
+    .review-mode-icon iconify-icon { display: inline-block; width: 21px; height: 21px; font-size: 21px; }
+    .review-mode-tile.active .review-mode-icon iconify-icon { color: #fff; }
+    .review-listen-orb iconify-icon { width: 38px; height: 38px; font-size: 38px; }
+
+    /* One consistent playback control across the dictionary */
+    .audio-icon-btn { width: 34px; min-width: 34px; height: 34px; min-height: 34px; padding: 0 !important; display: inline-flex; align-items: center; justify-content: center; color: var(--text-secondary); }
+    html[data-theme="dark"] .audio-icon-btn, html[data-theme="dark"] .audio-text-btn { color: #E7E3FF; }
+    html[data-theme="light"] .audio-icon-btn, html[data-theme="light"] .audio-text-btn { color: #6C5CE7; }
+    .audio-icon-btn iconify-icon, .audio-text-btn iconify-icon { display: inline-block; width: 17px; height: 17px; font-size: 17px; }
+    .audio-text-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+    .edit-icon-btn { color: var(--text-secondary); }
+    .edit-icon-btn iconify-icon { width: 16px; height: 16px; font-size: 16px; }
+
+    /* Spacing and alignment for content cards */
+    .bootstrap-grid > .glass-card { min-width: 0; min-height: 100%; margin: 0; height: 100%; }
+    .content-scroll .bootstrap-grid { --bs-gutter-x: 1.15rem; --bs-gutter-y: 1.15rem; }
+    .voice-status-list { padding: 2px 8px 2px 2px; scrollbar-gutter: stable; }
+    .voice-status-row { min-height: 42px; padding: 9px 11px; }
+
+    /* Learning settings: compact but informative */
+    .learning-settings-card { gap: 15px; }
+    .learning-settings-head { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+    .settings-description { margin-top:4px; color:var(--text-secondary); font-size:12px; line-height:1.4; }
+    .learning-goal-badge { flex:0 0 auto; padding:5px 9px; border:1px solid rgba(108,92,231,.28); border-radius:999px; background:rgba(108,92,231,.12); color:#9F93FF; font-size:11px; font-weight:750; white-space:nowrap; }
+    .learning-progress-box { padding:12px; border:1px solid var(--card-border); border-radius:12px; background:var(--pill-bg); }
+    .learning-progress-copy, .learning-control-label { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:12px; font-weight:650; }
+    .learning-progress-copy { margin-bottom:9px; color:var(--text-secondary); }
+    .learning-progress-copy strong, .learning-control-label output { color:#9F93FF; font-weight:800; }
+    .learning-goal-control input[type="range"] { display:block; width:100%; margin:12px 0 8px; accent-color:#6C5CE7; cursor:pointer; }
+    .goal-presets { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; }
+    .goal-preset { min-height:33px; border:1px solid var(--card-border); border-radius:9px; background:var(--pill-bg); color:var(--text-secondary); font-size:12px; font-weight:700; cursor:pointer; }
+    .goal-preset.selected { border-color:rgba(108,92,231,.55); background:rgba(108,92,231,.17); color:var(--text-primary); }
+    .learning-phonetics-toggle { display:flex; align-items:center; gap:10px; padding-top:12px; border-top:1px solid var(--win-inner-border); color:var(--text-primary); font-size:12px; font-weight:600; cursor:pointer; }
+    .learning-phonetics-toggle input { width:16px; height:16px; accent-color:#6C5CE7; flex:0 0 16px; }
+
+    /* Scheduled learning reminder */
+    .reminder-settings { display:flex; flex-direction:column; gap:12px; padding:13px; border:1px solid var(--card-border); border-radius:13px; background:var(--pill-bg); }
+    .reminder-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .reminder-hint { margin-top:3px; color:var(--text-muted); font-size:11px; line-height:1.4; }
+    .reminder-time-row { display:grid; grid-template-columns:1fr 132px; align-items:center; gap:10px; }
+    .reminder-time-input { min-height:38px; padding:6px 9px; }
+    .reminder-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; }
+    .reminder-day-chip { min-height:34px; border:1px solid var(--card-border); border-radius:9px; background:var(--card-bg); color:var(--text-muted); font-size:11px; font-weight:700; cursor:pointer; transition:background .15s,border-color .15s,color .15s; }
+    .reminder-day-chip.selected { border-color:rgba(108,92,231,.55); background:rgba(108,92,231,.18); color:var(--text-primary); }
+    .reminder-footnote { color:var(--text-muted); font-size:10.5px; line-height:1.4; }
+    .aero-switch { position:relative; display:inline-flex; flex:0 0 42px; width:42px; height:24px; cursor:pointer; }
+    .aero-switch input { position:absolute; opacity:0; width:1px; height:1px; }
+    .aero-switch span { position:absolute; inset:0; border:1px solid var(--card-border); border-radius:999px; background:var(--pill-bg); transition:background .18s,border-color .18s; }
+    .aero-switch span::after { content:""; position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:50%; background:var(--text-muted); transition:transform .18s,background .18s; }
+    .aero-switch input:checked + span { background:rgba(108,92,231,.32); border-color:rgba(108,92,231,.65); }
+    .aero-switch input:checked + span::after { transform:translateX(17px); background:#8B7CF6; }
+
+    @media (min-width: 621px) and (max-width: 900px) {
+      .content-scroll .bootstrap-grid { --bs-gutter-x: .9rem; --bs-gutter-y: .9rem; }
+      .reminder-time-row { grid-template-columns:1fr 118px; }
+      .reminder-days { gap:4px; }
+      .reminder-day-chip { font-size:10px; }
+    }
+    @media (max-width: 620px) {
+      .content-scroll .bootstrap-grid { --bs-gutter-x: 1rem; --bs-gutter-y: 1rem; }
+      .reminder-time-row { grid-template-columns:1fr 120px; }
+      .learning-settings-card { gap:13px; }
+    }
+    @media (max-width: 390px) {
+      .reminder-settings { padding:11px; }
+      .reminder-time-row { grid-template-columns:1fr 110px; }
+      .reminder-days { gap:3px; }
+      .reminder-day-chip { min-height:32px; font-size:10px; }
+    }
 </style>
 </head>
 <body>
@@ -4541,6 +4621,7 @@
       updateTrayClock();
       setInterval(updateTrayClock, 15000);
       await initializeSupabaseSession();
+      startAIReminderScheduler();
       ensureCurrentWeekState();
       renderCurrentTab(true);
       if (currentTab === 'settings') renderCurrentTab(false);
