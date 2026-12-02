@@ -4161,14 +4161,31 @@
               <button class="btn-gel-purple" onclick="testGeminiConnection()">Перевірити Gemini</button>
               <span style="align-self:center;font-size:11px;color:var(--text-muted);">Модель: Gemini 3.8 Flash</span>
             </div>
-            <div>
-              <label class="field-label">Нагадування AI</label>
-              <select class="aero-select" onchange="updateAIReminder(this.value)">
-                <option value="0" ${!state.aiReminderEnabled ? 'selected' : ''}>Вимкнено</option>
-                <option value="15" ${state.aiReminderEnabled && state.aiReminderInterval == 15 ? 'selected' : ''}>Кожні 15 хв</option>
-                <option value="30" ${state.aiReminderEnabled && state.aiReminderInterval == 30 ? 'selected' : ''}>Кожні 30 хв</option>
-                <option value="60" ${state.aiReminderEnabled && state.aiReminderInterval == 60 ? 'selected' : ''}>Щогодини</option>
-              </select>
+            <div class="reminder-settings">
+              <div class="reminder-heading">
+                <div>
+                  <label class="field-label" for="aiReminderEnabled">Нагадування про навчання</label>
+                  <p class="reminder-hint">WaT нагадає про повторення у вибрані дні та час.</p>
+                </div>
+                <label class="aero-switch" title="Увімкнути нагадування">
+                  <input id="aiReminderEnabled" type="checkbox" ${state.aiReminderEnabled ? 'checked' : ''} onchange="setAIReminderEnabled(this.checked)" />
+                  <span></span>
+                </label>
+              </div>
+              <div class="reminder-time-row">
+                <label class="field-label" for="aiReminderTime">Час нагадування</label>
+                <input class="aero-input reminder-time-input" id="aiReminderTime" type="time" value="${escapeHtml(state.aiReminderTime || '18:00')}" onchange="setAIReminderTime(this.value)" />
+              </div>
+              <div>
+                <div class="field-label">Дні тижня</div>
+                <div class="reminder-days">
+                  ${REMINDER_DAY_LABELS.map((day, index) => {
+                    const selected = Array.isArray(state.aiReminderDays) ? Boolean(state.aiReminderDays[index]) : true;
+                    return `<button type="button" class="reminder-day-chip ${selected ? 'selected' : ''}" aria-pressed="${selected}" onclick="toggleAIReminderDay(${index})">${day}</button>`;
+                  }).join('')}
+                </div>
+              </div>
+              <div class="reminder-footnote">Налаштування зберігаються у твоєму акаунті WaT. Сторінка має бути відкрита, щоб нагадування спрацювало.</div>
             </div>
           </div>
 
@@ -4260,7 +4277,7 @@
     }
 
     function setAIReminderTime(value) {
-      if (!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(value)) return;
+      if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) return;
       state.aiReminderTime = value;
       saveState();
       showToast('Час нагадування: ' + value);
@@ -4283,7 +4300,7 @@
       const dayIndex = (now.getDay() + 6) % 7;
       const days = Array.isArray(state.aiReminderDays) ? state.aiReminderDays : [];
       if (!days[dayIndex]) return;
-      const time = /^([01]\\d|2[0-3]):([0-5]\\d)$/.exec(state.aiReminderTime || '18:00');
+      const time = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(state.aiReminderTime || '18:00');
       if (!time) return;
       const targetMinutes = Number(time[1]) * 60 + Number(time[2]);
       const currentMinutes = now.getHours() * 60 + now.getMinutes();
