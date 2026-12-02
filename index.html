@@ -4251,29 +4251,63 @@
       }
     }
 
-    function updateAIReminder(mins) {
-      const val = Number(mins);
-      if (aiReminderTimer) clearInterval(aiReminderTimer);
-      if (val > 0) {
-        state.aiReminderEnabled = true;
-        state.aiReminderInterval = val;
-        aiReminderTimer = setInterval(() => {
-          state.notifications.unshift({
-            id: Date.now(),
-            text: 'AI-нагадування: Час повторити кілька слів для закріплення памʼяті!',
-            read: false,
-            time: 'Щойно'
-          });
-          saveState();
-          renderNotifications();
-          showToast('AI нагадує: час повторити слова!');
-        }, val * 60 * 1000);
-        showToast(`Нагадування увімкнено (кожні ${val} хв)`);
-      } else {
-        state.aiReminderEnabled = false;
-        showToast('Нагадування AI вимкнено');
-      }
+    const REMINDER_DAY_LABELS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
+
+    function setAIReminderEnabled(enabled) {
+      state.aiReminderEnabled = Boolean(enabled);
       saveState();
+      showToast(state.aiReminderEnabled ? 'Щоденне нагадування увімкнено' : 'Нагадування вимкнено');
+    }
+
+    function setAIReminderTime(value) {
+      if (!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(value)) return;
+      state.aiReminderTime = value;
+      saveState();
+      showToast('Час нагадування: ' + value);
+    }
+
+    function toggleAIReminderDay(index) {
+      const days = Array.isArray(state.aiReminderDays) && state.aiReminderDays.length === 7
+        ? [...state.aiReminderDays]
+        : [true, true, true, true, true, true, true];
+      if (index < 0 || index > 6) return;
+      days[index] = !days[index];
+      state.aiReminderDays = days;
+      saveState();
+      renderCurrentTab(false);
+    }
+
+    function checkAIReminderSchedule() {
+      if (!state || !state.aiReminderEnabled) return;
+      const now = new Date();
+      const dayIndex = (now.getDay() + 6) % 7;
+      const days = Array.isArray(state.aiReminderDays) ? state.aiReminderDays : [];
+      if (!days[dayIndex]) return;
+      const time = /^([01]\\d|2[0-3]):([0-5]\\d)$/.exec(state.aiReminderTime || '18:00');
+      if (!time) return;
+      const targetMinutes = Number(time[1]) * 60 + Number(time[2]);
+      const currentMinutes = now.getHours() * 60 + now.getMinutes();
+      if (currentMinutes < targetMinutes || currentMinutes >= targetMinutes + 10) return;
+      const dateKey = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+      if (state.aiReminderLastSent === dateKey) return;
+      state.aiReminderLastSent = dateKey;
+      state.notifications = [{ id: Date.now(), text: 'Нагадування WaT: час повторити кілька слів і закріпити вивчене.', read: false, time: 'Щойно' }, ...(Array.isArray(state.notifications) ? state.notifications : [])].slice(0, 40);
+      saveState();
+      renderNotifications();
+      if (document.visibilityState !== 'hidden') showToast('WaT нагадує: час повторити слова!');
+    }
+
+    function startAIReminderScheduler() {
+      if (aiReminderTimer) clearInterval(aiReminderTimer);
+      checkAIReminderSchedule();
+      aiReminderTimer = setInterval(checkAIReminderSchedule, 15000);
+    }
+
+    function setDailyGoal(value) {
+      state.dailyGoal = Math.max(5, Math.min(50, Number(value) || 15));
+      saveState();
+      renderCurrentTab(false);
+      showToast('Денну ціль встановлено: ' + state.dailyGoal + ' слів');
     }
 
     function resetDemoData() {
