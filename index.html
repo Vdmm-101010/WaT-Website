@@ -2132,7 +2132,9 @@
         geminiApiKey: '',
         geminiModel: 'gemini-3.8-flash',
         aiReminderEnabled: false,
-        aiReminderInterval: 30,
+        aiReminderTime: '18:00',
+        aiReminderDays: [true, true, true, true, true, true, true],
+        aiReminderLastSent: '',
         user: null,
         syncStatus: 'Локально',
         notifications: [
@@ -2221,8 +2223,7 @@
       const payload = { ...state };
       // Keep private/device-specific information out of cloud storage.
       // Only dictionaries, learning progress and non-secret app preferences sync.
-      ['geminiApiKey', 'user', 'syncStatus', 'chatHistory', 'notifications',
-       'aiReminderEnabled', 'aiReminderInterval'].forEach(key => delete payload[key]);
+      ['geminiApiKey', 'user', 'syncStatus', 'chatHistory', 'notifications'].forEach(key => delete payload[key]);
       return payload;
     }
 
@@ -2284,15 +2285,11 @@
       const localOnly = sameLocalUser ? {
         geminiApiKey: '',
         chatHistory: localState.chatHistory || defaults.chatHistory,
-        notifications: localState.notifications || defaults.notifications,
-        aiReminderEnabled: Boolean(localState.aiReminderEnabled),
-        aiReminderInterval: localState.aiReminderInterval || 30
+        notifications: localState.notifications || defaults.notifications
       } : {
         geminiApiKey: '',
         chatHistory: defaults.chatHistory,
-        notifications: defaults.notifications,
-        aiReminderEnabled: false,
-        aiReminderInterval: 30
+        notifications: defaults.notifications
       };
       // Keep a recoverable local snapshot before accepting the cloud copy.
       if (Array.isArray(localState.dictionaries) && localState.dictionaries.length) {
