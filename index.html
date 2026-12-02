@@ -2853,6 +2853,12 @@
             state.syncStatus = 'Збереження першої копії…';
           }
         }
+        try {
+          await refreshAccountAvatarUrl();
+        } catch (avatarError) {
+          console.warn('Could not refresh private profile avatar:', avatarError);
+          if (state.user) state.user.avatarUrl = '';
+        }
         cloudSyncReady = true;
         if (!data?.payload) {
           const firstSaveSucceeded = await syncStateToSupabase();
@@ -4923,7 +4929,7 @@
                   '<span>Особистий профіль WaT</span>' +
                   '<div class="account-avatar-buttons">' +
                     '<button type="button" class="btn-glass-secondary" onclick="document.getElementById(\'accountAvatarInput\').click()"><iconify-icon icon="lucide:camera" aria-hidden="true"></iconify-icon> Змінити фото</button>' +
-                    (state.user.avatarUrl ? '<button type="button" class="account-text-action" onclick="removeAccountAvatar()">Прибрати</button>' : '') +
+                    (state.user.avatarPath ? '<button type="button" class="account-text-action" onclick="removeAccountAvatar()">Прибрати</button>' : '') +
                   '</div>' +
                   '<input id="accountAvatarInput" class="account-hidden-file" type="file" accept="image/png,image/jpeg,image/webp" onchange="handleAccountAvatarUpload(this.files && this.files[0])" />' +
                   '<small>PNG, JPG або WebP · до 2 МБ</small>' +
@@ -5123,10 +5129,10 @@
         const { data: currentData, error: currentError } = await supabaseClient.auth.getUser();
         if (currentError) throw currentError;
         const metadata = currentData.user?.user_metadata || {};
-        const publicUrl = supabaseClient.storage.from('wat-avatars').getPublicUrl(objectPath).data.publicUrl;
-        const { data, error } = await supabaseClient.auth.updateUser({ data: { ...metadata, avatar_url: publicUrl + '?v=' + Date.now() } });
+        const { data, error } = await supabaseClient.auth.updateUser({ data: { ...metadata, avatar_path: objectPath } });
         if (error) throw error;
         state.user = buildAuthProfile(data.user);
+        await refreshAccountAvatarUrl();
         saveStateLocally();
         updateUserHeaderUI();
         renderAuthModalContent();
@@ -5140,13 +5146,13 @@
     async function removeAccountAvatar() {
       if (!supabaseClient || !state.user?.id) return;
       try {
-        const objectPath = state.user.id + '/avatar';
+        const objectPath = state.user.avatarPath || (state.user.id + '/avatar');
         const { error: removeError } = await supabaseClient.storage.from('wat-avatars').remove([objectPath]);
         if (removeError) throw removeError;
         const { data: currentData, error: currentError } = await supabaseClient.auth.getUser();
         if (currentError) throw currentError;
         const metadata = currentData.user?.user_metadata || {};
-        const { data, error } = await supabaseClient.auth.updateUser({ data: { ...metadata, avatar_url: '' } });
+        const { data, error } = await supabaseClient.auth.updateUser({ data: { ...metadata, avatar_path: '' } });
         if (error) throw error;
         state.user = buildAuthProfile(data.user);
         saveStateLocally();
@@ -5182,8 +5188,20 @@
         id: user?.id || '',
         email: user?.email || '',
         displayName: String(metadata.display_name || metadata.nickname || fallbackName).trim().slice(0, 32),
-        avatarUrl: typeof metadata.avatar_url === 'string' ? metadata.avatar_url : ''
+        avatarPath: typeof metadata.avatar_path === 'string' ? metadata.avatar_path : '',
+        avatarUrl: ''
       };
+    }
+
+    async function refreshAccountAvatarUrl() {
+      if (!state.user) return;
+      state.user.avatarUrl = '';
+      if (!state.user.avatarPath || !supabaseClient) return;
+      const { data, error } = await supabaseClient.storage
+        .from('wat-avatars')
+        .createSignedUrl(state.user.avatarPath, 604800);
+      if (error) throw error;
+      state.user.avatarUrl = data?.signedUrl || '';
     }
 
     function updateUserHeaderUI() {
@@ -5208,7 +5226,15 @@
        MODALS, TOASTS & ESCAPE HELPERS
        ========================================================================= */
     function openModal(id) {
-      if (id === 'authModal') renderAuthModalContent();
+      if (id === 'authModal') {
+        renderAuthModalContent();
+        if (state.user?.avatarPath) {
+          refreshAccountAvatarUrl().then(() => {
+            updateUserHeaderUI();
+            if (document.getElementById('authModal')?.classList.contains('open')) renderAuthModalContent();
+          }).catch(error => console.warn('Profile avatar refresh skipped:', error));
+        }
+      }
       document.getElementById(id).classList.add('open');
     }
 
