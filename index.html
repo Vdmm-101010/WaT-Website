@@ -2568,7 +2568,7 @@
     const SUPABASE_URL = 'https://slranxzyjmihrbnijbad.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_6Mw3rM-pdhaS-B8LJsUhUQ_kxN6VMv3';
     const AUTH_PERSISTENCE_KEY = 'wat_auth_persistence_v1';
-    const SUPABASE_AUTH_STORAGE_KEY = 'sb-' + SUPABASE_URL.replace(/^https?:\\/\\//, '').split('.')[0] + '-auth-token';
+    const SUPABASE_AUTH_STORAGE_KEY = 'sb-' + SUPABASE_URL.split('://')[1].split('.')[0] + '-auth-token';
     function getAuthPersistenceMode() {
       try {
         const mode = localStorage.getItem(AUTH_PERSISTENCE_KEY);
@@ -4576,14 +4576,14 @@
             result += mapped;
           }
         } else {
-          if (/[\\u0400-\\u04FF]/.test(current)) return null;
+          if (/[\u0400-\u04FF]/.test(current)) return null;
           result += current;
         }
       }
       return result;
     }
     function normalizeTransliterationForCompare(value) {
-      return String(value || '').normalize('NFC').replace(/\\s+/g, ' ').trim().toLocaleLowerCase();
+      return String(value || '').normalize('NFC').replace(/\s+/g, ' ').trim().toLocaleLowerCase();
     }
 
     function renderAIGeneratedWordCard(word, index) {
@@ -4629,13 +4629,13 @@
       const cards = state.aiGeneratedWords.map((word, index) => ({
         index, term: word.term, translit: word.translit || '', meaning: word.meaning, example: word.example || '', exampleTrans: word.exampleTrans || ''
       }));
-      const prompt = 'Перевір ці навчальні картки для мови ' + langName + ' (код ' + dict.lang + '). Перевір кожне слово: чи це реальне нормативне слово/природна фраза цією мовою, чи правильне написання, чи відповідає український переклад, чи граматично природний приклад. Окремо перевір поле translit за правилами: ' + getAIGeneratorTransliterationRule(dict.lang) + '\\n\\nНе вигадуй словникове підтвердження й не стверджуй, що шукав в інтернеті. Якщо не можеш впевнено підтвердити слово або читання, став verdict=uncertain. Не змінюй правильні форми. Якщо є чітка помилка, запропонуй виправлений term і/або translit. Поверни ТІЛЬКИ JSON-об’єкт: {"items":[{"index":0,"verdict":"correct|corrected|uncertain","term":"перевірена або виправлена форма","translit":"перевірений або виправлений запис; порожній рядок, якщо не потрібен","note":"коротке пояснення українською"}]}. Збережи порядок і кількість карток.\n\nКартки для перевірки:\n' + JSON.stringify(cards);
+      const prompt = 'Перевір ці навчальні картки для мови ' + langName + ' (код ' + dict.lang + '). Перевір кожне слово: чи це реальне нормативне слово/природна фраза цією мовою, чи правильне написання, чи відповідає український переклад, чи граматично природний приклад. Окремо перевір поле translit за правилами: ' + getAIGeneratorTransliterationRule(dict.lang) + '\n\nНе вигадуй словникове підтвердження й не стверджуй, що шукав в інтернеті. Якщо не можеш впевнено підтвердити слово або читання, став verdict=uncertain. Не змінюй правильні форми. Якщо є чітка помилка, запропонуй виправлений term і/або translit. Поверни ТІЛЬКИ JSON-об’єкт: {"items":[{"index":0,"verdict":"correct|corrected|uncertain","term":"перевірена або виправлена форма","translit":"перевірений або виправлений запис; порожній рядок, якщо не потрібен","note":"коротке пояснення українською"}]}. Збережи порядок і кількість карток.\n\nКартки для перевірки:\n' + JSON.stringify(cards);
       const button = document.getElementById('aiGenVerifyBtn');
       aiWordsVerificationBusy = true;
       if (button) { button.disabled = true; button.textContent = 'Перевірка…'; }
       try {
         const rawReply = await callGeminiAPI(prompt, 'verify');
-        const cleaned = rawReply.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/, '').trim();
+        const cleaned = rawReply.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
         const parsed = JSON.parse(cleaned);
         const rows = Array.isArray(parsed) ? parsed : parsed?.items;
         if (!Array.isArray(rows) || !rows.length) throw new Error('Gemini не повернув результати перевірки у потрібному форматі.');
@@ -4646,7 +4646,7 @@
           let term = typeof row.term === 'string' && row.term.trim() ? row.term.trim() : word.term;
           let translit = typeof row.translit === 'string' ? row.translit.trim() : (word.translit || '');
           let note = typeof row.note === 'string' ? row.note.trim().slice(0, 280) : '';
-          if (dict.lang === 'sr' && /[\\u0400-\\u04FF]/.test(term)) {
+          if (dict.lang === 'sr' && /[\u0400-\u04FF]/.test(term)) {
             const expected = transliterateSerbianCyrillic(term);
             if (expected === null) {
               verdict = 'uncertain';
