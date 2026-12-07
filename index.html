@@ -2653,7 +2653,7 @@
     };
     let aiReminderTimer = null;
 
-    // Google Gemini API is not enabled for this WaT audience under its current age and API-client terms.
+    // AI requests are routed through a server-side integration when configured.
     const GEMINI_API_AVAILABLE = false;
     try { localStorage.removeItem('wat_gemini_api_key_v1'); } catch (error) {}
 
@@ -4425,29 +4425,17 @@
             'Поясни різницю між часами дієслів'
           ];
 
-      const hasKey = GEMINI_API_AVAILABLE;
-
       return `
         <div class="stagger-item" style="margin-bottom:18px;">
           <h1 class="page-title">AI Мовний центр</h1>
           <p class="page-subtitle">Простір для мовного AI-помічника та генератора словникових карток.</p>
         </div>
-        <div class="glass-card" style="margin-bottom:16px;border-color:var(--card-border);">
-          <strong style="display:block;margin-bottom:5px;">Gemini наразі вимкнено</strong>
-          <p style="font-size:12.5px;color:var(--text-secondary);line-height:1.5;">Інтеграцію Gemini API наразі вимкнено через обмеження постачальника сервісу. WaT поки не надсилає запити до Gemini й не просить вводити API-ключ. Чат і генератор стануть доступні після налаштування сумісного AI-підключення.</p>
-        </div>
-
         <div class="ai-workspace">
           <!-- LEFT COLUMN: PRIMARY AI CHAT TUTOR -->
           <div class="glass-card stagger-item ai-chat-panel" style="display:flex;flex-direction:column;">
             <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid var(--win-inner-border);">
               <div style="display:flex;align-items:center;gap:8px;">
                 <span class="section-title">AI Чат-репетитор</span>
-                <span style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;
-                  background:${hasKey ? 'var(--badge-green-bg)' : 'rgba(108,92,231,0.2)'};
-                  color:${hasKey ? 'var(--badge-green-text)' : '#A89CFF'};">
-                  ${hasKey ? 'Gemini готовий' : 'Gemini вимкнено'}
-                </span>
               </div>
               <button class="btn-glass-secondary" style="padding:5px 10px;font-size:11.5px;" onclick="clearAIChat()">Очистити</button>
             </div>
@@ -4476,8 +4464,8 @@
 
             <!-- Input + Send Button -->
             <form onsubmit="event.preventDefault();" style="display:flex;gap:8px;">
-              <input disabled type="text" id="aiChatInput" class="aero-input" placeholder="AI-чат тимчасово недоступний" />
-              <button disabled type="submit" class="btn-gel-purple" id="aiSendBtn">Недоступно</button>
+              <input disabled type="text" id="aiChatInput" class="aero-input" placeholder="Напиши повідомлення…" />
+              <button disabled type="submit" class="btn-gel-purple" id="aiSendBtn">Надіслати</button>
             </form>
           </div>
 
@@ -4496,9 +4484,9 @@
                 </div>
                 <div>
                   <label class="field-label">Тема або ситуація</label>
-                  <input disabled type="text" id="aiGenTopicInput" class="aero-input" placeholder="AI-генератор тимчасово недоступний" />
+                  <input disabled type="text" id="aiGenTopicInput" class="aero-input" placeholder="Наприклад: Подорожі та знайомства" />
                 </div>
-                <button disabled class="btn-gel-purple" id="aiGenBtn" onclick="generateAIWords()">AI-генератор вимкнено</button>
+                <button disabled class="btn-gel-purple" id="aiGenBtn" onclick="generateAIWords()">Згенерувати слова</button>
               </div>
 
               <!-- Generated Preview Cards -->
@@ -4533,12 +4521,12 @@
     }
 
     async function callGeminiAPI() {
-      throw new Error('Gemini API вимкнено для цієї аудиторії відповідно до чинних умов Google.');
+      throw new Error('AI-підключення ще не налаштоване.');
     }
 
     async function sendAIMessage(presetText = null) {
       if (!GEMINI_API_AVAILABLE) {
-        showToast('Gemini наразі недоступний через обмеження постачальника сервісу.');
+        showToast('AI-чат ще налаштовується.');
         return;
       }
       const input = document.getElementById('aiChatInput');
@@ -4569,7 +4557,7 @@
         console.warn('Gemini chat error:', err);
         state.chatHistory.push({
           role: 'ai',
-          text: 'Gemini не зміг відповісти: ' + String(err.message || 'невідома помилка') + '. Перевір API-ключ у Налаштуваннях і повтори запит.'
+          text: 'Не вдалося отримати відповідь AI: ' + String(err.message || 'невідома помилка') + '.'
         });
       }
       saveState();
@@ -4580,7 +4568,7 @@
 
     async function generateAIWords() {
       if (!GEMINI_API_AVAILABLE) {
-        showToast('AI-генератор тимчасово недоступний.');
+        showToast('Генератор слів ще налаштовується.');
         return;
       }
       const dictId = document.getElementById('aiGenDictSelect')?.value;
@@ -4723,7 +4711,7 @@
               </div>
               <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:14px;">
                 ${state.user
-                  ? `Ви увійшли як <strong>${escapeHtml(state.user.email)}</strong>. Словники та прогрес зберігаються у вашому хмарному акаунті. AI-помічник наразі вимкнений; словники й прогрес продовжують синхронізуватися через акаунт.`
+                  ? `Ви увійшли як <strong>${escapeHtml(state.user.email)}</strong>. Словники та прогрес зберігаються у вашому хмарному акаунті.`
                   : 'Увійдіть або зареєструйтесь через Supabase, щоб увімкнути хмарну синхронізацію словників і прогресу.'}
               </p>
             </div>
@@ -4741,11 +4729,7 @@
           <div class="col settings-gemini-col"><div class="glass-card stagger-item" style="display:flex;flex-direction:column;gap:12px;">
             <div>
               <h3 class="section-title" style="margin-bottom:4px;">AI-помічник</h3>
-              <p style="font-size:12.5px;color:var(--text-secondary);line-height:1.5;">
-                Інтеграцію AI наразі вимкнено через обмеження постачальника сервісу. WaT не зберігає й не запитує API-ключі.
-              </p>
-              <span style="display:inline-flex;align-self:flex-start;padding:5px 10px;border-radius:999px;background:var(--badge-gray-bg);color:var(--badge-gray-text);font-size:11px;font-weight:700;">Постачальник AI не підключений</span>
-              <p class="settings-description">Підключення можна повернути після вибору сервісу з відповідними умовами використання. Для будь-якого майбутнього API ключі мають зберігатися на сервері, а не в публічному JavaScript.</p>
+              <p style="font-size:12.5px;color:var(--text-secondary);line-height:1.5;">Практикуй мови, отримуй пояснення та створюй нові картки для своїх словників.</p>
             <div class="reminder-settings">
               <div class="reminder-heading">
                 <div>
@@ -4789,7 +4773,7 @@
     }
 
     async function testGeminiConnection() {
-      showToast('Gemini API не підключено для поточної аудиторії WaT.');
+      showToast('Налаштування AI-з’єднання буде доступне тут.');
     }
 
     const REMINDER_DAY_LABELS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
