@@ -2652,7 +2652,7 @@
         input?.focus();
         return;
       }
-      if (apiKey.length < 20 || apiKey.length > 256 || /\\s/.test(apiKey)) {
+      if (apiKey.length < 20 || apiKey.length > 256 || /\s/.test(apiKey)) {
         showToast('Перевір формат API-ключа Gemini.');
         input?.focus();
         return;
@@ -4592,7 +4592,7 @@
         answer = [...outputParts, ...stepParts]
           .map(part => typeof part?.text === 'string' ? part.text : '')
           .filter(Boolean)
-          .join('\\n')
+          .join('\n')
           .trim();
       }
       if (!answer) throw new Error('Gemini повернув порожню відповідь. Перевір модель і доступ у Google AI Studio.');
@@ -4613,7 +4613,7 @@
 
       try {
         const userWordsSample = getAllWords().slice(0, 8).map(w => `${w.term} (${w.meaning})`).join(', ');
-        const conversationContext = state.chatHistory.slice(-10).map(message => (message.role === 'user' ? 'Учень: ' : 'Репетитор: ') + message.text).join('\\n');
+        const conversationContext = state.chatHistory.slice(-10).map(message => (message.role === 'user' ? 'Учень: ' : 'Репетитор: ') + message.text).join('\n');
         const fullPrompt = 'Слова користувача: [' + userWordsSample + ']. Продовжуй бесіду з урахуванням попередніх повідомлень.\\n' + conversationContext;
         const reply = await callGeminiAPI(fullPrompt);
         if (reply) {
