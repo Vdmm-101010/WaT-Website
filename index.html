@@ -4550,7 +4550,7 @@
         } else {
           state.chatHistory.push({
             role: 'ai',
-            text: `Офлайн-підказка WaT: Щоб отримати живі відповіді від нейромережі Gemini, увійди до свого акаунта WaT, щоб користуватися Gemini.\n\nПорада щодо запиту «${text}»: спробуй скласти 2–3 короткі речення з новими словами та прослухати їх вимову в словнику!`
+            text: `Порада щодо запиту «${text}»: спробуй скласти 2–3 короткі речення з новими словами та прослухати їх вимову в словнику!`
           });
         }
       } catch (err) {
@@ -4604,7 +4604,7 @@
         showToast(`Gemini згенерував ${normalized.length} слів`);
       } catch (err) {
         console.warn('Gemini word generation error:', err);
-        showToast(`Помилка генерації: ${String(err.message || 'перевір вхід до WaT та серверні налаштування Gemini')}`);
+        showToast(`Помилка генерації: ${String(err.message || 'невідома помилка')}`);
       } finally {
         const currentBtn = document.getElementById('aiGenBtn');
         if (currentBtn) { currentBtn.disabled = false; currentBtn.textContent = '+ Згенерувати 4 слова'; }
