@@ -4586,7 +4586,7 @@
         console.warn('Gemini chat error:', err);
         state.chatHistory.push({
           role: 'ai',
-          text: 'Не вдалося отримати відповідь AI: ' + String(err.message || 'невідома помилка') + '.'
+          text: 'Не вдалося отримати відповідь AI: ' + String(err.message || 'невідома помилка').replace(/[.!?…]+\\s*$/, '') + '.'
         });
       }
       saveState();
