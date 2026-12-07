@@ -117,7 +117,11 @@ Deno.serve(async (request: Request) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ||
       "";
     const geminiApiKey = Deno.env.get("GEMINI_API_KEY") || "";
-    const model = Deno.env.get("GEMINI_MODEL") || "gemini-2.5-flash";
+    const configuredModel = (Deno.env.get("GEMINI_MODEL") || "").trim();
+    // Upgrade the retired default automatically; keep explicit model overrides.
+    const model = !configuredModel || configuredModel === "gemini-2.5-flash"
+      ? "gemini-3.5-flash-lite"
+      : configuredModel;
 
     if (!supabaseUrl || !publishableKey || !serviceKey) {
       console.error("Missing required Supabase Edge Function environment variables.");
@@ -193,11 +197,10 @@ Deno.serve(async (request: Request) => {
 
     const geminiPayload = await geminiResponse.json().catch(() => ({}));
     if (!geminiResponse.ok) {
-      console.error(
-        "Gemini API request failed:",
-        geminiResponse.status,
-        geminiPayload?.error?.message || "Unknown provider error",
-      );
+      const providerMessage = String(geminiPayload?.error?.message || "Немає додаткових деталей.")
+        .replace(/\\s+/g, " ")
+        .slice(0, 240);
+      console.error("Gemini API request failed:", geminiResponse.status, providerMessage);
       if (geminiResponse.status === 429) {
         return jsonResponse({
           error: "Gemini тимчасово обмежив запити. Перевір квоту API-ключа та спробуй пізніше.",
@@ -208,9 +211,14 @@ Deno.serve(async (request: Request) => {
           error: "Gemini не прийняв API-ключ. Перевір GEMINI_API_KEY у серверних Secrets.",
         }, 502);
       }
-      if (geminiResponse.status === 400 || geminiResponse.status === 404) {
+      if (geminiResponse.status === 404) {
         return jsonResponse({
-          error: "Gemini не прийняв запит або назву моделі " + model + ". Перевір GEMINI_MODEL.",
+          error: "Модель " + model + " недоступна: " + providerMessage,
+        }, 502);
+      }
+      if (geminiResponse.status === 400) {
+        return jsonResponse({
+          error: "Gemini відхилив формат запиту: " + providerMessage,
         }, 502);
       }
       return jsonResponse({
