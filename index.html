@@ -716,6 +716,19 @@
       border-color: rgba(108, 92, 231, 0.45);
     }
 
+    /* Progress page: activity first, language progress beneath it; both use full width. */
+    .progress-panels-stack {
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+      width:100%;
+      min-width:0;
+    }
+    .progress-panels-stack > .glass-card {
+      width:100%;
+      min-width:0;
+    }
+
     /* Weekly Bar Chart (Wide Glossy Purple Bars with Centered Numbers) */
     .weekly-chart-wrap {
       display: grid;
@@ -1815,7 +1828,7 @@
     .voice-status-row { min-height: 42px; padding: 9px 11px; }
 
     /* Learning settings: compact but informative */
-    .learning-settings-card { gap: 15px; }
+    .learning-settings-card { display:flex; flex-direction:column; gap:18px; }
     .ai-chat-welcome-message {
       align-self: flex-start;
       max-width: 86%;
@@ -1899,7 +1912,7 @@
     @media (max-width: 620px) {
       .content-scroll .bootstrap-grid { --bs-gutter-x: 1rem; --bs-gutter-y: 1rem; }
       .reminder-time-row { grid-template-columns:1fr 120px; }
-      .learning-settings-card { gap:13px; }
+      .learning-settings-card { gap:16px; }
     }
     @media (max-width: 390px) {
       .reminder-settings { padding:11px; }
@@ -2087,10 +2100,10 @@
 
     @media (min-width: 1000px) {
       .learning-settings-card {
-        min-height: 350px;
-        padding-top: 24px;
-        padding-bottom: 24px;
-        gap: 18px;
+        min-height: 0;
+        padding-top: 20px;
+        padding-bottom: 16px;
+        gap: 22px;
       }
       .learning-settings-card .learning-progress-box { padding: 15px; }
       .learning-settings-card .learning-progress-copy { margin-bottom: 12px; }
@@ -2156,6 +2169,9 @@
         width: 100%;
         min-width: 0;
       }
+      .settings-layout > .settings-column-right {
+        gap: 24px;
+      }
       .settings-layout .col {
         display: block;
         flex: 0 0 auto;
@@ -2180,7 +2196,7 @@
         display: flex;
         flex-direction: column;
         align-items: stretch;
-        gap: 16px;
+        gap: 18px;
         width: 100%;
         min-width: 0;
       }
@@ -4283,12 +4299,12 @@
           </div></div>
         </div>
 
-        <div class="row row-cols-1 row-cols-xl-2 g-3 bootstrap-grid stagger-item">
-          <!-- Left: Wide Activity Chart -->
-          <div class="col">${renderWeeklyChartHTML('Твоя активність')}</div>
+        <div class="progress-panels-stack stagger-item">
+          <!-- Full-width weekly activity chart -->
+          ${renderWeeklyChartHTML('Твоя активність')}
 
-          <!-- Right: Language Progress Compact List -->
-          <div class="col"><div class="glass-card">
+          <!-- Full-width language progress panel below the activity chart -->
+          <div class="glass-card">
             <h3 class="section-title" style="margin-bottom:14px;">Прогрес за мовами</h3>
             <div style="display:flex;flex-direction:column;gap:14px;">
               ${state.dictionaries.length ? state.dictionaries.map(d => {
@@ -4312,7 +4328,7 @@
                 `;
               }).join('') : `<div style="color:var(--text-muted);font-size:13px;">Створіть словник, щоб бачити прогрес за мовами.</div>`}
             </div>
-          </div></div>
+          </div>
         </div>
       `;
     }
