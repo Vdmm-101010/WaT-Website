@@ -2228,7 +2228,20 @@
     .auth-mode-switch button { min-height:38px; border:0; border-radius:9px; background:transparent; color:var(--text-secondary); font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; }
     .auth-mode-switch button.active { background:var(--card-bg); color:var(--text-primary); box-shadow:0 2px 8px rgba(0,0,0,.12); }
     .auth-form-stack { display:flex; flex-direction:column; gap:12px; }
+    .auth-remember-row { display:flex; align-items:flex-start; gap:10px; padding:11px 12px; border:1px solid var(--card-border); border-radius:11px; background:var(--pill-bg); cursor:pointer; }
+    .auth-remember-row input { flex:0 0 auto; width:16px; height:16px; margin:2px 0 0; accent-color:var(--accent); cursor:pointer; }
+    .auth-remember-row span { display:flex; flex-direction:column; gap:3px; min-width:0; }
+    .auth-remember-row strong { color:var(--text-primary); font-size:12.5px; font-weight:700; }
+    .auth-remember-row small { color:var(--text-secondary); font-size:11.5px; line-height:1.45; }
     .auth-submit-button { width:100%; min-height:42px; margin-top:3px; }
+    .ai-word-review { margin-top:7px; padding:8px 10px; border-radius:9px; border:1px solid var(--card-border); background:var(--pill-bg); font-size:11.5px; line-height:1.45; }
+    .ai-word-review.correct { border-color:rgba(16,185,129,.28); }
+    .ai-word-review.corrected { border-color:rgba(245,158,11,.35); }
+    .ai-word-review.uncertain { border-color:rgba(148,163,184,.35); }
+    .ai-word-review-title { font-weight:800; margin-bottom:3px; }
+    .ai-word-review-note { color:var(--text-secondary); }
+    .ai-word-review-suggestion { margin-top:5px; color:var(--text-primary); }
+    .ai-word-review button { margin-top:7px; padding:5px 9px; font-size:11px; }
     .account-profile { display:flex; flex-direction:column; gap:13px; }
     .account-profile-hero { padding:14px; border:1px solid var(--card-border); border-radius:14px; background:var(--pill-bg); }
     .account-avatar-editor { display:flex; align-items:center; gap:14px; min-width:0; }
@@ -2554,10 +2567,78 @@
 
     const SUPABASE_URL = 'https://slranxzyjmihrbnijbad.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_6Mw3rM-pdhaS-B8LJsUhUQ_kxN6VMv3';
+    const AUTH_PERSISTENCE_KEY = 'wat_auth_persistence_v1';
+    const SUPABASE_AUTH_STORAGE_KEY = 'sb-' + SUPABASE_URL.replace(/^https?:\\/\\//, '').split('.')[0] + '-auth-token';
+    function getAuthPersistenceMode() {
+      try {
+        const mode = localStorage.getItem(AUTH_PERSISTENCE_KEY);
+        return mode === 'remember' ? 'remember' : 'session';
+      } catch (error) {
+        return 'session';
+      }
+    }
+    function setAuthPersistenceMode(remember) {
+      try {
+        localStorage.setItem(AUTH_PERSISTENCE_KEY, remember ? 'remember' : 'session');
+        // The form is shown only to signed-out users, so stale tokens can be cleared safely.
+        localStorage.removeItem(SUPABASE_AUTH_STORAGE_KEY);
+        sessionStorage.removeItem(SUPABASE_AUTH_STORAGE_KEY);
+      } catch (error) {
+        console.warn('Could not update WaT sign-in persistence:', error);
+      }
+    }
+    const watAuthStorage = {
+      getItem: async function (key) {
+        try {
+          const mode = localStorage.getItem(AUTH_PERSISTENCE_KEY);
+          if (mode === 'session') return sessionStorage.getItem(key);
+          if (mode === 'remember') return localStorage.getItem(key);
+          // Preserve existing users' current persistent sessions during this upgrade.
+          const legacySession = localStorage.getItem(key);
+          if (legacySession !== null) {
+            localStorage.setItem(AUTH_PERSISTENCE_KEY, 'remember');
+            return legacySession;
+          }
+          return sessionStorage.getItem(key);
+        } catch (error) {
+          console.warn('WaT auth storage read failed:', error);
+          return null;
+        }
+      },
+      setItem: async function (key, value) {
+        try {
+          if (localStorage.getItem(AUTH_PERSISTENCE_KEY) === 'session') {
+            sessionStorage.setItem(key, value);
+            localStorage.removeItem(key);
+          } else {
+            localStorage.setItem(key, value);
+            sessionStorage.removeItem(key);
+          }
+        } catch (error) {
+          console.warn('WaT auth storage write failed:', error);
+          throw error;
+        }
+      },
+      removeItem: async function (key) {
+        try {
+          localStorage.removeItem(key);
+          sessionStorage.removeItem(key);
+        } catch (error) {
+          console.warn('WaT auth storage cleanup failed:', error);
+        }
+      }
+    };
     let supabaseClient = null;
     try {
       if (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY) {
-        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true,
+            storage: watAuthStorage
+          }
+        });
       }
     } catch (e) {
       console.warn('Supabase init warning:', e);
@@ -2713,6 +2794,8 @@
 
     // AI requests are routed through a server-side integration when configured.
     const GEMINI_API_AVAILABLE = true;
+    let aiWordsVerification = null;
+    let aiWordsVerificationBusy = false;
     try { localStorage.removeItem('wat_gemini_api_key_v1'); } catch (error) {}
 
     function loadState() {
@@ -4466,6 +4549,149 @@
       document.getElementById('achievementDetailModal')?.classList.remove('open');
     }
 
+    function getAIGeneratorTransliterationRule(langCode) {
+      if (langCode === 'sr') return 'Для сербської: слово подавай сербською кирилицею, а translit — точною стандартною сербською латиницею (наприклад, Љ→Lj, Њ→Nj, Џ→Dž, Ђ→Đ, Ћ→Ć, Ч→Č, Ш→Š). Не замінюй діакритичні знаки на випадкові схожі літери.';
+      if (langCode === 'be') return 'Для білоруської: слово подавай нормативною білоруською кирилицею, а translit — білоруською Łacinka; літеру ў передавай як ŭ. Не застосовуй правила української чи російської транслітерації. Якщо не впевнений у формі, залиш translit порожнім.';
+      if (langCode === 'ja') return 'Для японської: term записуй японською (кандзі/кана), translit — стандартною романізацією Hepburn; уважно передавай подвоєння приголосних, складове ん та довгі голосні. Не вигадуй читання кандзі, якщо не впевнений.';
+      if (['en', 'de', 'es', 'fr', 'pl', 'it', 'tr'].includes(langCode)) return 'Ця мова вже використовує латиницю. Не вигадуй псевдотранслітерацію і не підмінюй літери: поле translit залишай порожнім (порожній рядок).';
+      return 'Використовуй усталену систему романізації саме цієї мови. Якщо стандартну форму не можеш визначити впевнено, залиш translit порожнім, а не вигадуй її.';
+    }
+
+    const SERBIAN_CYRILLIC_TO_LATIN = {
+      'А':'A','Б':'B','В':'V','Г':'G','Д':'D','Ђ':'Đ','Е':'E','Ж':'Ž','З':'Z','И':'I','Ј':'J','К':'K','Л':'L','Љ':'Lj','М':'M','Н':'N','Њ':'Nj','О':'O','П':'P','Р':'R','С':'S','Т':'T','Ћ':'Ć','У':'U','Ф':'F','Х':'H','Ц':'C','Ч':'Č','Џ':'Dž','Ш':'Š',
+      'а':'a','б':'b','в':'v','г':'g','д':'d','ђ':'đ','е':'e','ж':'ž','з':'z','и':'i','ј':'j','к':'k','л':'l','љ':'lj','м':'m','н':'n','њ':'nj','о':'o','п':'p','р':'r','с':'s','т':'t','ћ':'ć','у':'u','ф':'f','х':'h','ц':'c','ч':'č','џ':'dž','ш':'š'
+    };
+    function transliterateSerbianCyrillic(value) {
+      const chars = Array.from(String(value || '').normalize('NFC'));
+      let result = '';
+      for (let index = 0; index < chars.length; index++) {
+        const current = chars[index];
+        const mapped = SERBIAN_CYRILLIC_TO_LATIN[current];
+        if (mapped) {
+          if (['Љ', 'Њ', 'Џ'].includes(current)) {
+            const next = chars[index + 1] || '';
+            const nextIsUpper = next && next === next.toUpperCase() && next !== next.toLowerCase();
+            result += nextIsUpper ? mapped.toUpperCase() : mapped;
+          } else {
+            result += mapped;
+          }
+        } else {
+          if (/[\\u0400-\\u04FF]/.test(current)) return null;
+          result += current;
+        }
+      }
+      return result;
+    }
+    function normalizeTransliterationForCompare(value) {
+      return String(value || '').normalize('NFC').replace(/\\s+/g, ' ').trim().toLocaleLowerCase();
+    }
+
+    function renderAIGeneratedWordCard(word, index) {
+      const review = aiWordsVerification?.items?.[index] || null;
+      const proposedTerm = review?.term ?? word.term;
+      const proposedTranslit = review?.translit ?? word.translit ?? '';
+      const hasChanges = !!review && (proposedTerm !== word.term || proposedTranslit !== (word.translit || ''));
+      let reviewMarkup = '';
+      if (review) {
+        const statusClass = review.verdict === 'correct' || review.verdict === 'applied' ? 'correct' : review.verdict === 'corrected' ? 'corrected' : 'uncertain';
+        const statusLabel = review.verdict === 'correct' ? '✓ Перевірку пройдено' : review.verdict === 'applied' ? '✓ Виправлення застосовано' : review.verdict === 'corrected' ? 'Потрібне виправлення' : 'Потрібна додаткова перевірка';
+        reviewMarkup = '<div class="ai-word-review ' + statusClass + '">' +
+          '<div class="ai-word-review-title">' + statusLabel + '</div>' +
+          (review.note ? '<div class="ai-word-review-note">' + escapeHtml(review.note) + '</div>' : '') +
+          (hasChanges ? '<div class="ai-word-review-suggestion">Пропозиція: <strong>' + escapeHtml(proposedTerm) + '</strong>' + (proposedTranslit ? ' <span>[' + escapeHtml(proposedTranslit) + ']</span>' : '') + '</div>' : '') +
+          (hasChanges ? '<button type="button" class="btn-glass-secondary" onclick="applyVerifiedAIWord(' + index + ')">Застосувати виправлення</button>' : '') +
+        '</div>';
+      }
+      return '<div style="padding:10px 12px;border-radius:12px;background:var(--pill-bg);border:1px solid var(--card-border);display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">' +
+        '<div style="min-width:0;">' +
+          '<div style="font-weight:700;font-size:13.5px;overflow-wrap:anywhere;">' + escapeHtml(word.term) + (word.translit ? ' <span style="font-weight:500;color:var(--text-muted);font-size:12px;">[' + escapeHtml(word.translit) + ']</span>' : '') + '</div>' +
+          '<div style="font-size:12.5px;color:var(--text-secondary);">' + escapeHtml(word.meaning) + '</div>' +
+          (word.example ? '<div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">' + escapeHtml(word.example) + '</div>' : '') +
+          reviewMarkup +
+        '</div>' +
+        '<button type="button" class="btn-gel-purple" style="padding:6px 11px;font-size:12px;flex-shrink:0;" onclick="addGeneratedWordToDict(' + index + ')">+ Додати</button>' +
+      '</div>';
+    }
+
+    async function verifyGeneratedAIWords() {
+      if (!GEMINI_API_AVAILABLE || !supabaseClient || !state.user?.id) {
+        showToast('Увійди в акаунт WaT, щоб перевірити слова.');
+        return;
+      }
+      if (!Array.isArray(state.aiGeneratedWords) || !state.aiGeneratedWords.length) {
+        showToast('Спочатку згенеруй слова для перевірки.');
+        return;
+      }
+      const firstWord = state.aiGeneratedWords[0];
+      const dict = state.dictionaries.find(item => item.id === firstWord.targetDictId) || state.dictionaries[0];
+      if (!dict) { showToast('Не вдалося визначити мову словника.'); return; }
+      const langName = LANGUAGES[dict.lang]?.name || dict.lang;
+      const cards = state.aiGeneratedWords.map((word, index) => ({
+        index, term: word.term, translit: word.translit || '', meaning: word.meaning, example: word.example || '', exampleTrans: word.exampleTrans || ''
+      }));
+      const prompt = 'Перевір ці навчальні картки для мови ' + langName + ' (код ' + dict.lang + '). Перевір кожне слово: чи це реальне нормативне слово/природна фраза цією мовою, чи правильне написання, чи відповідає український переклад, чи граматично природний приклад. Окремо перевір поле translit за правилами: ' + getAIGeneratorTransliterationRule(dict.lang) + '\\n\\nНе вигадуй словникове підтвердження й не стверджуй, що шукав в інтернеті. Якщо не можеш впевнено підтвердити слово або читання, став verdict=uncertain. Не змінюй правильні форми. Якщо є чітка помилка, запропонуй виправлений term і/або translit. Поверни ТІЛЬКИ JSON-об’єкт: {"items":[{"index":0,"verdict":"correct|corrected|uncertain","term":"перевірена або виправлена форма","translit":"перевірений або виправлений запис; порожній рядок, якщо не потрібен","note":"коротке пояснення українською"}]}. Збережи порядок і кількість карток.\n\nКартки для перевірки:\n' + JSON.stringify(cards);
+      const button = document.getElementById('aiGenVerifyBtn');
+      aiWordsVerificationBusy = true;
+      if (button) { button.disabled = true; button.textContent = 'Перевірка…'; }
+      try {
+        const rawReply = await callGeminiAPI(prompt, 'verify');
+        const cleaned = rawReply.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/, '').trim();
+        const parsed = JSON.parse(cleaned);
+        const rows = Array.isArray(parsed) ? parsed : parsed?.items;
+        if (!Array.isArray(rows) || !rows.length) throw new Error('Gemini не повернув результати перевірки у потрібному форматі.');
+        const rowsByIndex = new Map(rows.map((row, rowIndex) => [Number.isInteger(Number(row?.index)) ? Number(row.index) : rowIndex, row]));
+        const checkedItems = state.aiGeneratedWords.map((word, index) => {
+          const row = rowsByIndex.get(index) || {};
+          let verdict = ['correct', 'corrected', 'uncertain'].includes(row.verdict) ? row.verdict : 'uncertain';
+          let term = typeof row.term === 'string' && row.term.trim() ? row.term.trim() : word.term;
+          let translit = typeof row.translit === 'string' ? row.translit.trim() : (word.translit || '');
+          let note = typeof row.note === 'string' ? row.note.trim().slice(0, 280) : '';
+          if (dict.lang === 'sr' && /[\\u0400-\\u04FF]/.test(term)) {
+            const expected = transliterateSerbianCyrillic(term);
+            if (expected === null) {
+              verdict = 'uncertain';
+              note = (note ? note + ' ' : '') + 'У слові є символи, які не входять до стандартного набору сербської кирилиці.';
+            } else if (normalizeTransliterationForCompare(translit) !== normalizeTransliterationForCompare(expected)) {
+              translit = expected;
+              if (verdict !== 'uncertain') verdict = 'corrected';
+              note = (note ? note + ' ' : '') + 'Сербську кирилицю незалежно звірено з таблицею сербської латиниці; запропоновано точний відповідник.';
+            }
+          }
+          return { index, verdict, term, translit, note: note || (verdict === 'correct' ? 'Очевидних помилок не виявлено.' : 'Потрібна ручна перевірка цього запису.') };
+        });
+        aiWordsVerification = { items: checkedItems, languageCode: dict.lang };
+        renderCurrentTab(false);
+        const corrected = checkedItems.filter(item => item.verdict === 'corrected').length;
+        const uncertain = checkedItems.filter(item => item.verdict === 'uncertain').length;
+        showToast('Перевірку завершено: ' + (checkedItems.length - corrected - uncertain) + ' без зауважень, ' + corrected + ' із пропозиціями, ' + uncertain + ' потребують уваги.');
+      } catch (error) {
+        console.warn('AI word verification failed:', error);
+        showToast('Не вдалося перевірити картки: ' + String(error.message || 'невідома помилка'));
+      } finally {
+        aiWordsVerificationBusy = false;
+        const currentButton = document.getElementById('aiGenVerifyBtn');
+        if (currentButton) { currentButton.disabled = false; currentButton.textContent = 'Перевірити слова й транслітерацію'; }
+      }
+    }
+
+    function applyVerifiedAIWord(index) {
+      const word = state.aiGeneratedWords[index];
+      const review = aiWordsVerification?.items?.[index];
+      if (!word || !review) return;
+      const proposedTerm = String(review.term ?? word.term).trim();
+      const proposedTranslit = String(review.translit ?? word.translit ?? '').trim();
+      if (!proposedTerm) { showToast('Виправлена форма порожня — залишив початковий запис.'); return; }
+      word.term = proposedTerm;
+      word.translit = proposedTranslit;
+      review.verdict = 'applied';
+      review.term = proposedTerm;
+      review.translit = proposedTranslit;
+      review.note = 'Запропоноване виправлення застосовано до картки.';
+      saveState();
+      renderCurrentTab(false);
+      showToast('Виправлення застосовано.');
+    }
+
     /* =========================================================================
        TAB 6: AI (FULL 2-COLUMN LAYOUT: CHAT TUTOR + WORD GENERATOR)
        ========================================================================= */
@@ -4542,22 +4768,12 @@
                   <input ${state.user ? '' : 'disabled'} type="text" id="aiGenTopicInput" class="aero-input" placeholder="Наприклад: Подорожі та знайомства" />
                 </div>
                 <button ${state.user && state.dictionaries.length ? '' : 'disabled'} class="btn-gel-purple" id="aiGenBtn" onclick="generateAIWords()">Згенерувати слова</button>
+                ${state.aiGeneratedWords.length ? `<button type="button" class="btn-glass-secondary" id="aiGenVerifyBtn" onclick="verifyGeneratedAIWords()" ${aiWordsVerificationBusy ? 'disabled' : ''}>${aiWordsVerificationBusy ? 'Перевірка…' : 'Перевірити слова й транслітерацію'}</button><p style="font-size:11px;color:var(--text-muted);margin:-4px 0 2px;">Окрема перевірка написання, перекладу та транслітерації перед додаванням у словник.</p>` : ''}
               </div>
 
               <!-- Generated Preview Cards -->
               <div style="display:flex;flex-direction:column;gap:9px;max-height:245px;overflow-y:auto;">
-                ${state.aiGeneratedWords.length ? state.aiGeneratedWords.map((gw, idx) => `
-                  <div style="padding:10px 12px;border-radius:12px;background:var(--pill-bg);border:1px solid var(--card-border);display:flex;align-items:center;justify-content:space-between;gap:10px;">
-                    <div>
-                      <div style="font-weight:700;font-size:13.5px;">
-                        ${escapeHtml(gw.term)} <span style="font-weight:500;color:var(--text-muted);font-size:12px;">[${escapeHtml(gw.translit)}]</span>
-                      </div>
-                      <div style="font-size:12.5px;color:var(--text-secondary);">${escapeHtml(gw.meaning)}</div>
-                      ${gw.example ? `<div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">${escapeHtml(gw.example)}</div>` : ''}
-                    </div>
-                    <button class="btn-gel-purple" style="padding:6px 11px;font-size:12px;flex-shrink:0;" onclick="addGeneratedWordToDict(${idx})">+ Додати</button>
-                  </div>
-                `).join('') : `
+                ${state.aiGeneratedWords.length ? state.aiGeneratedWords.map((gw, idx) => renderAIGeneratedWordCard(gw, idx)).join('') : `
                   <div style="text-align:center;padding:24px 12px;border-radius:12px;border:1px dashed var(--card-border);color:var(--text-muted);font-size:12.5px;">
                     Тут зʼявляться згенеровані картки слів для швидкого додавання у словник.
                   </div>
@@ -4670,7 +4886,8 @@
       if (btn) { btn.disabled = true; btn.textContent = 'Генерація…'; }
 
       try {
-        const prompt = `Згенеруй рівно 4 корисні слова або фрази мовою "${langName}" на тему "${topic}". Поверни ТІЛЬКИ валідний JSON-масив без markdown-обгортки у форматі: [{"term":"...","translit":"...","meaning":"переклад українською","example":"приклад речення","exampleTrans":"переклад прикладу"}]`;
+        const writingRules = getAIGeneratorTransliterationRule(dict.lang);
+        const prompt = `Згенеруй рівно 4 корисні, реально вживані слова або короткі фрази мовою "${langName}" на тему "${topic}". Використовуй нормативне написання, базову словникову форму та природні приклади. Не вигадуй слів і не змішуй споріднені мови. Правила написання й транслітерації: ${writingRules} Поверни ТІЛЬКИ валідний JSON-масив без markdown-обгортки у форматі: [{"term":"...","translit":"...","meaning":"переклад українською","example":"природне речення цільовою мовою","exampleTrans":"переклад прикладу українською"}]`;
         const rawReply = await callGeminiAPI(prompt, 'words');
         const cleaned = rawReply.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
         const parsed = JSON.parse(cleaned);
@@ -4685,6 +4902,7 @@
         })).filter(item => item.term && item.meaning);
         if (!normalized.length) throw new Error('У відповіді Gemini немає слів із перекладами. Спробуй іншу тему.');
         state.aiGeneratedWords = normalized;
+        aiWordsVerification = null;
         state.aiWordsGeneratedCount = (state.aiWordsGeneratedCount || 0) + normalized.length;
         saveState();
         renderCurrentTab(false);
@@ -4715,6 +4933,7 @@
         reviews: 0
       });
       state.aiGeneratedWords.splice(idx, 1);
+      aiWordsVerification = null;
       saveState();
       renderCurrentTab(false);
       showToast(`Слово «${item.term}» додано у «${dict.name}»!`);
@@ -5072,6 +5291,10 @@
           (isSignup
             ? '<div><label class="field-label" for="authPassConfirmInput">Повтори пароль</label><input type="password" id="authPassConfirmInput" class="aero-input" autocomplete="new-password" placeholder="Підтвердження пароля" /></div><p class="account-field-note">Після реєстрації може знадобитися підтвердити адресу електронної пошти.</p>'
             : '') +
+          '<label class="auth-remember-row" for="authRememberDevice">' +
+            '<input type="checkbox" id="authRememberDevice" ' + (getAuthPersistenceMode() === 'remember' ? 'checked' : '') + ' />' +
+            '<span><strong>Запам’ятати мене на цьому пристрої</strong><small>Без позначки вхід збережеться лише в цій вкладці до її закриття.</small></span>' +
+          '</label>' +
           '<button type="button" class="btn-gel-purple auth-submit-button" data-mode="' + (isSignup ? 'signup' : 'signin') + '" onclick="handleSupabaseAuth(this.dataset.mode)">' + (isSignup ? 'Створити акаунт' : 'Увійти') + '</button>' +
         '</div>';
     }
@@ -5094,6 +5317,9 @@
         if (password !== confirmPassword) { showToast('Паролі не збігаються.'); return; }
       }
       if (!supabaseClient) { showToast('Клієнт Supabase недоступний.'); return; }
+
+      const rememberDevice = document.getElementById('authRememberDevice')?.checked === true;
+      setAuthPersistenceMode(rememberDevice);
 
       const submitButton = document.querySelector('.auth-submit-button');
       if (submitButton) { submitButton.disabled = true; submitButton.textContent = 'Обробка…'; }
