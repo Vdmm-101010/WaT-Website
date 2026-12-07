@@ -198,7 +198,7 @@ Deno.serve(async (request: Request) => {
     const geminiPayload = await geminiResponse.json().catch(() => ({}));
     if (!geminiResponse.ok) {
       const providerMessage = String(geminiPayload?.error?.message || "Немає додаткових деталей.")
-        .replace(/\\s+/g, " ")
+        .replace(/\s+/g, " ")
         .slice(0, 240);
       console.error("Gemini API request failed:", geminiResponse.status, providerMessage);
       if (geminiResponse.status === 429) {
