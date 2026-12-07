@@ -1,4 +1,4 @@
-import { SUPABASE_URL, SUPABASE_ANON_KEY, GEMINI_DEFAULT_MODEL } from './config.js';
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 
 const root = document.querySelector('#app');
 const LANGUAGES = {
@@ -31,7 +31,6 @@ const PAGE_LABELS = {
 };
 const DEMO_KEY = 'wat-demo-v1';
 const THEME_KEY = 'wat-theme';
-const GEMINI_KEY = 'wat-gemini-key';
 const IS_CONFIGURED = SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('YOUR_') && SUPABASE_ANON_KEY.length > 20 && !SUPABASE_ANON_KEY.includes('YOUR_');
 
 let supabase = null;
@@ -374,15 +373,13 @@ function renderAchievements() {
     <div class="achievement-grid">${checks.map(c=>`<article class="achievement-card ${c[3]?'unlocked':''}"><div class="achievement-symbol">${uiIcon(c[4], 36)}</div><span class="achievement-status">${c[3]?'ВІДКРИТО':'ЩЕ ЗАКРИТЕ'}</span><h3>${c[1]}</h3><p>${c[2]}</p>${c[3]?'<span class="earned-label">✓ Отримано</span>':'<span class="locked-label">Продовжуй рухатися</span>'}</article>`).join('')}</div>`;
 }
 function renderAI() {
-  const hasKey = Boolean(localStorage.getItem(GEMINI_KEY));
-  return `${pageHeader('МОВНИЙ ПОМІЧНИК','AI-помічник','Пояснення, приклади та невеликі вправи для твоїх мов.',`<span class="soft-badge ai-status">${hasKey?'ПІДКЛЮЧЕНО':'ПОТРІБЕН КЛЮЧ API'}</span>`)}
-    <section class="ai-layout"><div class="panel ai-chat-panel"><div class="ai-chat-head"><div class="ai-avatar">✦</div><div><strong>Мовний помічник WaT</strong><small><span class="dot dot-green"></span> ${hasKey?'Готовий допомагати':'Очікує налаштування Gemini'}</small></div><span class="ai-model-tag">Gemini</span></div><div class="ai-messages" id="ai-messages">${state.aiMessages.length ? state.aiMessages.map(m=>`<div class="chat-message ${m.role}"><div class="message-avatar">${m.role==='user'?'В':'✦'}</div><div class="message-bubble">${esc(m.text).replace(/\n/g,'<br>')}</div></div>`).join('') : `<div class="ai-welcome"><div class="ai-welcome-icon">✦</div><h2>Привіт! Чим допомогти?</h2><p>Можу пояснити слово, скласти приклади або підготувати коротку вправу для вивчення.</p><div class="prompt-chips"><button data-action="ai-prompt" data-prompt="Поясни різницю між сербськими словами здраво та добар дан.">Поясни різницю між словами</button><button data-action="ai-prompt" data-prompt="Створи коротку вправу на 5 запитань для вивчення білоруської мови.">Створи вправу</button><button data-action="ai-prompt" data-prompt="Допоможи скласти 5 природних речень англійською зі словом learn.">Склади приклади</button></div></div>`}</div><form id="ai-form" class="ai-input-row"><textarea id="ai-prompt-input" rows="1" placeholder="Напиши своє запитання…" ${hasKey?'':'disabled'}></textarea><button class="btn btn-primary ai-send" type="submit" ${hasKey?'':'disabled'}>↑</button></form><div class="ai-disclaimer">AI може помилятися. Перевіряй важливі мовні нюанси.</div></div>
-    <aside class="panel ai-side-panel"><div class="panel-heading"><h3>Що можна запитати</h3></div><div class="ai-suggestion"><span>01</span><div><strong>Пояснити граматику</strong><p>Розібрати відмінки, часи та конструкції.</p></div></div><div class="ai-suggestion"><span>02</span><div><strong>Знайти приклади</strong><p>Побачити слово у природних реченнях.</p></div></div><div class="ai-suggestion"><span>03</span><div><strong>Створити вправу</strong><p>Перевірити себе коротким тестом.</p></div></div><div class="ai-key-reminder">${hasKey?'<span class="dot dot-green"></span> Ключ API Gemini збережено в цьому браузері.':'<span class="tip-icon">⚙</span> Спочатку додай Ключ API Gemini у налаштуваннях.'}<button class="text-button" data-action="navigate" data-page="settings">Налаштування →</button></div></aside></section>`;
+  return `${pageHeader('МОВНИЙ ПОМІЧНИК','AI-помічник','Простір для майбутнього мовного помічника.')}
+    <section class="panel ai-chat-panel"><div class="panel-heading"><div><h2>AI-помічник тимчасово недоступний</h2><p class="muted">Gemini API не підключено через чинні вікові умови Google для API-клієнтів. WaT очікує на постачальника, чиї умови дозволяють роботу з неповнолітніми.</p></div></div></section>`;
 }
 function renderSettings() {
   return `${pageHeader('НАЛАШТУВАННЯ','Налаштування','Налаштуй вигляд WaT та підключення.')}
     <div class="settings-layout"><section class="panel settings-panel"><div class="panel-heading"><div><h2>Зовнішній вигляд</h2><p class="muted">Налаштуй інтерфейс під себе.</p></div></div><div class="setting-row"><div><strong>Тема інтерфейсу</strong><small>Світла або темна тема</small></div><div class="theme-options"><button class="theme-option ${state.theme==='light'?'selected':''}" data-action="set-theme" data-theme="light">${uiIcon('sun', 17)} Світла</button><button class="theme-option ${state.theme==='dark'?'selected':''}" data-action="set-theme" data-theme="dark">${uiIcon('moon', 17)} Темна</button></div></div><div class="setting-row"><div><strong>Обліковий запис</strong><small>${demoMode?'Ти зараз у деморежимі. Дані зберігаються на цьому пристрої.':esc(sessionUser?.email || 'Обліковий запис Google')}</small></div><span class="connection-status ${demoMode?'offline':''}"><i></i>${demoMode?'Демо':'Підключено'}</span></div></section>
-    <section class="panel settings-panel"><div class="panel-heading"><div><h2>Gemini AI</h2><p class="muted">Підключи AI-помічника для мовних завдань.</p></div><span class="ai-small-icon">✦</span></div><form id="gemini-form"><label class="field-label" for="gemini-key">Ключ API Gemini</label><div class="secret-input"><input id="gemini-key" type="password" autocomplete="off" placeholder="Встав ключ API з Google AI Studio" value="${esc(localStorage.getItem(GEMINI_KEY)||'')}"><button type="button" class="icon-btn" data-action="toggle-key-visibility">◉</button></div><p class="field-help">Ключ зберігається лише в цьому браузері. Не додавай його до GitHub або публічного коду.</p><div class="setting-actions"><button class="btn btn-primary" type="submit">Зберегти ключ</button><button class="btn btn-secondary" type="button" data-action="clear-gemini-key">Видалити ключ</button></div></form><div class="setting-row model-row"><div><strong>Модель</strong><small>Можна змінити у файлі конфігурації</small></div><code>${esc(GEMINI_DEFAULT_MODEL)}</code></div></section>
+    <section class="panel settings-panel"><div class="panel-heading"><div><h2>AI-помічник</h2><p class="muted">Підключення AI тимчасово вимкнено.</p></div><span class="ai-small-icon">✦</span></div><p class="field-help">Поточні умови Google вимагають 18+ для Gemini API та обмежують його використання в застосунках, доступних неповнолітнім. WaT не запитує й не зберігає API-ключі. Підключення можна повернути після вибору сумісного постачальника.</p></section>
     <section class="panel settings-panel"><div class="panel-heading"><div><h2>Дані та резервна копія</h2><p class="muted">Збережи копію своїх словників.</p></div></div><div class="setting-row"><div><strong>Експортувати всі дані</strong><small>JSON-файл зі словниками та словами.</small></div><button class="btn btn-secondary" data-action="export-json">⇩ Експортувати</button></div><div class="setting-row"><div><strong>Стан синхронізації</strong><small>${demoMode?'Поточні зміни залишаються на цьому пристрої.':'Слова та словники синхронізуються через Supabase.'}</small></div><span class="connection-status ${demoMode?'offline':''}"><i></i>${demoMode?'Локально':'Supabase'}</span></div></section></div>`;
 }
 function renderPage() {
@@ -596,104 +593,8 @@ async function signOut() {
     showToast('Авторизація Supabase ще не налаштована.');
   }
 }
-async function askGemini(prompt) {
-  const key = localStorage.getItem(GEMINI_KEY);
-  if (!key) { showToast('Спочатку додай Ключ API Gemini у налаштуваннях'); return; }
-
-  state.aiMessages.push({ role:'user', text:prompt });
-  const assistantMessage = { role:'assistant', text:'Думаю…' };
-  let receivedText = false;
-  state.aiMessages.push(assistantMessage);
-  state.aiBusy = true;
-  render();
-
-  const conversation = state.aiMessages.slice(0, -1).slice(-10)
-    .map(m => `${m.role === 'user' ? 'Користувач' : 'Помічник'}: ${m.text}`)
-    .join('\n\n');
-
-  try {
-    const response = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
-      method:'POST',
-      headers:{ 'Content-Type':'application/json', 'x-goog-api-key':key },
-      body:JSON.stringify({
-        model:GEMINI_DEFAULT_MODEL,
-        system_instruction:'Ти — помічник з вивчення мов у застосунку WaT. Відповідай українською, якщо користувач не попросив іншу мову. Давай точні пояснення, короткі природні приклади та позначай неоднозначності. Якщо не впевнений у мовному нюансі, прямо зазнач це.',
-        input:conversation,
-        stream:true,
-        generation_config:{ thinking_level:'low', max_output_tokens:900 }
-      })
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      let message = errorText;
-      try { message = JSON.parse(errorText).error?.message || errorText; } catch {}
-      throw new Error(message || `HTTP ${response.status}`);
-    }
-    if (!response.body) throw new Error('Браузер не підтримує потокове читання відповіді.');
-
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = '';
-
-    const handleEvent = (block) => {
-      const data = block.split(/\r?\n/)
-        .filter(line => line.startsWith('data:'))
-        .map(line => line.slice(5).trimStart())
-        .join('\n');
-      if (!data || data === '[DONE]') return;
-
-      let event;
-      try { event = JSON.parse(data); } catch { return; }
-
-      if (event.event_type === 'error' || event.error) {
-        throw new Error(event.error?.message || 'Помилка під час потокової відповіді Gemini.');
-      }
-
-      if (event.event_type === 'step.delta' && event.delta?.type === 'text' && typeof event.delta.text === 'string') {
-        if (!receivedText) {
-          assistantMessage.text = '';
-          receivedText = true;
-        }
-        assistantMessage.text += event.delta.text;
-        const messages = document.querySelector('#ai-messages');
-        const bubble = messages?.querySelector('.chat-message.assistant:last-child .message-bubble');
-        if (bubble) bubble.innerHTML = esc(assistantMessage.text).replace(/\n/g, '<br>');
-        if (messages) messages.scrollTop = messages.scrollHeight;
-      }
-    };
-
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream:true });
-
-      let boundary;
-      while ((boundary = /\r?\n\r?\n/.exec(buffer)) !== null) {
-        const block = buffer.slice(0, boundary.index);
-        buffer = buffer.slice(boundary.index + boundary[0].length);
-        handleEvent(block);
-      }
-    }
-
-    buffer += decoder.decode();
-    if (buffer.trim()) handleEvent(buffer);
-
-    if (!receivedText || !assistantMessage.text.trim()) {
-      assistantMessage.text = 'Gemini завершив запит, але не повернув текстової відповіді.';
-    }
-  } catch (error) {
-    const reason = error instanceof TypeError && /fetch/i.test(error.message)
-      ? 'Не вдалося встановити з’єднання із сервером Gemini. Це може бути мережевий збій або блокування запиту браузером (CORS); у такому разі ключ і квота ще не перевірялися.'
-      : `Помилка Gemini: ${error.message}. Перевір API key і доступність моделі.`;
-    const partialText = receivedText ? assistantMessage.text : '';
-    assistantMessage.text = partialText
-      ? `${partialText}\n\n${reason}`
-      : reason;
-  }
-
-  state.aiBusy = false;
-  render();
+async function askGemini() {
+  showToast('AI-помічник тимчасово недоступний. Підключення з’явиться після вибору сумісного постачальника.');
 }
 
 root.addEventListener('click', async (event) => {
@@ -726,8 +627,6 @@ root.addEventListener('click', async (event) => {
   else if (action === 'review-known') await reviewWord(target.dataset.wordId,true);
   else if (action === 'review-again') await reviewWord(target.dataset.wordId,false);
   else if (action === 'ai-prompt') { const input=document.querySelector('#ai-prompt-input'); if(input){ input.value=target.dataset.prompt; input.focus(); } }
-  else if (action === 'clear-gemini-key') { localStorage.removeItem(GEMINI_KEY); render(); showToast('Ключ API Gemini видалено'); }
-  else if (action === 'toggle-key-visibility') { const input=document.querySelector('#gemini-key'); if(input) input.type=input.type==='password'?'text':'password'; }
   else if (action === 'collapse-sidebar') document.querySelector('.app-shell')?.classList.toggle('sidebar-collapsed');
 });
 
@@ -741,10 +640,6 @@ root.addEventListener('submit', async (event) => {
     const fd=new FormData(form); await saveDictionary(String(fd.get('name')).trim(), String(fd.get('language')), String(fd.get('translation_language')));
   } else if (form.id==='import-form') {
     const fd=new FormData(form); await importWords(String(fd.get('rows')));
-  } else if (form.id==='gemini-form') {
-    const key=document.querySelector('#gemini-key')?.value.trim();
-    if(key) localStorage.setItem(GEMINI_KEY,key); else localStorage.removeItem(GEMINI_KEY);
-    render(); showToast(key?'Ключ API Gemini збережено':'Поле ключа порожнє');
   } else if (form.id==='ai-form') {
     const input=document.querySelector('#ai-prompt-input'); const prompt=input?.value.trim();
     if(prompt && !state.aiBusy) await askGemini(prompt);
