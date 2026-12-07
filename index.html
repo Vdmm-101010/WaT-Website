@@ -4591,10 +4591,11 @@
       const proposedTerm = review?.term ?? word.term;
       const proposedTranslit = review?.translit ?? word.translit ?? '';
       const hasChanges = !!review && (proposedTerm !== word.term || proposedTranslit !== (word.translit || ''));
+      const effectiveVerdict = hasChanges && review?.verdict === 'correct' ? 'corrected' : review?.verdict;
       let reviewMarkup = '';
       if (review) {
-        const statusClass = review.verdict === 'correct' || review.verdict === 'applied' ? 'correct' : review.verdict === 'corrected' ? 'corrected' : 'uncertain';
-        const statusLabel = review.verdict === 'correct' ? '✓ Перевірку пройдено' : review.verdict === 'applied' ? '✓ Виправлення застосовано' : review.verdict === 'corrected' ? 'Потрібне виправлення' : 'Потрібна додаткова перевірка';
+        const statusClass = effectiveVerdict === 'correct' || effectiveVerdict === 'applied' ? 'correct' : effectiveVerdict === 'corrected' ? 'corrected' : 'uncertain';
+        const statusLabel = effectiveVerdict === 'correct' ? '✓ Перевірку пройдено' : effectiveVerdict === 'applied' ? '✓ Виправлення застосовано' : effectiveVerdict === 'corrected' ? 'Потрібне виправлення' : 'Потрібна додаткова перевірка';
         reviewMarkup = '<div class="ai-word-review ' + statusClass + '">' +
           '<div class="ai-word-review-title">' + statusLabel + '</div>' +
           (review.note ? '<div class="ai-word-review-note">' + escapeHtml(review.note) + '</div>' : '') +
@@ -4754,7 +4755,7 @@
           <div class="glass-card stagger-item ai-generator-panel" style="display:flex;flex-direction:column;gap:12px;">
             <div>
               <h3 class="section-title" style="margin-bottom:4px;">AI Генератор слів у словник</h3>
-              <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:14px;">Обери словник, вкажи тему — і AI підбере 4 корисні слова з транскрипцією та прикладами.</p>
+              <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:14px;">Обери словник, вкажи тему — і AI підбере 4 корисні слова з перекладом, потрібною транслітерацією та прикладами.</p>
 
               <div style="display:flex;flex-direction:column;gap:11px;margin-bottom:14px;">
                 <div>
@@ -4768,7 +4769,7 @@
                   <input ${state.user ? '' : 'disabled'} type="text" id="aiGenTopicInput" class="aero-input" placeholder="Наприклад: Подорожі та знайомства" />
                 </div>
                 <button ${state.user && state.dictionaries.length ? '' : 'disabled'} class="btn-gel-purple" id="aiGenBtn" onclick="generateAIWords()">Згенерувати слова</button>
-                ${state.aiGeneratedWords.length ? `<button type="button" class="btn-glass-secondary" id="aiGenVerifyBtn" onclick="verifyGeneratedAIWords()" ${aiWordsVerificationBusy ? 'disabled' : ''}>${aiWordsVerificationBusy ? 'Перевірка…' : 'Перевірити слова й транслітерацію'}</button><p style="font-size:11px;color:var(--text-muted);margin:-4px 0 2px;">Окрема перевірка написання, перекладу та транслітерації перед додаванням у словник.</p>` : ''}
+                ${state.aiGeneratedWords.length ? `<button type="button" class="btn-glass-secondary" id="aiGenVerifyBtn" onclick="verifyGeneratedAIWords()" ${aiWordsVerificationBusy ? 'disabled' : ''}>${aiWordsVerificationBusy ? 'Перевірка…' : 'Перевірити слова й транслітерацію'}</button><p style="font-size:11px;color:var(--text-muted);margin:-4px 0 2px;">AI-перевірка написання, перекладу й транслітерації. Вона допомагає знайти помилки, але не замінює звірку з авторитетним словником.</p>` : ''}
               </div>
 
               <!-- Generated Preview Cards -->
