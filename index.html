@@ -2636,6 +2636,40 @@
     };
     let aiReminderTimer = null;
 
+    // The Gemini key is device-local and is never embedded in this public file or cloud-synced.
+    const GEMINI_API_KEY_STORAGE_KEY = 'wat_gemini_api_key_v1';
+
+    function getGeminiApiKey() {
+      try { return String(localStorage.getItem(GEMINI_API_KEY_STORAGE_KEY) || '').trim(); }
+      catch { return ''; }
+    }
+
+    function saveGeminiApiKey() {
+      const input = document.getElementById('geminiApiKeyInput');
+      const apiKey = String(input?.value || '').trim();
+      if (!apiKey) {
+        showToast(getGeminiApiKey() ? 'Ключ уже збережено. Встав новий ключ, щоб замінити його.' : 'Спочатку встав API-ключ Gemini.');
+        input?.focus();
+        return;
+      }
+      if (apiKey.length < 20 || apiKey.length > 256 || /\\s/.test(apiKey)) {
+        showToast('Перевір формат API-ключа Gemini.');
+        input?.focus();
+        return;
+      }
+      try { localStorage.setItem(GEMINI_API_KEY_STORAGE_KEY, apiKey); }
+      catch (error) { showToast('Не вдалося зберегти ключ у цьому браузері.'); return; }
+      renderCurrentTab(false);
+      showToast('Gemini API-ключ збережено в цьому браузері.');
+    }
+
+    function clearGeminiApiKey() {
+      try { localStorage.removeItem(GEMINI_API_KEY_STORAGE_KEY); }
+      catch (error) { showToast('Браузер не дозволив видалити ключ.'); return; }
+      renderCurrentTab(false);
+      showToast('Gemini API-ключ видалено з цього браузера.');
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -2648,11 +2682,8 @@
         if (Array.isArray(loaded.dictionaries)) {
           loaded.dictionaries = loaded.dictionaries.filter(dictionary => !demoDictionaryIds.has(dictionary?.id));
         }
-        // Remove an old personal API key from this browser; WaT now uses the server key.
-        if (loaded.geminiApiKey) {
-          loaded.geminiApiKey = '';
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(loaded)); } catch (e) {}
-        }
+        // Gemini credentials are stored separately from app data and are never cloud-synced.
+        delete loaded.geminiApiKey;
         // Replace only the old one-message starter greeting; preserve real conversation history.
         const oldStarterMessage = 'Привіт! Я твій персональний AI-репетитор WaT. Можу пояснити граматику, скласти діалог зі словами з твоїх словників або перевірити твій переклад. Що будемо вивчати?';
         if (Array.isArray(loaded.chatHistory) &&
@@ -4407,7 +4438,7 @@
             'Поясни різницю між часами дієслів'
           ];
 
-      const hasKey = Boolean(state.user?.id);
+      const hasKey = Boolean(getGeminiApiKey());
 
       return `
         <div class="stagger-item" style="margin-bottom:18px;">
@@ -4424,7 +4455,7 @@
                 <span style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;
                   background:${hasKey ? 'var(--badge-green-bg)' : 'rgba(108,92,231,0.2)'};
                   color:${hasKey ? 'var(--badge-green-text)' : '#A89CFF'};">
-                  ${hasKey ? 'Gemini Live' : 'Потрібен вхід'}
+                  ${hasKey ? 'Gemini готовий' : 'Потрібен API-ключ'}
                 </span>
               </div>
               <button class="btn-glass-secondary" style="padding:5px 10px;font-size:11.5px;" onclick="clearAIChat()">Очистити</button>
@@ -4511,24 +4542,60 @@
     }
 
     async function callGeminiAPI(promptText) {
-      if (!supabaseClient) throw new Error('Supabase не налаштовано.');
-      const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
-      if (sessionError) throw sessionError;
-      const accessToken = sessionData?.session?.access_token;
-      if (!accessToken) throw new Error('Спочатку увійди до WaT, щоб користуватися Gemini.');
+      const apiKey = getGeminiApiKey();
+      if (!apiKey) throw new Error('Додай API-ключ Gemini у Налаштуваннях.');
 
-      const res = await fetch('/.netlify/functions/gemini', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${accessToken}`
-        },
-        body: JSON.stringify({ prompt: String(promptText || '') })
-      });
+      const prompt = String(promptText || '').trim();
+      if (!prompt) throw new Error('Запит для Gemini порожній.');
+      if (prompt.length > 7000) throw new Error('Запит завеликий. Скороти його.');
+
+      let res;
+      try {
+        res = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey
+          },
+          body: JSON.stringify({
+            model: state.geminiModel || 'gemini-3.8-flash',
+            input: prompt,
+            system_instruction: 'Ти — мовний помічник у WaT. Відповідай українською, якщо користувач не просить іншу мову. Пояснюй зрозуміло, наводь точні приклади й не вигадуй переклади або граматичні правила. Для білоруської використовуй нормативну кирилицю та літеру ў, де вона потрібна. Якщо користувач просить створити словникові записи, поверни лише валідний JSON-масив з полями term, translit, meaning, example, exampleTrans, без Markdown-обгортки.',
+            store: false
+          })
+        });
+      } catch (error) {
+        if (error instanceof TypeError) {
+          throw new Error('Не вдалося з’єднатися з Google Gemini API. Перевір інтернет і обмеження API-ключа.');
+        }
+        throw error;
+      }
+
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data?.error || `Gemini service error: HTTP ${res.status}`);
-      const answer = typeof data?.text === 'string' ? data.text.trim() : '';
-      if (!answer) throw new Error('Gemini повернув порожню відповідь.');
+      if (!res.ok) {
+        const details = String(data?.error?.message || '').trim();
+        if (res.status === 401 || res.status === 403 || res.status === 400) {
+          throw new Error('Google відхилив ключ або запит. Перевір API-ключ, доступ до Gemini API та його обмеження.' + (details ? ' Деталі: ' + details.slice(0, 180) : ''));
+        }
+        if (res.status === 429) {
+          throw new Error('Ліміт запитів Gemini для цього ключа вичерпано. Перевір квоту в Google AI Studio.');
+        }
+        throw new Error(details ? 'Gemini API (HTTP ' + res.status + '): ' + details.slice(0, 240) : 'Gemini API: HTTP ' + res.status);
+      }
+
+      let answer = typeof data?.output_text === 'string' ? data.output_text.trim() : '';
+      if (!answer) {
+        const outputParts = Array.isArray(data?.output) ? data.output : [];
+        const stepParts = Array.isArray(data?.steps)
+          ? data.steps.filter(step => step?.type === 'model_output').flatMap(step => Array.isArray(step.content) ? step.content : [])
+          : [];
+        answer = [...outputParts, ...stepParts]
+          .map(part => typeof part?.text === 'string' ? part.text : '')
+          .filter(Boolean)
+          .join('\\n')
+          .trim();
+      }
+      if (!answer) throw new Error('Gemini повернув порожню відповідь. Перевір модель і доступ у Google AI Studio.');
       return answer;
     }
 
@@ -4546,7 +4613,8 @@
 
       try {
         const userWordsSample = getAllWords().slice(0, 8).map(w => `${w.term} (${w.meaning})`).join(', ');
-        const fullPrompt = `Ти доброзичливий AI-репетитор іноземних мов у додатку WaT. Відповідай українською мовою, структуровано та зрозуміло. Слова користувача: [${userWordsSample}]. Запит користувача: ${text}`;
+        const conversationContext = state.chatHistory.slice(-10).map(message => (message.role === 'user' ? 'Учень: ' : 'Репетитор: ') + message.text).join('\\n');
+        const fullPrompt = 'Слова користувача: [' + userWordsSample + ']. Продовжуй бесіду з урахуванням попередніх повідомлень.\\n' + conversationContext;
         const reply = await callGeminiAPI(fullPrompt);
         if (reply) {
           state.chatHistory.push({ role: 'ai', text: reply });
@@ -4560,7 +4628,7 @@
         console.warn('Gemini chat error:', err);
         state.chatHistory.push({
           role: 'ai',
-          text: `Gemini не зміг відповісти: ${String(err.message || 'невідома помилка')}. Перевір вхід до WaT та серверні налаштування Gemini.`
+          text: 'Gemini не зміг відповісти: ' + String(err.message || 'невідома помилка') + '. Перевір API-ключ у Налаштуваннях і повтори запит.'
         });
       }
       saveState();
@@ -4575,11 +4643,6 @@
       const dict = state.dictionaries.find(d => d.id === dictId) || state.dictionaries[0];
       if (!dict) {
         showToast('Спочатку створіть хоча б один словник');
-        return;
-      }
-      if (!state.user?.id) {
-        showToast('Спочатку увійди до WaT, щоб користуватися Gemini.');
-        openModal('authModal');
         return;
       }
       const langName = LANGUAGES[dict.lang]?.name || dict.lang;
@@ -4715,7 +4778,7 @@
               </div>
               <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:14px;">
                 ${state.user
-                  ? `Ви увійшли як <strong>${escapeHtml(state.user.email)}</strong>. Словники та прогрес зберігаються у вашому хмарному акаунті. Gemini працює через захищений сервер WaT.`
+                  ? `Ви увійшли як <strong>${escapeHtml(state.user.email)}</strong>. Словники та прогрес зберігаються у вашому хмарному акаунті. Gemini використовує окремий API-ключ, збережений локально в цьому браузері.`
                   : 'Увійдіть або зареєструйтесь через Supabase, щоб увімкнути хмарну синхронізацію словників і прогресу.'}
               </p>
             </div>
@@ -4734,12 +4797,20 @@
             <div>
               <h3 class="section-title" style="margin-bottom:4px;">Gemini AI</h3>
               <p style="font-size:12.5px;color:var(--text-secondary);">
-                Gemini працює через захищений сервер WaT. Особистий API-ключ не потрібен і не зберігається у браузері.
-                Увійди в акаунт, щоб користуватися чатом і генератором словника.
+                Встав власний API-ключ із Google AI Studio. Він зберігається лише в локальному сховищі цього браузера: не потрапляє до GitHub, резервної копії чи хмарної синхронізації.
               </p>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn-gel-purple" onclick="testGeminiConnection()">Перевірити Gemini</button>
+            <div style="display:flex;flex-direction:column;gap:7px;">
+              <label class="field-label" for="geminiApiKeyInput">API-ключ Gemini</label>
+              <input id="geminiApiKeyInput" class="aero-input" type="password" autocomplete="off" spellcheck="false" placeholder="Встав API-ключ із Google AI Studio" />
+              <p class="settings-description">Поле не показує вже збережений ключ. Якщо ключ уже збережено, залиш поле порожнім; для заміни введи новий.</p>
+              <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="width:fit-content;color:var(--accent);font-size:12px;text-decoration:none;">Отримати API-ключ у Google AI Studio ↗</a>
+              <p class="account-field-note">Увага: браузерний ключ можна побачити в інструментах розробника. Обмеж ключ у Google лише для Generative Language API та за HTTP referrer доменом свого сайту. Не вставляй його в код або публічні файли.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <button class="btn-gel-purple" onclick="saveGeminiApiKey()">Зберегти ключ</button>
+              <button class="btn-glass-secondary" onclick="clearGeminiApiKey()">Видалити ключ</button>
+              <button class="btn-glass-secondary" onclick="testGeminiConnection()">Перевірити Gemini</button>
               <span style="align-self:center;font-size:11px;color:var(--text-muted);">Модель: Gemini 3.8 Flash</span>
             </div>
             <div class="reminder-settings">
@@ -4785,9 +4856,8 @@
     }
 
     async function testGeminiConnection() {
-      if (!state.user?.id) {
-        showToast('Спочатку увійди до WaT.');
-        openModal('authModal');
+      if (!getGeminiApiKey()) {
+        showToast('Спочатку додай API-ключ Gemini в Налаштуваннях.');
         return;
       }
       showToast('Перевіряю з’єднання з Gemini…');
