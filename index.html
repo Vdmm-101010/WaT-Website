@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WaT — Windows 7 Aero</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=1" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -2264,6 +2265,63 @@
       .account-input-action .btn-gel-purple { padding:7px 9px; font-size:11px; }
     }
 
+    /* AI chat: readable, compact Markdown instead of raw formatting markers */
+    .ai-chat-message {
+      align-self: flex-start;
+      max-width: 86%;
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.58;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      border: 1px solid var(--card-border);
+      background: var(--pill-bg);
+      color: var(--text-primary);
+    }
+    .ai-chat-message.user {
+      align-self: flex-end;
+      color: #fff;
+      border-color: rgba(255,255,255,0.25);
+      background: linear-gradient(135deg,#7C6FF2,#5C4CE0);
+    }
+    .ai-chat-message p { margin: 0 0 8px; }
+    .ai-chat-message p:last-child { margin-bottom: 0; }
+    .ai-chat-message h2,
+    .ai-chat-message h3 {
+      margin: 4px 0 7px;
+      font-size: 14px;
+      font-weight: 750;
+      line-height: 1.35;
+      color: var(--text-primary);
+    }
+    .ai-chat-message ul,
+    .ai-chat-message ol {
+      margin: 3px 0 9px;
+      padding-left: 21px;
+    }
+    .ai-chat-message li { padding-left: 2px; margin: 3px 0; }
+    .ai-chat-message li:last-child { margin-bottom: 0; }
+    .ai-chat-message a {
+      color: var(--accent-hover);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      overflow-wrap: anywhere;
+    }
+    .ai-chat-message.user a { color: #fff; }
+    .ai-chat-message code {
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(125, 160, 220, 0.16);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: .92em;
+    }
+    .ai-chat-message hr {
+      border: 0;
+      border-top: 1px solid var(--win-inner-border);
+      margin: 8px 0;
+    }
+
   </style>
 </head>
 <body>
@@ -4444,12 +4502,8 @@
             <!-- Scrollable Message History -->
             <div id="aiChatMessages" style="flex:1;overflow-y:auto;padding:14px 4px;display:flex;flex-direction:column;gap:10px;">
               ${state.chatHistory.length ? state.chatHistory.map(m => `
-                <div style="align-self:${m.role === 'user' ? 'flex-end' : 'flex-start'};max-width:86%;
-                  padding:12px 16px;border-radius:14px;font-size:14px;line-height:1.55;white-space:pre-wrap;
-                  background:${m.role === 'user' ? 'linear-gradient(135deg,#7C6FF2,#5C4CE0)' : 'var(--pill-bg)'};
-                  color:${m.role === 'user' ? '#FFFFFF' : 'var(--text-primary)'};
-                  border:1px solid ${m.role === 'user' ? 'rgba(255,255,255,0.25)' : 'var(--card-border)'};">
-                  ${escapeHtml(m.text)}
+                <div class="ai-chat-message ${m.role === 'user' ? 'user' : 'assistant'}">
+                  ${renderChatMessage(m.text, m.role)}
                 </div>
               `).join('') : '<div class="ai-chat-welcome-message">Історію чату очищено. Чим можу допомогти зараз?</div>'}
             </div>
@@ -5292,6 +5346,82 @@
 
     function escapeAttr(str) {
       return String(str ?? '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+
+    function normalizeChatMarkdown(value) {
+      return String(value ?? '')
+        .replace(/\r\n?/g, '\n')
+        .replace(/&#x20;|&#32;|&nbsp;/gi, ' ')
+        .replace(/\\([\\`*_{}\[\]()#+.!>~-])/g, '$1')
+        .replace(/\\(?=[ \t]*\r?\n|[ \t]*$)/g, '')
+        .trim();
+    }
+
+    function renderChatInlineMarkdown(value) {
+      let safe = escapeHtml(value);
+      safe = safe.replace(/\[([^\]]{1,180})\]\((https:\/\/[^\s)]+)\)/g,
+        (_match, label, url) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`);
+      safe = safe.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+      safe = safe.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+      safe = safe.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>');
+      return safe;
+    }
+
+    function renderChatMessage(value, role = 'ai') {
+      const normalized = normalizeChatMarkdown(value);
+      if (role === 'user') return escapeHtml(normalized).replace(/\n/g, '<br>');
+
+      const lines = normalized.split('\n');
+      const blocks = [];
+      let paragraph = [];
+      let listItems = [];
+      let listType = '';
+
+      const flushParagraph = () => {
+        if (!paragraph.length) return;
+        blocks.push('<p>' + paragraph.map(renderChatInlineMarkdown).join('<br>') + '</p>');
+        paragraph = [];
+      };
+      const flushList = () => {
+        if (!listItems.length) return;
+        const tag = listType === 'ol' ? 'ol' : 'ul';
+        blocks.push('<' + tag + '>' + listItems.map(item => '<li>' + renderChatInlineMarkdown(item) + '</li>').join('') + '</' + tag + '>');
+        listItems = [];
+        listType = '';
+      };
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed) {
+          flushParagraph();
+          flushList();
+          continue;
+        }
+
+        const heading = trimmed.match(/^#{1,3}\s+(.+)$/);
+        const list = trimmed.match(/^(?:[-*•]\s+|\d+[.)]\s+)(.+)$/);
+        if (heading) {
+          flushParagraph();
+          flushList();
+          blocks.push('<h3>' + renderChatInlineMarkdown(heading[1]) + '</h3>');
+        } else if (/^(?:---+|\*\*\*+)$/.test(trimmed)) {
+          flushParagraph();
+          flushList();
+          blocks.push('<hr>');
+        } else if (list) {
+          flushParagraph();
+          const nextType = /^\d/.test(trimmed) ? 'ol' : 'ul';
+          if (listType && listType !== nextType) flushList();
+          listType = nextType;
+          listItems.push(list[1]);
+        } else {
+          flushList();
+          paragraph.push(trimmed);
+        }
+      }
+      flushParagraph();
+      flushList();
+      return blocks.join('') || escapeHtml(normalized);
     }
 
     /* =========================================================================
