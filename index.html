@@ -4434,7 +4434,7 @@
         </div>
         <div class="glass-card" style="margin-bottom:16px;border-color:var(--card-border);">
           <strong style="display:block;margin-bottom:5px;">Gemini наразі вимкнено</strong>
-          <p style="font-size:12.5px;color:var(--text-secondary);line-height:1.5;">Поточні умови Google вимагають 18+ для Gemini API й обмежують використання API у застосунках, призначених для неповнолітніх або ймовірно доступних їм. WaT не надсилає запити до Gemini й не просить вводити API-ключ. Чат і генератор будуть доступні після вибору сумісного постачальника AI.</p>
+          <p style="font-size:12.5px;color:var(--text-secondary);line-height:1.5;">Інтеграцію Gemini API наразі вимкнено через обмеження постачальника сервісу. WaT поки не надсилає запити до Gemini й не просить вводити API-ключ. Чат і генератор стануть доступні після налаштування сумісного AI-підключення.</p>
         </div>
 
         <div class="ai-workspace">
@@ -4538,7 +4538,7 @@
 
     async function sendAIMessage(presetText = null) {
       if (!GEMINI_API_AVAILABLE) {
-        showToast('Gemini вимкнено відповідно до вікових умов Google.');
+        showToast('Gemini наразі недоступний через обмеження постачальника сервісу.');
         return;
       }
       const input = document.getElementById('aiChatInput');
@@ -4742,10 +4742,10 @@
             <div>
               <h3 class="section-title" style="margin-bottom:4px;">AI-помічник</h3>
               <p style="font-size:12.5px;color:var(--text-secondary);line-height:1.5;">
-                Інтеграцію Gemini API вимкнено через чинні вікові й аудиторні обмеження Google. WaT не зберігає й не запитує API-ключі.
+                Інтеграцію AI наразі вимкнено через обмеження постачальника сервісу. WaT не зберігає й не запитує API-ключі.
               </p>
               <span style="display:inline-flex;align-self:flex-start;padding:5px 10px;border-radius:999px;background:var(--badge-gray-bg);color:var(--badge-gray-text);font-size:11px;font-weight:700;">Постачальник AI не підключений</span>
-              <p class="settings-description">Підключення можна повернути після вибору сервісу, умови якого дозволяють застосунки для неповнолітніх. Для будь-якого майбутнього API ключі мають зберігатися на сервері, а не в публічному JavaScript.</p>
+              <p class="settings-description">Підключення можна повернути після вибору сервісу з відповідними умовами використання. Для будь-якого майбутнього API ключі мають зберігатися на сервері, а не в публічному JavaScript.</p>
             <div class="reminder-settings">
               <div class="reminder-heading">
                 <div>
