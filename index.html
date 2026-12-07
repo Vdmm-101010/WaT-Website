@@ -2612,7 +2612,7 @@
         lastActivityDate: '',
         totalReviews: 0,
         geminiApiKey: '',
-        geminiModel: 'gemini-3.8-flash',
+        geminiModel: 'gemini-2.5-flash',
         aiReminderEnabled: false,
         aiReminderTime: '18:00',
         aiReminderDays: [true, true, true, true, true, true, true],
@@ -2654,7 +2654,7 @@
     let aiReminderTimer = null;
 
     // AI requests are routed through a server-side integration when configured.
-    const GEMINI_API_AVAILABLE = false;
+    const GEMINI_API_AVAILABLE = true;
     try { localStorage.removeItem('wat_gemini_api_key_v1'); } catch (error) {}
 
     function loadState() {
@@ -2681,7 +2681,7 @@
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(loaded)); } catch (e) {}
         }
         // Migrate unsupported/retired model names to the current recommended default.
-        if (!loaded.geminiModel || loaded.geminiModel === 'gemini-2.5-pro') loaded.geminiModel = 'gemini-3.8-flash';
+        if (!loaded.geminiModel || loaded.geminiModel === 'gemini-2.5-pro' || loaded.geminiModel === 'gemini-3.8-flash') loaded.geminiModel = 'gemini-2.5-flash';
         return loaded;
       } catch (e) {
         return getDefaultState();
@@ -4429,6 +4429,7 @@
         <div class="stagger-item" style="margin-bottom:18px;">
           <h1 class="page-title">AI Мовний центр</h1>
           <p class="page-subtitle">Простір для мовного AI-помічника та генератора словникових карток.</p>
+          ${state.user ? '' : '<div class="field-help" style="margin-top:10px;">Увійди у свій акаунт WaT, щоб користуватися Gemini AI.</div>'}
         </div>
         <div class="ai-workspace">
           <!-- LEFT COLUMN: PRIMARY AI CHAT TUTOR -->
@@ -4456,16 +4457,16 @@
             <!-- Dynamic Quick Prompt Chips -->
             <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
               ${quickPrompts.map(qp => `
-                <button disabled class="btn-glass-secondary" style="padding:5px 10px;font-size:11px;border-radius:999px;" onclick="sendAIMessage('${escapeAttr(qp)}')">
+                <button ${state.user ? '' : 'disabled'} class="btn-glass-secondary" style="padding:5px 10px;font-size:11px;border-radius:999px;" onclick="sendAIMessage('${escapeAttr(qp)}')">
                   ${escapeHtml(qp)}
                 </button>
               `).join('')}
             </div>
 
             <!-- Input + Send Button -->
-            <form onsubmit="event.preventDefault();" style="display:flex;gap:8px;">
-              <input disabled type="text" id="aiChatInput" class="aero-input" placeholder="Напиши повідомлення…" />
-              <button disabled type="submit" class="btn-gel-purple" id="aiSendBtn">Надіслати</button>
+            <form onsubmit="event.preventDefault();sendAIMessage();" style="display:flex;gap:8px;">
+              <input ${state.user ? '' : 'disabled'} type="text" id="aiChatInput" class="aero-input" placeholder="Напиши повідомлення…" />
+              <button ${state.user ? '' : 'disabled'} type="submit" class="btn-gel-purple" id="aiSendBtn">Надіслати</button>
             </form>
           </div>
 
@@ -4478,15 +4479,15 @@
               <div style="display:flex;flex-direction:column;gap:11px;margin-bottom:14px;">
                 <div>
                   <label class="field-label">Цільовий словник</label>
-                  <select disabled id="aiGenDictSelect" class="aero-select">
+                  <select ${state.user && state.dictionaries.length ? '' : 'disabled'} id="aiGenDictSelect" class="aero-select">
                     ${state.dictionaries.map(d => `<option value="${d.id}">${escapeHtml(d.name)} (${LANGUAGES[d.lang]?.name || d.lang})</option>`).join('')}
                   </select>
                 </div>
                 <div>
                   <label class="field-label">Тема або ситуація</label>
-                  <input disabled type="text" id="aiGenTopicInput" class="aero-input" placeholder="Наприклад: Подорожі та знайомства" />
+                  <input ${state.user ? '' : 'disabled'} type="text" id="aiGenTopicInput" class="aero-input" placeholder="Наприклад: Подорожі та знайомства" />
                 </div>
-                <button disabled class="btn-gel-purple" id="aiGenBtn" onclick="generateAIWords()">Згенерувати слова</button>
+                <button ${state.user && state.dictionaries.length ? '' : 'disabled'} class="btn-gel-purple" id="aiGenBtn" onclick="generateAIWords()">Згенерувати слова</button>
               </div>
 
               <!-- Generated Preview Cards -->
@@ -4520,13 +4521,41 @@
       renderCurrentTab(false);
     }
 
-    async function callGeminiAPI() {
-      throw new Error('AI-підключення ще не налаштоване.');
+    async function callGeminiAPI(prompt, action = 'chat') {
+      if (!supabaseClient) throw new Error('Supabase ще не підключений.');
+      if (!state.user?.id) throw new Error('Увійди у свій акаунт WaT, щоб користуватися Gemini AI.');
+      const cleanPrompt = String(prompt || '').trim();
+      if (!cleanPrompt) throw new Error('Запит до AI порожній.');
+
+      const { data, error } = await supabaseClient.functions.invoke('gemini-ai', {
+        body: { action, prompt: cleanPrompt }
+      });
+
+      if (error) {
+        let message = error.message || 'Не вдалося звернутися до Gemini.';
+        try {
+          const response = error.context;
+          if (response && typeof response.clone === 'function') {
+            const details = await response.clone().json();
+            if (details?.error) message = details.error;
+          }
+        } catch (_) {}
+        throw new Error(message);
+      }
+      if (data?.error) throw new Error(data.error);
+      if (typeof data?.text !== 'string' || !data.text.trim()) {
+        throw new Error('Gemini повернув порожню відповідь. Спробуй ще раз.');
+      }
+      return data.text.trim();
     }
 
     async function sendAIMessage(presetText = null) {
       if (!GEMINI_API_AVAILABLE) {
         showToast('AI-чат ще налаштовується.');
+        return;
+      }
+      if (!supabaseClient || !state.user?.id) {
+        showToast('Увійди у свій акаунт WaT, щоб користуватися Gemini AI.');
         return;
       }
       const input = document.getElementById('aiChatInput');
@@ -4571,6 +4600,10 @@
         showToast('Генератор слів ще налаштовується.');
         return;
       }
+      if (!supabaseClient || !state.user?.id) {
+        showToast('Увійди у свій акаунт WaT, щоб користуватися Gemini AI.');
+        return;
+      }
       const dictId = document.getElementById('aiGenDictSelect')?.value;
       const topic = document.getElementById('aiGenTopicInput')?.value.trim() || 'Повсякденне спілкування';
       const dict = state.dictionaries.find(d => d.id === dictId) || state.dictionaries[0];
@@ -4584,7 +4617,7 @@
 
       try {
         const prompt = `Згенеруй рівно 4 корисні слова або фрази мовою "${langName}" на тему "${topic}". Поверни ТІЛЬКИ валідний JSON-масив без markdown-обгортки у форматі: [{"term":"...","translit":"...","meaning":"переклад українською","example":"приклад речення","exampleTrans":"переклад прикладу"}]`;
-        const rawReply = await callGeminiAPI(prompt);
+        const rawReply = await callGeminiAPI(prompt, 'words');
         const cleaned = rawReply.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
         const parsed = JSON.parse(cleaned);
         if (!Array.isArray(parsed) || parsed.length < 1) throw new Error('Gemini не повернув список слів у потрібному форматі.');
@@ -4729,7 +4762,11 @@
           <div class="col settings-gemini-col"><div class="glass-card stagger-item" style="display:flex;flex-direction:column;gap:12px;">
             <div>
               <h3 class="section-title" style="margin-bottom:4px;">AI-помічник</h3>
-              <p style="font-size:12.5px;color:var(--text-secondary);line-height:1.5;">Практикуй мови, отримуй пояснення та створюй нові картки для своїх словників.</p>
+              <p style="font-size:12.5px;color:var(--text-secondary);line-height:1.5;">Практикуй мови, отримуй пояснення та створюй нові картки для своїх словників. Gemini працює через захищене серверне підключення.</p>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 4px;">
+              <span class="reminder-hint">${state.user ? 'Акаунт підключено' : 'Для перевірки потрібен вхід'}</span>
+              <button type="button" id="geminiTestButton" class="btn-glass-secondary" ${state.user ? '' : 'disabled'} onclick="testGeminiConnection()">Перевірити з’єднання</button>
+            </div>
             <div class="reminder-settings">
               <div class="reminder-heading">
                 <div>
@@ -4773,7 +4810,21 @@
     }
 
     async function testGeminiConnection() {
-      showToast('Налаштування AI-з’єднання буде доступне тут.');
+      if (!supabaseClient || !state.user?.id) {
+        showToast('Увійди у свій акаунт WaT, щоб перевірити Gemini.');
+        return;
+      }
+      const button = document.getElementById('geminiTestButton');
+      if (button) { button.disabled = true; button.textContent = 'Перевірка…'; }
+      try {
+        await callGeminiAPI('Відповідай одним словом: OK', 'chat');
+        showToast('Gemini успішно відповідає.');
+      } catch (error) {
+        console.warn('Gemini connection test failed:', error);
+        showToast('Помилка Gemini: ' + String(error.message || 'невідома помилка'));
+      } finally {
+        if (button) { button.disabled = false; button.textContent = 'Перевірити з’єднання'; }
+      }
     }
 
     const REMINDER_DAY_LABELS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
