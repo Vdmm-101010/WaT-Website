@@ -374,12 +374,12 @@ function renderAchievements() {
 }
 function renderAI() {
   return `${pageHeader('МОВНИЙ ПОМІЧНИК','AI-помічник','Простір для майбутнього мовного помічника.')}
-    <section class="panel ai-chat-panel"><div class="panel-heading"><div><h2>AI-помічник тимчасово недоступний</h2><p class="muted">Gemini API наразі не підключено через обмеження постачальника сервісу. WaT очікує на можливість налаштувати сумісне AI-підключення.</p></div></div></section>`;
+    <section class="panel ai-chat-panel"><div class="panel-heading"><div><h2>AI-помічник WaT</h2><p class="muted">Твій простір для мовної практики, пояснень і роботи зі словниками.</p></div></div></section>`;
 }
 function renderSettings() {
   return `${pageHeader('НАЛАШТУВАННЯ','Налаштування','Налаштуй вигляд WaT та підключення.')}
     <div class="settings-layout"><section class="panel settings-panel"><div class="panel-heading"><div><h2>Зовнішній вигляд</h2><p class="muted">Налаштуй інтерфейс під себе.</p></div></div><div class="setting-row"><div><strong>Тема інтерфейсу</strong><small>Світла або темна тема</small></div><div class="theme-options"><button class="theme-option ${state.theme==='light'?'selected':''}" data-action="set-theme" data-theme="light">${uiIcon('sun', 17)} Світла</button><button class="theme-option ${state.theme==='dark'?'selected':''}" data-action="set-theme" data-theme="dark">${uiIcon('moon', 17)} Темна</button></div></div><div class="setting-row"><div><strong>Обліковий запис</strong><small>${demoMode?'Ти зараз у деморежимі. Дані зберігаються на цьому пристрої.':esc(sessionUser?.email || 'Обліковий запис Google')}</small></div><span class="connection-status ${demoMode?'offline':''}"><i></i>${demoMode?'Демо':'Підключено'}</span></div></section>
-    <section class="panel settings-panel"><div class="panel-heading"><div><h2>AI-помічник</h2><p class="muted">Підключення AI тимчасово вимкнено.</p></div><span class="ai-small-icon">✦</span></div><p class="field-help">AI-підключення наразі вимкнено через обмеження постачальника сервісу. WaT не запитує й не зберігає API-ключі. Підключення можна повернути після вибору сумісного постачальника.</p></section>
+    <section class="panel settings-panel"><div class="panel-heading"><div><h2>AI-помічник</h2><p class="muted">Підключення AI тимчасово вимкнено.</p></div><span class="ai-small-icon">✦</span></div><p class="field-help">Практикуй мови, став запитання та працюй зі своїми словниками.</p></section>
     <section class="panel settings-panel"><div class="panel-heading"><div><h2>Дані та резервна копія</h2><p class="muted">Збережи копію своїх словників.</p></div></div><div class="setting-row"><div><strong>Експортувати всі дані</strong><small>JSON-файл зі словниками та словами.</small></div><button class="btn btn-secondary" data-action="export-json">⇩ Експортувати</button></div><div class="setting-row"><div><strong>Стан синхронізації</strong><small>${demoMode?'Поточні зміни залишаються на цьому пристрої.':'Слова та словники синхронізуються через Supabase.'}</small></div><span class="connection-status ${demoMode?'offline':''}"><i></i>${demoMode?'Локально':'Supabase'}</span></div></section></div>`;
 }
 function renderPage() {
@@ -594,7 +594,7 @@ async function signOut() {
   }
 }
 async function askGemini() {
-  showToast('AI-помічник тимчасово недоступний. Підключення з’явиться після вибору сумісного постачальника.');
+  showToast('AI-помічник ще готується.');
 }
 
 root.addEventListener('click', async (event) => {
