@@ -1,5 +1,5 @@
 -- WaT public avatar bucket.
--- User profile images are readable by URL; writes remain restricted to each user's folder.
+-- User profile images are readable by URL; each user can write only to their own folder.
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
