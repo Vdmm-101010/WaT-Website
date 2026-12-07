@@ -32,13 +32,13 @@ HTML, CSS, JavaScript, Bootstrap Grid та Supabase.
 
 ## Gemini AI
 
-AI-чат і генератор слів використовують Supabase Edge Function `gemini-ai`. Gemini API key зберігається лише в серверних Secrets — він не потрапляє до `index.html`, браузера чи локального сховища. Виклики доступні користувачам після входу в WaT. Функція перевіряє сесію Supabase та використовує таблицю `public.wat_ai_usage` для ліміту до 50 запитів на користувача за UTC-добу.
+AI-чат і генератор слів використовують Supabase Edge Function `gemini-ai`. Gemini API key зберігається лише в серверних Secrets — він не потрапляє до `index.html`, браузера чи локального сховища. Виклики доступні користувачам після входу в WaT. Функція перевіряє сесію Supabase та використовує таблицю `public.wat_ai_usage` для ліміту до 50 запитів на користувача за UTC-добу. Якщо в `GEMINI_MODEL` залишилося старе значення `gemini-2.5-flash`, функція автоматично використовує `gemini-3.5-flash-lite`.
 
 ### Налаштування сервера
 
 У Supabase Dashboard відкрий проєкт `language-dictionary` → **Edge Functions → Secrets** і додай:
 
 - `GEMINI_API_KEY` — ключ з Google AI Studio.
-- `GEMINI_MODEL` — необов’язково; модель за замовчуванням `gemini-2.5-flash`.
+- `GEMINI_MODEL` — необов’язково; модель за замовчуванням `gemini-3.5-flash-lite`.
 
 Edge Function розміщена в `supabase/functions/gemini-ai/index.ts`. Для проєкту з ключем формату `sb_publishable_...` функція розгортається з вимкненою gateway-перевіркою JWT та самостійно перевіряє токен користувача через Supabase Auth.
